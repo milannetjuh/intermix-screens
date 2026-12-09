@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intermix Screens · Grote iPhone</title>
+<style>
+  :root {
+    --blauw: #00AEC7;
+    --petrol: #06272E;
+    --navy: #265566;
+    --oranje: #FE931F;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    background: #000;
+    overflow: hidden;
+    cursor: none;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  /* The stage is portrait 9:16. ?rotate=90 / 270 turns it for a screen the Pi still drives in landscape. */
+  #stage {
+    position: fixed; left: 50%; top: 50%;
+    width: 100vw; height: 100vh;
+    transform: translate(-50%, -50%);
+    overflow: hidden;
+    background: var(--petrol);
+  }
+  body.rot90 #stage, body.rot270 #stage { width: 100vh; height: 100vw; }
+  body.rot90 #stage { transform: translate(-50%, -50%) rotate(90deg); }
+  body.rot270 #stage { transform: translate(-50%, -50%) rotate(-90deg); }
+
+  .slide {
+    position: absolute; inset: 0;
+    opacity: 0;
+    transition: opacity 800ms ease;
+  }
+  .slide.on { opacity: 1; }
+  .slide video, .slide img {
+    width: 100%; height: 100%;
+    object-fit: var(--fit, cover);
+    display: block;
+    background: #000;
+  }
+
+  /* Placeholder: shown until a real video is in the playlist, and whenever media fails to load. */
+  #placeholder {
+    position: absolute; inset: 0;
+    background: var(--petrol);
+    display: none;
+    overflow: hidden;
+  }
+  #placeholder.on { display: block; }
+  .band {
+    position: absolute; left: -20%;
+    width: 140%; height: 22%;
+    transform: rotate(-12deg);
+    opacity: .9;
+  }
+  .band.b1 { top: 8%;  background: var(--navy);  animation: drift 14s ease-in-out infinite alternate; }
+  .band.b2 { top: 34%; background: var(--blauw); animation: drift 11s ease-in-out infinite alternate-reverse; height: 9%; }
+  .band.b3 { top: 70%; background: var(--navy);  animation: drift 17s ease-in-out infinite alternate; height: 14%; }
+  .dot {
+    position: absolute; right: 12%; top: 52%;
+    width: 18vmin; height: 18vmin; border-radius: 50%;
+    background: var(--oranje);
+    animation: bob 6s ease-in-out infinite;
+  }
+  @keyframes drift { from { transform: translateX(-6%) rotate(-12deg); } to { transform: translateX(6%) rotate(-12deg); } }
+  @keyframes bob { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-6vmin) scale(1.08); } }
+  .wordmark {
+    position: absolute; left: 9%; bottom: 9%;
+    color: #fff;
+  }
+  .wordmark b {
+    display: block;
+    font-size: 15vmin; font-weight: 800; letter-spacing: -.03em; line-height: 1;
+  }
+  .wordmark span {
+    display: block; margin-top: 2vmin;
+    font-size: 4.2vmin; font-weight: 500; color: var(--blauw);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .band, .dot { animation: none; }
+  }
+
+  /* Small status line, only with ?debug */
+  #debug {
+    position: absolute; left: 8px; bottom: 8px; z-index: 10;
+    font: 12px/1.4 ui-monospace, Consolas, monospace;
+    color: #fff; background: rgba(0,0,0,.6); padding: 4px 8px; border-radius: 4px;
+    display: none; white-space: pre;
+  }
+  body.debug #debug { display: block; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="placeholder" aria-label="Intermix">
+    <div class="band b1"></div>
+    <div class="band b2"></div>
+    <div class="band b3"></div>
+    <div class="dot"></div>
+    <div class="wordmark"><b>Intermix</b><span>Hier komt de video</span></div>
+  </div>
+  <div id="debug"></div>
+</div>
+
+<script>
+(() => {
+  const params = new URLSearchParams(location.search);
+  const PLAYLIST_URL = params.get('playlist') || 'playlist.json';
+  const CHECK_EVERY_MS = 5 * 60 * 1000;   // look for a new playlist every 5 minutes
+  const STALL_MS = 20 * 1000;             // reload a video that stops moving for 20 s
+  const NIGHTLY_RELOAD_HOUR = 4;          // full page reload once a night, against memory creep
+
+  const rot = params.get('rotate');
+  if (rot === '90' || rot === '270') document.body.classList.add('rot' + rot);
+  if (params.has('debug')) document.body.classList.add('debug');
+
+  const stage = document.getElementById('stage');
+  const placeholder = document.getElementById('placeholder');
+  const debugEl = document.getElementById('debug');
+
+  let playlist = null;
+  let playlistText = '';
+  let index = -1;
+  let current = null;
+  let timer = null;
+  let watchdog = null;
+
+  const log = (msg) => {
+    console.log('[player]', msg);
+    if (document.body.classList.contains('debug')) {
+      debugEl.textContent = new Date().toLocaleTimeString('nl-NL') + '  ' + msg;
+    }
+  };
+
+  async function loadPlaylist() {
+    const res = await fetch(PLAYLIST_URL + '?t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error('playlist ' + res.status);
+    const text = await res.text();
+    return { text, data: JSON.parse(text) };
+  }
+
+  function showPlaceholder(reason) {
+    clearTimeout(timer); clearInterval(watchdog);
+    if (current) { current.remove(); current = null; }
+    placeholder.classList.add('on');
+    log('placeholder: ' + reason);
+  }
+
+  function items() {
+    return (playlist && Array.isArray(playlist.items))
+      ? playlist.items.filter(it => it && it.src && (it.type === 'video' || it.type === 'image'))
+      : [];
+  }
+
+  function next() {
+    const list = items();
+    if (!list.length) { showPlaceholder('lege playlist'); retryLater(); return; }
+    index = (index + 1) % list.length;
+    play(list[index], list.length === 1);
+  }
+
+  function retryLater() {
+    clearTimeout(timer);
+    timer = setTimeout(next, 30 * 1000);
+  }
+
+  function swapIn(el) {
+    const old = current;
+    current = el;
+    stage.insertBefore(el, placeholder.nextSibling);
+    requestAnimationFrame(() => {
+      el.classList.add('on');
+      placeholder.classList.remove('on');
+      if (old) setTimeout(() => old.remove(), 900);
+    });
+  }
+
+  function play(item, only) {
+    clearTimeout(timer); clearInterval(watchdog);
+    const slide = document.createElement('div');
+    slide.className = 'slide';
+    slide.style.setProperty('--fit', item.fit || (playlist && playlist.fit) || 'cover');
+
+    if (item.type === 'image') {
+      const img = new Image();
+      img.onload = () => {
+        swapIn(slide);
+        timer = setTimeout(next, (item.seconds || 10) * 1000);
+        log('afbeelding: ' + item.src);
+      };
+      img.onerror = () => { log('kan afbeelding niet laden: ' + item.src); showPlaceholder('afbeelding mislukt'); retryLater(); };
+      img.src = item.src;
+      img.alt = '';
+      slide.appendChild(img);
+      return;
+    }
+
+    const v = document.createElement('video');
+    v.muted = true;               // autoplay only works muted
+    v.playsInline = true;
+    v.preload = 'auto';
+    v.loop = only;                // one video: loop it seamlessly
+    v.setAttribute('muted', '');
+    v.src = item.src;
+    slide.appendChild(v);
+
+    let started = false;
+    v.addEventListener('playing', () => {
+      if (!started) { started = true; swapIn(slide); log('video: ' + item.src); }
+    });
+    v.addEventListener('ended', () => { if (!only) next(); });
+    v.addEventListener('error', () => {
+      log('kan video niet laden: ' + item.src);
+      slide.remove();
+      showPlaceholder('video mislukt');
+      retryLater();
+    });
+
+    // Watchdog: if playback freezes (network hiccup, decoder issue), restart this item.
+    let lastTime = -1, still = 0;
+    watchdog = setInterval(() => {
+      if (!started) return;
+      if (v.currentTime === lastTime && !v.paused) still += 2000; else still = 0;
+      if (v.paused && !v.ended) v.play().catch(() => {});
+      lastTime = v.currentTime;
+      if (still >= STALL_MS) { log('video hangt, opnieuw starten'); index--; next(); }
+    }, 2000);
+
+    v.play().catch(err => log('play() geweigerd: ' + err.message));
+  }
+
+  async function checkForUpdate() {
+    try {
+      const { text, data } = await loadPlaylist();
+      if (text !== playlistText) {
+        log('nieuwe playlist');
+        playlistText = text; playlist = data; index = -1;
+        next();
+      }
+    } catch (e) {
+      log('playlist niet bereikbaar, speel verder: ' + e.message);
+      if (!playlist) showPlaceholder('geen playlist');
+    }
+  }
+
+  function scheduleNightlyReload() {
+    const now = new Date();
+    const at = new Date(now);
+    at.setHours(NIGHTLY_RELOAD_HOUR, 0, 0, 0);
+    if (at <= now) at.setDate(at.getDate() + 1);
+    setTimeout(() => location.reload(), at - now);
+  }
+
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    navigator.serviceWorker.register('sw.js').catch(e => log('service worker: ' + e.message));
+  }
+
+  showPlaceholder('laden');
+  checkForUpdate();
+  setInterval(checkForUpdate, CHECK_EVERY_MS);
+  scheduleNightlyReload();
+})();
+</script>
+</body>
+</html>
