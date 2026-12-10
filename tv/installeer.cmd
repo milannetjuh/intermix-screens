@@ -25,7 +25,7 @@ if not exist "%DOEL%\IntermixTV.ini" copy /y IntermixTV.ini "%DOEL%\" >nul
 
 powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Startup')+'\IntermixTV.lnk'); $s.TargetPath='%DOEL%\IntermixTV.exe'; $s.WorkingDirectory='%DOEL%'; $s.Save()"
 
-start "" "%DOEL%\IntermixTV.exe"
+start "" /d "%DOEL%" "%DOEL%\IntermixTV.exe"
 echo.
 echo IntermixTV is geinstalleerd in %DOEL% en start voortaan automatisch.
 echo De instellingen staan in %DOEL%\IntermixTV.ini.

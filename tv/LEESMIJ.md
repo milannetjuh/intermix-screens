@@ -87,6 +87,10 @@ Dit bouwt het programma en zet het in de map `IntermixTV-programma` in de bronma
 - Andere map gebruiken: `publiceer.cmd "\\nas\map"` en op de tv-pc's `UpdateMap=` in de ini. Bijwerken uitzetten op één pc: `Bijwerken=nee`.
 - Vanuit de ontwikkelmap (waar de `.cs`-bestanden staan) werkt het programma zichzelf nooit bij.
 
+## Logboeken
+
+Elke pc zet elke minuut een kopie van zijn logboek op de NAS: `IntermixTV-programma\logboeken\<pc-naam>.txt`. Daar zie je zonder langs de tv te lopen wat er gebeurd is.
+
 ## Voorwaarden op de tv-pc
 
 - De pc logt automatisch in en gaat tijdens kantooruren niet in slaapstand.

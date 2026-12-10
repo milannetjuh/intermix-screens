@@ -105,6 +105,24 @@ static partial class IntermixTV
         catch (Exception ex) { Log("Bijwerken mislukt: " + ex.Message); return false; }
     }
 
+    // Kopie van het logboek op de NAS (IntermixTV-programma\logboeken\<pc-naam>.txt), zodat je het daar kunt lezen
+    static void CopyLogToShare()
+    {
+        try
+        {
+            string upd = UpdateDir();
+            if (upd.Length == 0 || !Directory.Exists(upd) || !File.Exists(LogPath)) return;
+            string dir = Path.Combine(upd, "logboeken");
+            Directory.CreateDirectory(dir);
+            string[] lines;
+            using (FileStream fs = new FileStream(LogPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+            using (StreamReader r = new StreamReader(fs)) lines = r.ReadToEnd().Split('\n');
+            string text = string.Join("\n", lines.Skip(Math.Max(0, lines.Length - 500)));
+            File.WriteAllText(Path.Combine(dir, Environment.MachineName + ".txt"), text);
+        }
+        catch { }
+    }
+
     static void CleanupAfterUpdate()
     {
         string old = Path.Combine(Dir, "IntermixTV.oud.exe");

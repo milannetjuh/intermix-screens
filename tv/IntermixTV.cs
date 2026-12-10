@@ -326,9 +326,11 @@ static partial class IntermixTV
         string edge = FindEdge();
         if (edge == null) { Log("Microsoft Edge niet gevonden"); return false; }
         string url = new Uri(Path.Combine(Dir, "player.html")).AbsoluteUri;
-        string args = "--kiosk \"" + url + "\" --edge-kiosk-type=fullscreen --no-first-run --disable-features=Translate" +
+        string args = "--kiosk \"" + url + "\" --edge-kiosk-type=fullscreen --no-first-run --disable-features=Translate,CalculateNativeWinOcclusion" +
+                      " --disable-backgrounding-occluded-windows --disable-renderer-backgrounding" +
                       " --autoplay-policy=no-user-gesture-required --user-data-dir=\"" + EdgeProfile + "\"";
-        Process.Start(new ProcessStartInfo(edge, args) { UseShellExecute = false });
+        try { Process.Start(new ProcessStartInfo(edge, args) { UseShellExecute = false, WorkingDirectory = Dir }); }
+        catch (Exception ex) { Log("Edge starten mislukt: " + ex.Message); return false; }
         Log("Presentatie gestart");
         return true;
     }
@@ -411,6 +413,8 @@ static partial class IntermixTV
         LogPath = Path.Combine(Dir, "log.txt");
         MediaDir = Path.Combine(Dir, "media");
         EdgeProfile = Path.Combine(Dir, "edge-profiel");
+        // Werkmap vastzetten: bij installeren vanaf de NAS kan de map waaruit we gestart zijn later verdwijnen
+        try { Environment.CurrentDirectory = Dir; } catch { }
         LoadConfig();
         bool startNow = args.Any(a => a.Equals("/nu", StringComparison.OrdinalIgnoreCase));
         bool openSettings = args.Any(a => a.Equals("/instellingen", StringComparison.OrdinalIgnoreCase));
@@ -475,7 +479,7 @@ static partial class IntermixTV
     // ---------- Achtergrondtaak ----------
     static void Worker(bool startNow)
     {
-        DateTime nextSync = DateTime.MinValue, retryAfter = DateTime.MinValue, nextWindowCheck = DateTime.MinValue, nextWeather = DateTime.MinValue, nextUpdate = DateTime.Now.AddSeconds(20);
+        DateTime nextSync = DateTime.MinValue, retryAfter = DateTime.MinValue, nextWindowCheck = DateTime.MinValue, nextWeather = DateTime.MinValue, nextUpdate = DateTime.Now.AddSeconds(20), nextLogCopy = DateTime.Now.AddSeconds(10);
         uint inputAtStart = 0;
         while (true)
         {
@@ -509,6 +513,7 @@ static partial class IntermixTV
                     if (CheckForUpdate()) { RestartAfterUpdate = true; ExitApp(); return; }
                 }
 
+                if (DateTime.Now >= nextLogCopy) { nextLogCopy = DateTime.Now.AddMinutes(1); CopyLogToShare(); }
                 if (SyncNow) { SyncNow = false; nextSync = DateTime.MinValue; }
                 if (DateTime.Now >= nextWeather)
                 {
@@ -553,6 +558,11 @@ static partial class IntermixTV
                             // De klik op "Nu afspelen" en een muisbeweging direct daarna tellen niet mee
                             Thread.Sleep(3000);
                             inputAtStart = LastInput();
+                        }
+                        else
+                        {
+                            retryAfter = DateTime.Now.AddMinutes(1);
+                            if (manual) Notify("De presentatie kon niet starten. Kijk in het logboek.");
                         }
                     }
                 }
