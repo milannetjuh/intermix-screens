@@ -5,7 +5,8 @@ rem - Zet een snelkoppeling in Opstarten, zodat het na het inloggen vanzelf star
 rem - Start het programma
 setlocal
 set "DOEL=%USERPROFILE%\IntermixTV"
-cd /d "%~dp0"
+rem pushd werkt ook vanaf een netwerkmap (\\server\map)
+pushd "%~dp0"
 if not exist IntermixTV.exe (echo IntermixTV.exe ontbreekt. Draai eerst bouw.cmd. & pause & exit /b 1)
 
 taskkill /im IntermixTV.exe /f >nul 2>&1
@@ -27,5 +28,6 @@ powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateS
 start "" "%DOEL%\IntermixTV.exe"
 echo.
 echo IntermixTV is geinstalleerd in %DOEL% en start voortaan automatisch.
-echo Pas de instellingen aan in %DOEL%\IntermixTV.ini (bijv. de Bron-map).
+echo De instellingen staan in %DOEL%\IntermixTV.ini.
+popd
 pause
