@@ -81,6 +81,16 @@ De instellingen in die map zijn al goed voor een tv-pc (NAS als bron, PowerPoint
 
 Weghalen: `verwijder.cmd`.
 
+## Spelen zonder dat iemand zich aanmeldt
+
+Windows laat op het aanmeldscherm geen programma's zien. Daarom meldt de tv-pc zich bij het opstarten zelf aan bij zijn eigen account; daarna start Intermix TV vanzelf en speelt na de wachttijd.
+
+1. Meld je aan op de tv-pc met het account waarin Intermix TV is geinstalleerd.
+2. Dubbelklik in de programmamap op de NAS op `automatisch-aanmelden.cmd` en klik op **Ja** bij de vraag om beheerdersrechten.
+3. Volg de stappen: vinkje weg, twee keer het wachtwoord van dat account.
+
+Let op: iedereen die bij de pc kan, kan dan in dat account. Gebruik op tv-pc's een eigen account zonder toegang tot gevoelige bestanden. Op pc's in een domein kan IT dit met een beleid blokkeren.
+
 ## Een nieuwe versie uitrollen
 
 Je hoeft niet langs elke tv-pc. Na een aanpassing:
