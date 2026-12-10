@@ -1,0 +1,331 @@
+// IntermixTV: speelt de TV-presentatie af als een soort screensaver.
+// - Kopieert de video's/afbeeldingen uit de bronmap (lokaal of netwerk) naar een lokale cache.
+// - Start na X minuten zonder muis/toetsenbord Edge in kioskmodus met player.html.
+// - Sluit de presentatie zodra iemand de muis of het toetsenbord gebruikt.
+// - Optioneel (Converteren=ja): zet .pptx-bestanden in de bronmap om naar .mp4 met PowerPoint.
+// Bouwen: bouw.cmd (gebruikt de C#-compiler die in elke Windows zit).
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Management;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Threading;
+
+static class IntermixTV
+{
+    // ---------- Windows API ----------
+    [StructLayout(LayoutKind.Sequential)]
+    struct LASTINPUTINFO { public uint cbSize; public uint dwTime; }
+    [DllImport("user32.dll")] static extern bool GetLastInputInfo(ref LASTINPUTINFO plii);
+    [DllImport("kernel32.dll")] static extern uint SetThreadExecutionState(uint esFlags);
+    [DllImport("powrprof.dll")] static extern uint CallNtPowerInformation(int level, IntPtr inBuf, int inLen, out uint outBuf, int outLen);
+    const uint ES_CONTINUOUS = 0x80000000, ES_SYSTEM_REQUIRED = 0x1, ES_DISPLAY_REQUIRED = 0x2;
+    const int SystemExecutionState = 16;
+
+    static string Dir, LogPath, MediaDir, EdgeProfile;
+    static Dictionary<string, string> Cfg = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+    static string Get(string key, string def) { string v; return Cfg.TryGetValue(key, out v) && v.Length > 0 ? v : def; }
+    static int GetInt(string key, int def) { int v; return int.TryParse(Get(key, ""), out v) ? v : def; }
+    static bool GetBool(string key, bool def) { string v = Get(key, def ? "ja" : "nee").ToLowerInvariant(); return v == "ja" || v == "yes" || v == "true" || v == "1"; }
+
+    static void Log(string msg)
+    {
+        try
+        {
+            if (File.Exists(LogPath) && new FileInfo(LogPath).Length > 1000000) File.Delete(LogPath);
+            File.AppendAllText(LogPath, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + msg + Environment.NewLine, Encoding.UTF8);
+        }
+        catch { }
+    }
+
+    static void LoadConfig()
+    {
+        Cfg.Clear();
+        string p = Path.Combine(Dir, "IntermixTV.ini");
+        if (!File.Exists(p)) return;
+        foreach (string line in File.ReadAllLines(p, Encoding.UTF8))
+        {
+            string l = line.Trim();
+            if (l.Length == 0 || l.StartsWith("#") || l.StartsWith(";")) continue;
+            int i = l.IndexOf('=');
+            if (i > 0) Cfg[l.Substring(0, i).Trim()] = l.Substring(i + 1).Trim();
+        }
+    }
+
+    static uint LastInput()
+    {
+        LASTINPUTINFO li = new LASTINPUTINFO(); li.cbSize = (uint)Marshal.SizeOf(li);
+        GetLastInputInfo(ref li); return li.dwTime;
+    }
+    static long IdleMs() { return (long)(uint)((uint)Environment.TickCount - LastInput()); }
+
+    static bool DisplayRequestedByOthers()
+    {
+        uint state;
+        if (CallNtPowerInformation(SystemExecutionState, IntPtr.Zero, 0, out state, 4) != 0) return false;
+        return (state & ES_DISPLAY_REQUIRED) != 0;
+    }
+
+    static readonly string[] VideoExt = { ".mp4", ".webm" };
+    static readonly string[] ImageExt = { ".jpg", ".jpeg", ".png", ".webp" };
+    static bool IsMedia(string f)
+    {
+        string e = Path.GetExtension(f).ToLowerInvariant();
+        string n = Path.GetFileName(f);
+        return !n.StartsWith("~") && !n.StartsWith(".") && (VideoExt.Contains(e) || ImageExt.Contains(e));
+    }
+
+    // ---------- PowerPoint -> MP4 ----------
+    static void ConvertPresentations(string src)
+    {
+        string[] decks;
+        try { decks = Directory.GetFiles(src, "*.pptx"); } catch (Exception ex) { Log("Bronmap niet bereikbaar: " + ex.Message); return; }
+        foreach (string deck in decks)
+        {
+            string name = Path.GetFileName(deck);
+            if (name.StartsWith("~$")) continue; // tijdelijk bestand van een geopende presentatie
+            string mp4 = Path.ChangeExtension(deck, ".mp4");
+            if (File.Exists(mp4) && File.GetLastWriteTimeUtc(mp4) >= File.GetLastWriteTimeUtc(deck)) continue;
+            if (File.Exists(Path.Combine(src, "~$" + name))) { Log("Wacht: " + name + " is nog geopend in PowerPoint"); continue; }
+            ConvertOne(deck, mp4);
+        }
+    }
+
+    static void ConvertOne(string deck, string mp4)
+    {
+        string tmp = Path.Combine(Path.GetDirectoryName(mp4), "~" + Path.GetFileName(mp4));
+        dynamic app = null, pres = null;
+        Log("Omzetten naar video: " + Path.GetFileName(deck));
+        try
+        {
+            Type t = Type.GetTypeFromProgID("PowerPoint.Application");
+            if (t == null) { Log("PowerPoint is niet geinstalleerd op deze pc, omzetten overgeslagen"); return; }
+            app = Activator.CreateInstance(t);
+            string copy = Path.Combine(Path.GetTempPath(), "IntermixTV-" + Guid.NewGuid().ToString("N") + ".pptx");
+            File.Copy(deck, copy, true); // werk op een kopie, zodat marketing het bestand open kan hebben
+            pres = app.Presentations.Open(copy, -1 /*ReadOnly*/, 0 /*Untitled*/, 0 /*WithWindow*/);
+            if (File.Exists(tmp)) File.Delete(tmp);
+            int secs = GetInt("SecondenPerDia", 8);
+            pres.CreateVideo(tmp, true, secs, 1080, 30, 85);
+            DateTime until = DateTime.Now.AddMinutes(30);
+            while (DateTime.Now < until)
+            {
+                Thread.Sleep(2000);
+                int st = (int)pres.CreateVideoStatus; // 1 bezig, 2 in wachtrij, 3 klaar, 4 mislukt
+                if (st == 3) break;
+                if (st == 4) throw new Exception("PowerPoint meldt dat het maken van de video is mislukt");
+            }
+            pres.Close(); pres = null;
+            try { File.Delete(copy); } catch { }
+            if (!File.Exists(tmp)) throw new Exception("geen video gemaakt (time-out)");
+            if (File.Exists(mp4)) File.Delete(mp4);
+            File.Move(tmp, mp4);
+            Log("Video klaar: " + Path.GetFileName(mp4));
+        }
+        catch (Exception ex) { Log("Omzetten mislukt voor " + Path.GetFileName(deck) + ": " + ex.Message); }
+        finally
+        {
+            try { if (pres != null) pres.Close(); } catch { }
+            try { if (app != null && (int)app.Presentations.Count == 0) app.Quit(); } catch { }
+            if (pres != null) Marshal.FinalReleaseComObject(pres);
+            if (app != null) Marshal.FinalReleaseComObject(app);
+        }
+    }
+
+    // ---------- Sync naar lokale cache ----------
+    static void Sync(string src)
+    {
+        Directory.CreateDirectory(MediaDir);
+        string[] files;
+        try { files = Directory.GetFiles(src).Where(IsMedia).ToArray(); }
+        catch (Exception ex) { Log("Bronmap niet bereikbaar, de laatst gekopieerde presentatie blijft staan: " + ex.Message); return; }
+        HashSet<string> keep = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (string f in files)
+        {
+            string name = Path.GetFileName(f); keep.Add(name);
+            string dst = Path.Combine(MediaDir, name);
+            try
+            {
+                FileInfo a = new FileInfo(f), b = new FileInfo(dst);
+                if (b.Exists && a.Length == b.Length && a.LastWriteTimeUtc == b.LastWriteTimeUtc) continue;
+                string tmp = dst + ".kopie";
+                File.Copy(f, tmp, true);
+                if (File.Exists(dst)) File.Delete(dst);
+                File.Move(tmp, dst);
+                File.SetLastWriteTimeUtc(dst, a.LastWriteTimeUtc);
+                Log("Gekopieerd: " + name);
+            }
+            catch (Exception ex) { Log("Kopieren mislukt voor " + name + ": " + ex.Message); }
+        }
+        if (files.Length > 0) // alleen opruimen als de bron bereikbaar en niet leeg is
+            foreach (string f in Directory.GetFiles(MediaDir))
+                if (!keep.Contains(Path.GetFileName(f))) { try { File.Delete(f); Log("Verwijderd: " + Path.GetFileName(f)); } catch { } }
+        WritePlaylist();
+    }
+
+    // Is er in de bron iets nieuws of gewijzigd ten opzichte van de lokale kopie?
+    static bool SourceChanged(string src)
+    {
+        try
+        {
+            string[] files = Directory.GetFiles(src).Where(IsMedia).ToArray();
+            if (files.Length == 0) return false;
+            string[] cached = Directory.Exists(MediaDir) ? Directory.GetFiles(MediaDir).Where(IsMedia).ToArray() : new string[0];
+            if (cached.Length != files.Length) return true;
+            foreach (string f in files)
+            {
+                FileInfo a = new FileInfo(f), b = new FileInfo(Path.Combine(MediaDir, Path.GetFileName(f)));
+                if (!b.Exists || a.Length != b.Length || a.LastWriteTimeUtc != b.LastWriteTimeUtc) return true;
+            }
+        }
+        catch { }
+        return false;
+    }
+
+    static int WritePlaylist()
+    {
+        Directory.CreateDirectory(MediaDir);
+        string[] files = Directory.GetFiles(MediaDir).Where(IsMedia).OrderBy(f => Path.GetFileName(f), StringComparer.OrdinalIgnoreCase).ToArray();
+        StringBuilder sb = new StringBuilder("window.PLAYLIST = [");
+        foreach (string f in files)
+        {
+            bool video = VideoExt.Contains(Path.GetExtension(f).ToLowerInvariant());
+            string stamp = File.GetLastWriteTimeUtc(f).Ticks.ToString();
+            sb.Append("{\"src\":\"media/" + Uri.EscapeDataString(Path.GetFileName(f)) + "?v=" + stamp + "\",\"type\":\"" + (video ? "video" : "image") + "\"},");
+        }
+        sb.Append("];\nwindow.IMAGE_SECONDS = " + GetInt("SecondenPerAfbeelding", 10) + ";\n");
+        sb.Append("window.SOUND = " + (GetBool("Geluid", false) ? "true" : "false") + ";\n");
+        File.WriteAllText(Path.Combine(Dir, "playlist.js"), sb.ToString(), Encoding.UTF8);
+        return files.Length;
+    }
+
+    // ---------- Edge kiosk ----------
+    static string FindEdge()
+    {
+        string[] c = {
+            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86) + @"\Microsoft\Edge\Application\msedge.exe",
+            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles) + @"\Microsoft\Edge\Application\msedge.exe" };
+        foreach (string p in c) if (File.Exists(p)) return p;
+        return null;
+    }
+
+    static bool StartShow()
+    {
+        string edge = FindEdge();
+        if (edge == null) { Log("Microsoft Edge niet gevonden"); return false; }
+        string url = new Uri(Path.Combine(Dir, "player.html")).AbsoluteUri;
+        string args = "--kiosk \"" + url + "\" --edge-kiosk-type=fullscreen --no-first-run --disable-features=Translate" +
+                      " --autoplay-policy=no-user-gesture-required --user-data-dir=\"" + EdgeProfile + "\"";
+        Process.Start(new ProcessStartInfo(edge, args) { UseShellExecute = false });
+        Log("Presentatie gestart");
+        return true;
+    }
+
+    static List<int> ShowProcesses()
+    {
+        List<int> ids = new List<int>();
+        try
+        {
+            using (ManagementObjectSearcher s = new ManagementObjectSearcher("SELECT ProcessId, CommandLine FROM Win32_Process WHERE Name = 'msedge.exe'"))
+                foreach (ManagementObject o in s.Get())
+                {
+                    string cl = o["CommandLine"] as string;
+                    if (cl != null && cl.IndexOf(EdgeProfile, StringComparison.OrdinalIgnoreCase) >= 0) ids.Add(Convert.ToInt32(o["ProcessId"]));
+                }
+        }
+        catch (Exception ex) { Log("Processen opvragen mislukt: " + ex.Message); }
+        return ids;
+    }
+
+    static void StopShow()
+    {
+        foreach (int id in ShowProcesses()) { try { Process.GetProcessById(id).Kill(); } catch { } }
+        Log("Presentatie gestopt");
+    }
+
+    // ---------- Hoofdlus ----------
+    static int Main(string[] args)
+    {
+        Dir = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
+        LogPath = Path.Combine(Dir, "log.txt");
+        MediaDir = Path.Combine(Dir, "media");
+        EdgeProfile = Path.Combine(Dir, "edge-profiel");
+        LoadConfig();
+        bool startNow = args.Any(a => a.Equals("/nu", StringComparison.OrdinalIgnoreCase));
+        bool once = args.Any(a => a.Equals("/sync", StringComparison.OrdinalIgnoreCase));
+
+        bool created;
+        using (Mutex m = new Mutex(true, @"Local\IntermixTV", out created))
+        {
+            if (!created && !once) return 0; // draait al
+            Log("IntermixTV gestart vanuit " + Dir);
+            string src = Get("Bron", "");
+            if (src.Length == 0) Log("Let op: geen Bron ingesteld in IntermixTV.ini");
+
+            DateTime nextSync = DateTime.MinValue;
+            bool playing = false; uint inputAtStart = 0; DateTime retryAfter = DateTime.MinValue;
+            int idleMinutes = GetInt("WachtMinuten", 5);
+            if (once) { if (GetBool("Converteren", false)) ConvertPresentations(src); Sync(src); return 0; }
+
+            while (true)
+            {
+                try
+                {
+                    if (DateTime.Now >= nextSync && src.Length > 0)
+                    {
+                        LoadConfig(); idleMinutes = GetInt("WachtMinuten", 5);
+                        if (GetBool("Converteren", false)) ConvertPresentations(src);
+                        if (!playing) Sync(src);
+                        else if (SourceChanged(src))
+                        {
+                            // Nieuwe inhoud terwijl de presentatie loopt: kort stoppen, bijwerken en opnieuw starten.
+                            Log("Nieuwe inhoud gevonden, presentatie wordt bijgewerkt");
+                            StopShow(); Thread.Sleep(1500); Sync(src);
+                            if (WritePlaylist() > 0 && StartShow()) { inputAtStart = LastInput(); Thread.Sleep(3000); }
+                            else { playing = false; SetThreadExecutionState(ES_CONTINUOUS); }
+                        }
+                        nextSync = DateTime.Now.AddSeconds(GetInt("ControleerElkeSeconden", 60));
+                    }
+
+                    if (!playing)
+                    {
+                        bool due = startNow || IdleMs() >= idleMinutes * 60000L;
+                        if (due && DateTime.Now >= retryAfter)
+                        {
+                            if (!startNow && GetBool("NietTijdensVideobellen", true) && DisplayRequestedByOthers())
+                            { retryAfter = DateTime.Now.AddMinutes(1); Log("Niet gestart: een ander programma houdt het scherm bewust aan (bijv. Teams of een video)"); }
+                            else if (WritePlaylist() == 0)
+                            { retryAfter = DateTime.Now.AddMinutes(1); }
+                            else if (StartShow())
+                            {
+                                playing = true; startNow = false; inputAtStart = LastInput();
+                                SetThreadExecutionState(ES_CONTINUOUS | ES_DISPLAY_REQUIRED | ES_SYSTEM_REQUIRED);
+                                Thread.Sleep(3000);
+                            }
+                        }
+                    }
+                    else
+                    {
+                        if (LastInput() != inputAtStart)
+                        {
+                            StopShow(); playing = false;
+                            SetThreadExecutionState(ES_CONTINUOUS);
+                        }
+                        else if (ShowProcesses().Count == 0)
+                        {
+                            Log("Edge is afgesloten, opnieuw proberen over 30 seconden");
+                            playing = false; retryAfter = DateTime.Now.AddSeconds(30);
+                            SetThreadExecutionState(ES_CONTINUOUS);
+                        }
+                    }
+                }
+                catch (Exception ex) { Log("Fout: " + ex.Message); }
+                Thread.Sleep(playing ? 250 : 2000);
+            }
+        }
+    }
+}

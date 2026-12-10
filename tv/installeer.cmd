@@ -1,0 +1,24 @@
+@echo off
+rem Installeert IntermixTV voor de ingelogde gebruiker. Geen beheerdersrechten nodig.
+rem - Kopieert de bestanden naar %USERPROFILE%\IntermixTV
+rem - Zet een snelkoppeling in Opstarten, zodat het na het inloggen vanzelf start
+rem - Start het programma
+setlocal
+set "DOEL=%USERPROFILE%\IntermixTV"
+cd /d "%~dp0"
+if not exist IntermixTV.exe (echo IntermixTV.exe ontbreekt. Draai eerst bouw.cmd. & pause & exit /b 1)
+
+taskkill /im IntermixTV.exe /f >nul 2>&1
+if not exist "%DOEL%" mkdir "%DOEL%"
+copy /y IntermixTV.exe "%DOEL%\" >nul
+copy /y player.html "%DOEL%\" >nul
+rem Bestaande instellingen niet overschrijven
+if not exist "%DOEL%\IntermixTV.ini" copy /y IntermixTV.ini "%DOEL%\" >nul
+
+powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Startup')+'\IntermixTV.lnk'); $s.TargetPath='%DOEL%\IntermixTV.exe'; $s.WorkingDirectory='%DOEL%'; $s.Save()"
+
+start "" "%DOEL%\IntermixTV.exe"
+echo.
+echo IntermixTV is geinstalleerd in %DOEL% en start voortaan automatisch.
+echo Pas de instellingen aan in %DOEL%\IntermixTV.ini (bijv. de Bron-map).
+pause
