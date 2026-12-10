@@ -91,7 +91,7 @@ Zolang er nog geen dia's zijn gemaakt, speelt de tv alle video's en afbeeldingen
 - `Converteren=ja` (alleen op één pc met PowerPoint): zet elke `.pptx` in de bronmap en in de mappen per tv automatisch om naar losse dia's (`.dia-01.png`, …) en een `.mp4`. De tv-pc's hebben daardoor zelf geen PowerPoint nodig.
 - `Schermbeveiliging=alles|mappen|powerpoint|bestand` met `SchermMappen=` (map-id's, komma's ertussen), `SchermPowerPoint=` en `Afspelen=`: wat deze tv speelt. Zet je dit in de instellingen, dan hoeft de ini niet open.
 - Fotofeed (alleen op de omzet-pc): `FotoMap=` (de fotomap), `FotoUitsluiten=pand,verven` (woorden in map- of bestandsnamen die overgeslagen worden), `FotoAantal=40` en `FotoPixels=1600` (langste kant). Elke dag zet die pc de verkleinde foto's in `<Bron>\Fotofeed`; de tv's kopiëren die map. Zo gaan de zware originelen nooit naar de tv's.
-- `Nieuws=ja` haalt elk half uur de NOS-feeds en Tweakers op, en `https://feeds.nos.nl/nosnieuwsalgemeen` op (andere feed: `NieuwsFeed=` en `NieuwsBron=`). Er gaat niets van de pc mee, alleen een gewone aanvraag.
+- `Nieuws=ja` haalt elk half uur de NOS-feeds (algemeen, binnenland, economie, tech, sport) en Tweakers op. Een andere feed voor algemeen: `NieuwsFeed=` en `NieuwsBron=`. Er gaat niets van de pc mee, alleen een gewone aanvraag.
 - Elke tv-pc kopieert de `.mp4`, `.jpg` en `.png` uit de bronmap naar een eigen lokale map en speelt die af in Microsoft Edge (kioskmodus).
 - Alles staat in `IntermixTV.ini`. Wijzigingen worden binnen een minuut opgepikt, opnieuw starten hoeft niet.
 - Wat er gebeurt staat in `log.txt` naast het programma.
