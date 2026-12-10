@@ -431,14 +431,21 @@ static partial class IntermixTV
             try { EventWaitHandle.OpenExisting(startNow ? @"Local\IntermixTV-nu" : editor ? @"Local\IntermixTV-editor" : @"Local\IntermixTV-open").Set(); } catch { }
             return 0;
         }
-        Log("IntermixTV gestart vanuit " + Dir);
+        bool afterUpdate = args.Any(x => x.Equals("/na-update", StringComparison.OrdinalIgnoreCase));
+        Log((afterUpdate ? "Nieuwe versie gestart" : "IntermixTV gestart") + " vanuit " + Dir + " (versie " + File.GetLastWriteTime(Path.Combine(Dir, "IntermixTV.exe")).ToString("yyyy-MM-dd HH:mm") + ")");
         if (Get("Bron", "").Length == 0) Log("Let op: geen Bron ingesteld in IntermixTV.ini");
 
         StartServer();
         if (args.Any(x => x.Equals("/editor", StringComparison.OrdinalIgnoreCase))) OpenEditor();
         Thread worker = new Thread(delegate () { Worker(startNow); });
         worker.IsBackground = true; worker.Start();
+        if (afterUpdate) { SignalUpdated(); ThreadPool.QueueUserWorkItem(delegate { CleanupAfterUpdate(); }); }
         RunTray(openSettings);
+        if (RestartAfterUpdate)
+        {
+            m.ReleaseMutex(); m.Close();
+            StartNewVersion();
+        }
         GC.KeepAlive(m);
         return 0;
     }
@@ -468,7 +475,7 @@ static partial class IntermixTV
     // ---------- Achtergrondtaak ----------
     static void Worker(bool startNow)
     {
-        DateTime nextSync = DateTime.MinValue, retryAfter = DateTime.MinValue, nextWindowCheck = DateTime.MinValue, nextWeather = DateTime.MinValue;
+        DateTime nextSync = DateTime.MinValue, retryAfter = DateTime.MinValue, nextWindowCheck = DateTime.MinValue, nextWeather = DateTime.MinValue, nextUpdate = DateTime.Now.AddSeconds(20);
         uint inputAtStart = 0;
         while (true)
         {
@@ -494,6 +501,12 @@ static partial class IntermixTV
                     ReloadRequested = false; LoadConfig();
                     if (Playing) inputAtStart = RestartShow();
                     else WritePlaylist();
+                }
+
+                if (!Playing && DateTime.Now >= nextUpdate)
+                {
+                    nextUpdate = DateTime.Now.AddMinutes(GetInt("BijwerkenElkeMinuten", 10));
+                    if (CheckForUpdate()) { RestartAfterUpdate = true; ExitApp(); return; }
                 }
 
                 if (SyncNow) { SyncNow = false; nextSync = DateTime.MinValue; }

@@ -72,6 +72,21 @@ Gebruikt de C#-compiler die standaard in Windows zit en maakt `IntermixTV.exe`.
 
 Weghalen: `verwijder.cmd`.
 
+## Een nieuwe versie uitrollen
+
+Je hoeft niet langs elke tv-pc. Na een aanpassing:
+
+```
+publiceer.cmd
+```
+
+Dit bouwt het programma en zet het in de map `IntermixTV-programma` in de bronmap (de NAS-map). Elke tv-pc kijkt elke 10 minuten of daar iets nieuws staat en neemt het over zodra er geen presentatie speelt. Het programma start dan vanzelf opnieuw. Laat die map dus staan.
+
+- Alleen het programma, de speler, de editor, de logo's en de lettertypes worden overgenomen. De instellingen (`IntermixTV.ini`) blijven per pc.
+- Een kapot of half gekopieerd programma wordt geweigerd. Start de nieuwe versie niet goed, dan zet de pc binnen een halve minuut de vorige versie terug en slaat hij deze update voortaan over. Het logboek zegt wat er gebeurd is.
+- Andere map gebruiken: `publiceer.cmd "\\nas\map"` en op de tv-pc's `UpdateMap=` in de ini. Bijwerken uitzetten op één pc: `Bijwerken=nee`.
+- Vanuit de ontwikkelmap (waar de `.cs`-bestanden staan) werkt het programma zichzelf nooit bij.
+
 ## Voorwaarden op de tv-pc
 
 - De pc logt automatisch in en gaat tijdens kantooruren niet in slaapstand.

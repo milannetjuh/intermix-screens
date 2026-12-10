@@ -117,6 +117,7 @@ static partial class IntermixTV
             icon.ContextMenuStrip = menu;
             icon.MouseClick += delegate (object s, MouseEventArgs e) { if (e.Button == MouseButtons.Left) ShowSettings(); };
             icon.Visible = true;
+            ExitApp = delegate { try { invoker.BeginInvoke((Action)delegate { icon.Visible = false; Application.Exit(); }); } catch { } };
 
             Notify = delegate (string msg)
             {
