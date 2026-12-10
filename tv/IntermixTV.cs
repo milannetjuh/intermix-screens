@@ -14,7 +14,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 
-static class IntermixTV
+static partial class IntermixTV
 {
     // ---------- Windows API ----------
     [StructLayout(LayoutKind.Sequential)]
@@ -26,7 +26,10 @@ static class IntermixTV
     const int SystemExecutionState = 16;
 
     static string Dir, LogPath, MediaDir, EdgeProfile;
-    static Dictionary<string, string> Cfg = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    static volatile Dictionary<string, string> Cfg = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+    // Gedeelde toestand tussen het instellingenvenster en de achtergrondtaak
+    static volatile bool PlayNowRequested, ReloadRequested, StopRequested, Playing;
 
     static string Get(string key, string def) { string v; return Cfg.TryGetValue(key, out v) && v.Length > 0 ? v : def; }
     static int GetInt(string key, int def) { int v; return int.TryParse(Get(key, ""), out v) ? v : def; }
@@ -42,18 +45,59 @@ static class IntermixTV
         catch { }
     }
 
+    // Leest IntermixTV.ini in een nieuwe tabel en wisselt die in één keer om,
+    // zodat het instellingenvenster en de achtergrondtaak elkaar niet in de weg zitten.
     static void LoadConfig()
     {
-        Cfg.Clear();
+        Dictionary<string, string> d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         string p = Path.Combine(Dir, "IntermixTV.ini");
-        if (!File.Exists(p)) return;
-        foreach (string line in File.ReadAllLines(p, Encoding.UTF8))
+        lock (IniLock)
         {
-            string l = line.Trim();
-            if (l.Length == 0 || l.StartsWith("#") || l.StartsWith(";")) continue;
-            int i = l.IndexOf('=');
-            if (i > 0) Cfg[l.Substring(0, i).Trim()] = l.Substring(i + 1).Trim();
+            if (File.Exists(p))
+                foreach (string line in File.ReadAllLines(p, Encoding.UTF8))
+                {
+                    string l = line.Trim().TrimStart((char)0xFEFF);
+                    if (l.Length == 0 || l.StartsWith("#") || l.StartsWith(";")) continue;
+                    int i = l.IndexOf('=');
+                    if (i > 0) d[l.Substring(0, i).Trim()] = l.Substring(i + 1).Trim();
+                }
         }
+        Cfg = d;
+    }
+
+    static readonly object IniLock = new object();
+
+    // Zet één waarde in IntermixTV.ini; opmerkingen en andere regels blijven staan.
+    static void SetIni(string key, string value)
+    {
+        string p = Path.Combine(Dir, "IntermixTV.ini");
+        lock (IniLock)
+        {
+            List<string> lines = File.Exists(p) ? File.ReadAllLines(p, Encoding.UTF8).ToList() : new List<string>();
+            bool done = false;
+            for (int i = 0; i < lines.Count; i++)
+            {
+                string l = lines[i].Trim().TrimStart((char)0xFEFF);
+                if (l.StartsWith("#") || l.StartsWith(";")) continue;
+                int eq = l.IndexOf('=');
+                if (eq > 0 && l.Substring(0, eq).Trim().Equals(key, StringComparison.OrdinalIgnoreCase)) { lines[i] = key + "=" + value; done = true; break; }
+            }
+            if (!done) lines.Add(key + "=" + value);
+            File.WriteAllLines(p, lines, new UTF8Encoding(false));
+        }
+        LoadConfig();
+    }
+
+    static string JsString(string s)
+    {
+        StringBuilder sb = new StringBuilder("\"");
+        foreach (char c in s)
+        {
+            if (c == '"' || c == '\\') sb.Append('\\').Append(c);
+            else if (c < 32 || c == '<' || c == '>' || c == (char)0x2028 || c == (char)0x2029) sb.Append("\\u" + ((int)c).ToString("x4"));
+            else sb.Append(c);
+        }
+        return sb.Append('"').ToString();
     }
 
     static uint LastInput()
@@ -218,6 +262,13 @@ static class IntermixTV
     {
         Directory.CreateDirectory(MediaDir);
         string[] files = Directory.GetFiles(MediaDir).Where(IsMedia).OrderBy(f => Path.GetFileName(f), StringComparer.OrdinalIgnoreCase).ToArray();
+        // Gekozen in de instellingen: alleen dit ene bestand afspelen
+        string only = Get("Afspelen", "");
+        if (only.Length > 0)
+        {
+            string[] pick = files.Where(f => Path.GetFileName(f).Equals(only, StringComparison.OrdinalIgnoreCase)).ToArray();
+            if (pick.Length > 0) files = pick;
+        }
         StringBuilder sb = new StringBuilder("window.PLAYLIST = [");
         foreach (string f in files)
         {
@@ -227,6 +278,8 @@ static class IntermixTV
         }
         sb.Append("];\nwindow.IMAGE_SECONDS = " + GetInt("SecondenPerAfbeelding", 10) + ";\n");
         sb.Append("window.SOUND = " + (GetBool("Geluid", false) ? "true" : "false") + ";\n");
+        sb.Append("window.VISITOR = " + JsString(Get("Bezoeker", "")) + ";\n");
+        sb.Append("window.WELCOME_SECONDS = " + GetInt("WelkomSeconden", 12) + ";\n");
         File.WriteAllText(Path.Combine(Dir, "playlist.js"), sb.ToString(), Encoding.UTF8);
         return files.Length;
     }
@@ -323,7 +376,8 @@ static class IntermixTV
         Log("Presentatie gestopt");
     }
 
-    // ---------- Hoofdlus ----------
+    // ---------- Opstarten ----------
+    [STAThread]
     static int Main(string[] args)
     {
         Dir = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
@@ -332,85 +386,148 @@ static class IntermixTV
         EdgeProfile = Path.Combine(Dir, "edge-profiel");
         LoadConfig();
         bool startNow = args.Any(a => a.Equals("/nu", StringComparison.OrdinalIgnoreCase));
-        bool once = args.Any(a => a.Equals("/sync", StringComparison.OrdinalIgnoreCase));
+        bool openSettings = args.Any(a => a.Equals("/instellingen", StringComparison.OrdinalIgnoreCase));
+
+        if (args.Any(a => a.Equals("/sync", StringComparison.OrdinalIgnoreCase)))
+        {
+            string s = Get("Bron", "");
+            if (GetBool("Converteren", false)) ConvertPresentations(s);
+            Sync(s); return 0;
+        }
 
         bool created;
-        using (Mutex m = new Mutex(true, @"Local\IntermixTV", out created))
+        Mutex m = new Mutex(true, @"Local\IntermixTV", out created);
+        if (!created)
         {
-            if (!created && !once) return 0; // draait al
-            Log("IntermixTV gestart vanuit " + Dir);
-            string src = Get("Bron", "");
-            if (src.Length == 0) Log("Let op: geen Bron ingesteld in IntermixTV.ini");
+            // Draait al: open daar het instellingenvenster (of start de presentatie)
+            try { EventWaitHandle.OpenExisting(startNow ? @"Local\IntermixTV-nu" : @"Local\IntermixTV-open").Set(); } catch { }
+            return 0;
+        }
+        Log("IntermixTV gestart vanuit " + Dir);
+        if (Get("Bron", "").Length == 0) Log("Let op: geen Bron ingesteld in IntermixTV.ini");
 
-            DateTime nextSync = DateTime.MinValue;
-            bool playing = false; uint inputAtStart = 0; DateTime retryAfter = DateTime.MinValue, nextWindowCheck = DateTime.MinValue;
-            int idleMinutes = GetInt("WachtMinuten", 5);
-            if (once) { if (GetBool("Converteren", false)) ConvertPresentations(src); Sync(src); return 0; }
+        Thread worker = new Thread(delegate () { Worker(startNow); });
+        worker.IsBackground = true; worker.Start();
+        RunTray(openSettings);
+        GC.KeepAlive(m);
+        return 0;
+    }
 
-            while (true)
+    static void SetPlaying(bool on)
+    {
+        Playing = on;
+        SetThreadExecutionState(on ? (ES_CONTINUOUS | ES_DISPLAY_REQUIRED | ES_SYSTEM_REQUIRED) : ES_CONTINUOUS);
+    }
+
+    static DateTime PausedUntil()
+    {
+        DateTime d;
+        return DateTime.TryParseExact(Get("PauzeTot", ""), "yyyy-MM-dd HH:mm", null, System.Globalization.DateTimeStyles.None, out d) ? d : DateTime.MinValue;
+    }
+
+    // Start de presentatie opnieuw (na nieuwe inhoud of gewijzigde instellingen).
+    static uint RestartShow()
+    {
+        StopShow(); Thread.Sleep(1500);
+        string src = Get("Bron", "");
+        if (src.Length > 0) Sync(src);
+        if (WritePlaylist() > 0 && StartShow()) { Thread.Sleep(3000); return LastInput(); }
+        SetPlaying(false); return 0;
+    }
+
+    // ---------- Achtergrondtaak ----------
+    static void Worker(bool startNow)
+    {
+        DateTime nextSync = DateTime.MinValue, retryAfter = DateTime.MinValue, nextWindowCheck = DateTime.MinValue;
+        uint inputAtStart = 0;
+        while (true)
+        {
+            try
             {
-                try
-                {
-                    if (DateTime.Now >= nextSync && src.Length > 0)
-                    {
-                        LoadConfig(); idleMinutes = GetInt("WachtMinuten", 5);
-                        if (GetBool("Converteren", false)) ConvertPresentations(src);
-                        if (!playing) Sync(src);
-                        else if (SourceChanged(src))
-                        {
-                            // Nieuwe inhoud terwijl de presentatie loopt: kort stoppen, bijwerken en opnieuw starten.
-                            Log("Nieuwe inhoud gevonden, presentatie wordt bijgewerkt");
-                            StopShow(); Thread.Sleep(1500); Sync(src);
-                            if (WritePlaylist() > 0 && StartShow()) { inputAtStart = LastInput(); Thread.Sleep(3000); }
-                            else { playing = false; SetThreadExecutionState(ES_CONTINUOUS); }
-                        }
-                        nextSync = DateTime.Now.AddSeconds(GetInt("ControleerElkeSeconden", 60));
-                    }
+                string src = Get("Bron", "");
 
-                    if (!playing)
+                // Bezoekersnaam geldt alleen voor de dag waarop hij is ingesteld
+                if (Get("Bezoeker", "").Length > 0 && Get("BezoekerDatum", "") != DateTime.Today.ToString("yyyy-MM-dd"))
+                {
+                    SetIni("Bezoeker", ""); SetIni("BezoekerDatum", "");
+                    Log("Bezoekersnaam gewist (nieuwe dag)"); ReloadRequested = true;
+                }
+
+                if (StopRequested)
+                {
+                    StopRequested = false;
+                    if (Playing) { StopShow(); SetPlaying(false); }
+                }
+
+                if (ReloadRequested)
+                {
+                    ReloadRequested = false; LoadConfig();
+                    if (Playing) inputAtStart = RestartShow();
+                    else WritePlaylist();
+                }
+
+                if (DateTime.Now >= nextSync && src.Length > 0)
+                {
+                    LoadConfig();
+                    if (GetBool("Converteren", false)) ConvertPresentations(src);
+                    if (!Playing) Sync(src);
+                    else if (SourceChanged(src))
                     {
-                        bool due = startNow || IdleMs() >= idleMinutes * 60000L;
-                        if (due && DateTime.Now >= retryAfter)
-                        {
-                            string fs = (!startNow && GetBool("NietTijdensVolledigScherm", true)) ? FullscreenApp() : null;
-                            if (fs != null)
-                            { retryAfter = DateTime.Now.AddMinutes(1); Log("Niet gestart: " + fs + " staat op volledig scherm"); }
-                            else if (!startNow && GetBool("NietBijSchermVerzoek", false) && DisplayRequestedByOthers())
-                            { retryAfter = DateTime.Now.AddMinutes(1); Log("Niet gestart: een ander programma houdt het scherm bewust aan"); }
-                            else if (WritePlaylist() == 0)
-                            { retryAfter = DateTime.Now.AddMinutes(1); }
-                            else if (StartShow())
-                            {
-                                playing = true; startNow = false; inputAtStart = LastInput();
-                                SetThreadExecutionState(ES_CONTINUOUS | ES_DISPLAY_REQUIRED | ES_SYSTEM_REQUIRED);
-                                Thread.Sleep(3000);
-                            }
-                        }
+                        // Nieuwe inhoud terwijl de presentatie loopt: kort stoppen, bijwerken en opnieuw starten.
+                        Log("Nieuwe inhoud gevonden, presentatie wordt bijgewerkt");
+                        inputAtStart = RestartShow();
                     }
-                    else
+                    nextSync = DateTime.Now.AddSeconds(GetInt("ControleerElkeSeconden", 60));
+                }
+
+                if (!Playing)
+                {
+                    bool manual = PlayNowRequested || startNow;
+                    bool paused = PausedUntil() > DateTime.Now;
+                    bool due = manual || (!paused && IdleMs() >= GetInt("WachtMinuten", 5) * 60000L);
+                    if (due && (manual || DateTime.Now >= retryAfter))
                     {
-                        if (LastInput() != inputAtStart)
+                        PlayNowRequested = false; startNow = false;
+                        string fs = (!manual && GetBool("NietTijdensVolledigScherm", true)) ? FullscreenApp() : null;
+                        if (fs != null)
+                        { retryAfter = DateTime.Now.AddMinutes(1); Log("Niet gestart: " + fs + " staat op volledig scherm"); }
+                        else if (!manual && GetBool("NietBijSchermVerzoek", false) && DisplayRequestedByOthers())
+                        { retryAfter = DateTime.Now.AddMinutes(1); Log("Niet gestart: een ander programma houdt het scherm bewust aan"); }
+                        else if (WritePlaylist() == 0)
                         {
-                            StopShow(); playing = false;
-                            SetThreadExecutionState(ES_CONTINUOUS);
+                            retryAfter = DateTime.Now.AddMinutes(1);
+                            if (manual) Notify("Er staat nog geen presentatie in de map.");
                         }
-                        else if (DateTime.Now >= nextWindowCheck)
+                        else if (StartShow())
                         {
-                            nextWindowCheck = DateTime.Now.AddSeconds(2);
-                            List<int> pids = ShowProcesses();
-                            if (pids.Count > 0) KeepInFront(pids);
-                            else
-                            {
-                                Log("Edge is afgesloten, opnieuw proberen over 30 seconden");
-                                playing = false; retryAfter = DateTime.Now.AddSeconds(30);
-                                SetThreadExecutionState(ES_CONTINUOUS);
-                            }
+                            SetPlaying(true);
+                            // De klik op "Nu afspelen" en een muisbeweging direct daarna tellen niet mee
+                            Thread.Sleep(3000);
+                            inputAtStart = LastInput();
                         }
                     }
                 }
-                catch (Exception ex) { Log("Fout: " + ex.Message); }
-                Thread.Sleep(playing ? 250 : 2000);
+                else
+                {
+                    if (LastInput() != inputAtStart)
+                    {
+                        StopShow(); SetPlaying(false);
+                    }
+                    else if (DateTime.Now >= nextWindowCheck)
+                    {
+                        nextWindowCheck = DateTime.Now.AddSeconds(2);
+                        List<int> pids = ShowProcesses();
+                        if (pids.Count > 0) KeepInFront(pids);
+                        else
+                        {
+                            Log("Edge is afgesloten, opnieuw proberen over 30 seconden");
+                            SetPlaying(false); retryAfter = DateTime.Now.AddSeconds(30);
+                        }
+                    }
+                }
             }
+            catch (Exception ex) { Log("Fout: " + ex.Message); }
+            Thread.Sleep(Playing ? 250 : 1000);
         }
     }
 }

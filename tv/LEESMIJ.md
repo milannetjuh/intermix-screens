@@ -8,6 +8,19 @@ Speelt de TV-presentatie van marketing af op de pc achter elke tv, als een soort
 - Nieuwe inhoud verschijnt binnen ongeveer een minuut, ook terwijl de presentatie loopt.
 - Valt het netwerk weg, dan speelt de laatst gekopieerde versie gewoon door.
 
+## Het icoon naast de klok
+
+IntermixTV staat als Intermix-icoon in het systeemvak, rechtsonder naast de klok (eventueel achter het pijltje ^).
+
+- **Klik** op het icoon voor het instellingenvenster:
+  - **Nu afspelen**: start de presentatie meteen.
+  - **Pauzeren**: 30 minuten, 1 uur, 2 uur of de rest van de dag geen presentatie (bijv. tijdens een lange meeting). **Hervatten** heft de pauze op.
+  - **Wat wordt er afgespeeld**: alles uit de map, of één gekozen presentatie/video.
+  - **Welkom heten**: typ de naam van de bezoeker of het bedrijf en klik **Tonen**. Tussen de presentatie door verschijnt dan een welkomstscherm in de huisstijl ("Welkom, …! Fijn dat je er bent!"). De naam wordt aan het eind van de dag vanzelf gewist.
+  - **Wachttijd**: na hoeveel minuten zonder gebruik de presentatie start.
+- **Rechtsklik** op het icoon voor een snelmenu met dezelfde acties en **Afsluiten**.
+- Het programma nog een keer starten opent gewoon het venster van de versie die al draait.
+
 ## Voor marketing
 
 1. Open de presentatie in de afgesproken map (nu als test: `Claude werk\TV-presentatie (test)`).
@@ -35,7 +48,7 @@ Gebruikt de C#-compiler die standaard in Windows zit en maakt `IntermixTV.exe`.
 
 ## Installeren op een tv-pc
 
-1. Kopieer deze map (met `IntermixTV.exe`) naar de pc.
+1. Kopieer deze map (met `IntermixTV.exe` en de map `fonts`) naar de pc. De map `fonts` bevat de huisstijlletter Code Pro LC voor het welkomstscherm; die staat bewust niet in de openbare repo, dus neem hem mee vanaf een pc waar hij al staat.
 2. Zet in `IntermixTV.ini`:
    - `Bron=` de netwerkmap, bijv. `\\nas\marketing\TV`
    - `Converteren=nee` (tenzij dit de pc is die de PowerPoint omzet)
@@ -52,4 +65,5 @@ Weghalen: `verwijder.cmd`.
 ## Testen
 
 - `IntermixTV.exe /nu` start de presentatie meteen (raak de muis aan om te stoppen).
+- `IntermixTV.exe /instellingen` start met het instellingenvenster open.
 - `IntermixTV.exe /sync` zet om en kopieert één keer, zonder af te spelen.

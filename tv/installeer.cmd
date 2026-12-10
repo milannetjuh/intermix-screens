@@ -12,6 +12,10 @@ taskkill /im IntermixTV.exe /f >nul 2>&1
 if not exist "%DOEL%" mkdir "%DOEL%"
 copy /y IntermixTV.exe "%DOEL%\" >nul
 copy /y player.html "%DOEL%\" >nul
+copy /y icoon.png "%DOEL%\" >nul
+copy /y icoon-wit.png "%DOEL%\" >nul
+copy /y logo-wit.png "%DOEL%\" >nul
+if exist fonts (if not exist "%DOEL%\fonts" mkdir "%DOEL%\fonts") & copy /y fonts\*.* "%DOEL%\fonts\" >nul
 rem Bestaande instellingen niet overschrijven
 if not exist "%DOEL%\IntermixTV.ini" copy /y IntermixTV.ini "%DOEL%\" >nul
 

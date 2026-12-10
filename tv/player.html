@@ -7,14 +7,32 @@
   html, body { margin: 0; height: 100%; background: #06272E; overflow: hidden; cursor: none; }
   .item { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .6s ease; }
   .item.on { opacity: 1; }
+
+  /* Huisstijlletter: geïnstalleerd, of meegeleverd in de map fonts (niet in de openbare repo) */
+  @font-face { font-family: "Intermix Kop"; font-weight: 700; src: local("Code Pro Bold LC"), url("fonts/CodeProBoldLC.otf"); }
+  @font-face { font-family: "Intermix Kop"; font-weight: 800; src: local("Code Pro Black LC"), url("fonts/CodeProBlackLC.otf"); }
+
+  /* Welkomstscherm, volgens de Intermix-huisstijl */
+  .welcome { background: #06272E; color: #fff; overflow: hidden; box-sizing: border-box;
+             display: flex; align-items: center; padding: 0 8vw;
+             font-family: "Intermix Kop", "Montserrat", "Segoe UI", Arial, sans-serif; }
+  .w-logo { position: absolute; top: 7vh; left: 8vw; height: 6.5vh; }
+  .w-mark { position: absolute; right: -6vw; bottom: -14vh; height: 86vh; opacity: .12; }
+  .w-text { position: relative; max-width: 74vw; }
+  .w-hi   { font-size: 4.4vw; font-weight: 700; line-height: 1; color: #00AEC7; }
+  .w-name { font-size: 7.6vw; font-weight: 800; line-height: 1; margin-top: 2vh; max-width: 74vw; }
+  .w-bar  { width: 9vw; height: .9vh; background: #FE931F; margin-top: 5vh; border-radius: 1vh; }
+  .w-sub  { font-size: 2.6vw; font-weight: 600; line-height: 1; margin-top: 4vh; opacity: .9; }
 </style>
 <script src="playlist.js"></script>
 </head>
 <body>
 <script>
   // Speelt alles uit playlist.js na elkaar af, in een eindeloze lus.
-  // Eén video: die loopt gewoon door. Afbeeldingen staan IMAGE_SECONDS seconden.
-  const list = window.PLAYLIST || [];
+  // Eén video zonder welkomstscherm: die loopt gewoon door. Afbeeldingen staan IMAGE_SECONDS seconden.
+  // Met een bezoekersnaam komt het welkomstscherm aan het begin van elke ronde.
+  const items = window.PLAYLIST || [];
+  const list = window.VISITOR ? [{ type: 'welcome' }].concat(items) : items;
   let i = -1, current = null, timer = null;
 
   function show(el) {
@@ -25,12 +43,34 @@
     if (old) { old.classList.remove('on'); setTimeout(() => old.remove(), 700); }
   }
 
+  function welcome() {
+    const d = document.createElement('div');
+    d.className = 'item welcome';
+    d.innerHTML = '<img class="w-mark" src="icoon-wit.png" alt="">' +
+                  '<img class="w-logo" src="logo-wit.png" alt="Intermix">' +
+                  '<div class="w-text"><div class="w-hi">Welkom,</div><div class="w-name"></div>' +
+                  '<div class="w-bar"></div><div class="w-sub">Fijn dat je er bent!</div></div>';
+    d.querySelector('.w-name').textContent = window.VISITOR;
+    return d;
+  }
+
   function next() {
     clearTimeout(timer);
     if (!list.length) return;
     i = (i + 1) % list.length;
     const item = list[i];
-    if (item.type === 'video') {
+    if (item.type === 'welcome') {
+      const w = welcome();
+      show(w);
+      // Lange namen: kleiner maken tot het langste woord past en de naam op maximaal 3 regels staat
+      const name = w.querySelector('.w-name');
+      let size = 7.6;
+      const maxHeight = () => size * 3.2 * innerWidth / 100; // ongeveer 3 regels
+      while (size > 3 && (name.scrollWidth > name.clientWidth + 1 || name.offsetHeight > maxHeight())) {
+        size -= 0.2; name.style.fontSize = size + 'vw';
+      }
+      timer = setTimeout(next, (window.WELCOME_SECONDS || 12) * 1000);
+    } else if (item.type === 'video') {
       const v = document.createElement('video');
       v.className = 'item'; v.src = item.src; v.muted = !window.SOUND; v.playsInline = true; v.preload = 'auto';
       if (list.length === 1) v.loop = true;
