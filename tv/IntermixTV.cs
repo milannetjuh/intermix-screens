@@ -218,6 +218,44 @@ static partial class IntermixTV
         }
     }
 
+    // ---------- Eigen map per tv ----------
+    // Elke tv heeft een eigen map <Bron>\Per tv\<pc-naam>. Staat daar inhoud in, dan speelt de tv die af;
+    // is die leeg, dan speelt hij de gedeelde map (Bron zelf).
+    const string PerTvFolder = "Per tv";
+    static string TvDir(string bron, string tv) { return Path.Combine(Path.Combine(bron, PerTvFolder), tv); }
+    static bool ValidTvName(string tv) { return tv.Length > 0 && tv.Length <= 64 && tv.All(c => char.IsLetterOrDigit(c) || c == '-' || c == '_'); }
+
+    static string ContentDir()
+    {
+        string bron = Get("Bron", "");
+        if (bron.Length == 0) return bron;
+        string own = TvDir(bron, Environment.MachineName);
+        return HasOwnContent(own) ? own : bron;
+    }
+
+    // Eigen inhoud: een dias.json met minstens één dia, of (zonder dias.json) een afbeelding of video.
+    // Zo valt een tv terug op de gedeelde dia's zodra je in de editor al zijn dia's weghaalt.
+    static bool HasOwnContent(string dir)
+    {
+        try
+        {
+            if (!Directory.Exists(dir)) return false;
+            string d = Path.Combine(dir, SlidesFile);
+            if (File.Exists(d)) return File.ReadAllText(d, Encoding.UTF8).Contains("\"type\"");
+            return Directory.GetFiles(dir).Any(IsMedia);
+        }
+        catch { return false; }
+    }
+
+    static void EnsureOwnFolder()
+    {
+        string bron = Get("Bron", "");
+        if (bron.Length == 0) return;
+        string own = TvDir(bron, Environment.MachineName);
+        try { if (!Directory.Exists(own)) { Directory.CreateDirectory(own); Log("Eigen map aangemaakt: " + own); } }
+        catch (Exception ex) { Log("Eigen map kon niet worden aangemaakt: " + ex.Message); }
+    }
+
     // ---------- Sync naar lokale cache ----------
     static void Sync(string src)
     {
@@ -429,7 +467,7 @@ static partial class IntermixTV
 
         if (args.Any(a => a.Equals("/sync", StringComparison.OrdinalIgnoreCase)))
         {
-            string s = Get("Bron", "");
+            string s = ContentDir();
             if (GetBool("Converteren", false)) ConvertPresentations(s);
             Sync(s); return 0;
         }
@@ -446,6 +484,7 @@ static partial class IntermixTV
         bool afterUpdate = args.Any(x => x.Equals("/na-update", StringComparison.OrdinalIgnoreCase));
         Log((afterUpdate ? "Nieuwe versie gestart" : "IntermixTV gestart") + " vanuit " + Dir + " (versie " + File.GetLastWriteTime(Path.Combine(Dir, "IntermixTV.exe")).ToString("yyyy-MM-dd HH:mm") + ")");
         if (Get("Bron", "").Length == 0) Log("Let op: geen Bron ingesteld in IntermixTV.ini");
+        else EnsureOwnFolder();
 
         StartServer();
         if (args.Any(x => x.Equals("/editor", StringComparison.OrdinalIgnoreCase))) OpenEditor();
@@ -478,7 +517,7 @@ static partial class IntermixTV
     static uint RestartShow()
     {
         StopShow(); Thread.Sleep(1500);
-        string src = Get("Bron", "");
+        string src = ContentDir();
         if (src.Length > 0) Sync(src);
         if (WritePlaylist() > 0 && StartShow()) { Thread.Sleep(3000); return LastInput(); }
         SetPlaying(false); return 0;
@@ -488,12 +527,17 @@ static partial class IntermixTV
     static void Worker(bool startNow)
     {
         DateTime nextSync = DateTime.MinValue, retryAfter = DateTime.MinValue, nextWindowCheck = DateTime.MinValue, nextWeather = DateTime.MinValue, nextUpdate = DateTime.Now.AddSeconds(20), nextLogCopy = DateTime.Now.AddSeconds(10);
-        uint inputAtStart = 0;
+        uint inputAtStart = 0; string lastSrc = null;
         while (true)
         {
             try
             {
-                string src = Get("Bron", "");
+                string src = ContentDir();
+                if (src != lastSrc && src.Length > 0)
+                {
+                    if (lastSrc != null) nextSync = DateTime.MinValue;
+                    Log("Inhoud komt uit: " + src); lastSrc = src;
+                }
 
                 // Bezoekersnaam geldt alleen voor de dag waarop hij is ingesteld
                 if (Get("Bezoeker", "").Length > 0 && Get("BezoekerDatum", "") != DateTime.Today.ToString("yyyy-MM-dd"))

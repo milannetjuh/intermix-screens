@@ -126,8 +126,12 @@ static partial class IntermixTV
                 string file = null;
                 if (path.StartsWith("/bron/"))
                 {
-                    string name = Path.GetFileName(path.Substring(6));
+                    // /bron/<bestand> = gedeelde map, /bron/<tv>/<bestand> = map van die tv
+                    string[] parts = path.Substring(6).Split('/');
+                    string name = Path.GetFileName(parts[parts.Length - 1]);
                     string src = Get("Bron", "");
+                    if (parts.Length == 2 && ValidTvName(parts[0]) && src.Length > 0) src = TvDir(src, parts[0]);
+                    else if (parts.Length != 1) src = "";
                     if (src.Length > 0 && IsMedia(name)) file = Path.Combine(src, name);
                 }
                 else
@@ -147,13 +151,25 @@ static partial class IntermixTV
 
     static void Api(NetworkStream s, string method, string path, Dictionary<string, string> qs, long len)
     {
-        string src = Get("Bron", "");
-        if (src.Length == 0 || !Directory.Exists(src)) { Send(s, 500, "text/plain", "De map met presentaties is niet bereikbaar: " + src); return; }
+        string bron = Get("Bron", "");
+        if (bron.Length == 0 || !Directory.Exists(bron)) { Send(s, 500, "text/plain", "De map met presentaties is niet bereikbaar: " + bron); return; }
+        string tv; qs.TryGetValue("tv", out tv); tv = tv ?? "";
+        if (tv.Length > 0 && !ValidTvName(tv)) { Send(s, 400, "text/plain", "Ongeldige tv-naam"); return; }
+        string src = tv.Length > 0 ? TvDir(bron, tv) : bron;
+        if (tv.Length > 0) Directory.CreateDirectory(src);
         string dias = Path.Combine(src, SlidesFile);
 
         if (path == "/api/info" && method == "GET")
         {
-            Send(s, 200, "application/json", "{\"plaats\":" + JsString(Get("WeerPlaats", "Sliedrecht")) + ",\"map\":" + JsString(src) + "}");
+            Send(s, 200, "application/json", "{\"plaats\":" + JsString(Get("WeerPlaats", "Sliedrecht")) + ",\"map\":" + JsString(src) + ",\"deze\":" + JsString(Environment.MachineName) + "}");
+        }
+        else if (path == "/api/tvs" && method == "GET")
+        {
+            // Alle tv's met een eigen map, en of die map al eigen inhoud heeft
+            string root = Path.Combine(bron, PerTvFolder);
+            string[] dirs = Directory.Exists(root) ? Directory.GetDirectories(root) : new string[0];
+            Send(s, 200, "application/json", "[" + string.Join(",", dirs.Select(d => Path.GetFileName(d)).Where(ValidTvName).OrderBy(n => n, StringComparer.OrdinalIgnoreCase)
+                .Select(n => "{\"naam\":" + JsString(n) + ",\"eigen\":" + (HasOwnContent(TvDir(bron, n)) ? "true" : "false") + "}")) + "]");
         }
         else if (path == "/api/dias" && method == "GET")
         {
@@ -168,7 +184,7 @@ static partial class IntermixTV
             if (File.Exists(dias)) File.Copy(dias, Path.Combine(src, "~dias-vorige.json"), true); // vorige versie bewaren
             if (File.Exists(dias)) File.Delete(dias);
             File.Move(tmp, dias);
-            Log("Dia's opgeslagen via de editor");
+            Log("Dia's opgeslagen via de editor" + (tv.Length > 0 ? " voor " + tv : ""));
             SyncNow = true;
             Send(s, 200, "application/json", "{\"ok\":true}");
         }

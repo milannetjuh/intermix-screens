@@ -38,6 +38,15 @@ Per dia stel je in hoe lang hij in beeld blijft, vanaf en tot welke datum hij ge
 
 De vorige versie wordt bij elk opslaan bewaard als `~dias-vorige.json` in de map.
 
+### Andere dia's per tv
+
+Elke tv maakt bij de eerste start zelf een map aan: `Per tv\<pc-naam>` in de map met presentaties (bijvoorbeeld `Per tv\IM-JACHTZAAL`).
+
+- Staat er niets in die map, dan speelt de tv de gedeelde dia's (de map zelf).
+- Staan er dia's, foto's of video's in, dan speelt de tv alleen die.
+- In de editor kies je bovenaan **Dia's voor**: *Alle tv's* of één tv. Opslaan gaat dan naar die map.
+- Haal je alle dia's van een tv weg en sla je op, dan speelt die tv weer de gedeelde dia's.
+
 ### PowerPoint
 
 Je kunt nog steeds een PowerPoint in de map zetten. Die wordt vanzelf een video; voeg hem in de editor toe als **Afbeelding of video**.

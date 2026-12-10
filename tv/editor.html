@@ -14,6 +14,9 @@
   header img { height: 26px; }
   header h1 { font-size: 16px; font-weight: 500; margin: 0; opacity: .85; }
   header .sp { flex: 1; }
+  header select { font: inherit; background: rgba(255,255,255,.08); color: #fff; border: 1px solid rgba(255,255,255,.3); border-radius: 8px; padding: 6px 10px; }
+  header select option { color: var(--text); background: #fff; }
+  header .where { font-size: 13px; color: rgba(255,255,255,.7); }
   header .state { font-size: 13px; color: rgba(255,255,255,.7); }
   header .state.dirty { color: var(--oranje); }
   button { font: inherit; border: 1px solid var(--line); background: #fff; color: var(--text); border-radius: 999px; padding: 7px 16px; cursor: pointer; }
@@ -81,7 +84,9 @@
 <body>
 <header>
   <img src="logo-wit.png" alt="Intermix">
-  <h1>Dia's voor de tv's</h1>
+  <h1>Dia's voor</h1>
+  <select id="tv" aria-label="Welke tv"><option value="">Alle tv's</option></select>
+  <span class="where" id="where"></span>
   <span class="sp"></span>
   <span class="state" id="state">Alles opgeslagen</span>
   <button id="save" class="primary" disabled>Opslaan</button>
@@ -110,7 +115,7 @@
       <button id="playall">Alles afspelen</button>
     </div>
     <div id="stage"></div>
-    <p class="tip">Na opslaan staat het binnen een minuut op alle tv's. PowerPoint-presentaties uit de map worden vanzelf video's; zet ze erin met <b>Afbeelding of video</b>.</p>
+    <p class="tip">Na opslaan staat het binnen een minuut op de tv. Kies bovenaan een tv om die eigen dia's te geven; een tv zonder eigen dia's speelt die van alle tv's. PowerPoint-presentaties uit de map worden vanzelf video's; zet ze erin met <b>Afbeelding of video</b>.</p>
   </div>
   <form id="form" autocomplete="off" onsubmit="return false"></form>
 </main>
@@ -120,7 +125,9 @@
 
 <script>
 const TOKEN = new URLSearchParams(location.search).get('t') || '';
-const api = (path, opt) => fetch(path, Object.assign({ cache: 'no-store' }, opt, { headers: Object.assign({ 'X-Token': TOKEN }, (opt || {}).headers) }))
+let TV = '';
+const withTv = path => TV && path.startsWith('/api/') && !/^\/api\/(weer|tvs)/.test(path) ? path + (path.includes('?') ? '&' : '?') + 'tv=' + encodeURIComponent(TV) : path;
+const api = (path, opt) => fetch(withTv(path), Object.assign({ cache: 'no-store' }, opt, { headers: Object.assign({ 'X-Token': TOKEN }, (opt || {}).headers) }))
   .then(r => r.ok ? r : r.text().then(t => { throw new Error(t || r.statusText); }));
 IX.base = '/bron/'; IX.asset = '/';
 
@@ -319,7 +326,8 @@ document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
 async function save() {
   try {
     await api('/api/dias', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ versie: 1, dias: doc.dias }, null, 2) });
-    setDirty(false); toast('Opgeslagen. Binnen een minuut op de tv\'s.');
+    setDirty(false); toast(TV ? 'Opgeslagen. Binnen een minuut op ' + TV + '.' : 'Opgeslagen. Binnen een minuut op de tv\'s.');
+    loadTvs();
   } catch (e) { toast('Opslaan mislukt: ' + e.message, true); }
 }
 $('save').onclick = save;
@@ -328,7 +336,24 @@ window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); 
 
 async function loadFiles() { files = await (await api('/api/bestanden')).json(); }
 
-(async function init() {
+let tvs = [];
+function renderTvs() {
+  const box = $('tv');
+  box.innerHTML = '<option value="">Alle tv\'s</option>' + tvs.map(t => '<option value="' + t.naam + '">' + t.naam + '</option>').join('');
+  box.value = TV;
+  const t = tvs.find(x => x.naam === TV);
+  $('where').textContent = !TV ? 'Speelt op elke tv zonder eigen dia\'s'
+    : t && t.eigen ? 'Alleen op deze tv' : 'Nog leeg: deze tv speelt nu de dia\'s van alle tv\'s';
+}
+async function loadTvs() { try { tvs = await (await api('/api/tvs')).json(); } catch (e) { tvs = []; } renderTvs(); }
+$('tv').addEventListener('change', async () => {
+  if (dirty && !confirm('Je wijzigingen zijn nog niet opgeslagen. Toch wisselen?')) { $('tv').value = TV; return; }
+  TV = $('tv').value; setDirty(false); sel = 0;
+  await loadDoc(); renderTvs();
+});
+
+async function loadDoc() {
+  IX.base = '/bron/' + (TV ? encodeURIComponent(TV) + '/' : '');
   try {
     const [info, d, w] = await Promise.all([api('/api/info').then(r => r.json()), api('/api/dias').then(r => r.json()), api('/api/weer').then(r => r.json()).catch(() => null)]);
     window.WEATHER_PLACE = info.plaats; window.WEATHER = w;
@@ -342,7 +367,8 @@ async function loadFiles() { files = await (await api('/api/bestanden')).json();
     }
   } catch (e) { toast('Kon de dia\'s niet laden: ' + e.message, true); }
   renderList(); renderForm(); preview();
-})();
+}
+(async function init() { await loadTvs(); await loadDoc(); })();
 </script>
 </body>
 </html>
