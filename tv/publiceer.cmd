@@ -1,15 +1,32 @@
 @echo off
-rem Zet de nieuwste versie van IntermixTV in de updatemap. Elke tv-pc neemt hem daarna vanzelf over
+rem Zet de nieuwste versie van IntermixTV in de updatemap(pen). Elke tv-pc neemt hem daarna vanzelf over
 rem (binnen ongeveer 10 minuten, zodra er geen presentatie speelt).
-rem Gebruik: publiceer.cmd            -> naar <Bron>\IntermixTV-programma (Bron uit IntermixTV.ini)
-rem          publiceer.cmd "\\nas\map" -> naar die map
+rem Gebruik: publiceer.cmd            -> naar elke map in PubliceerNaar= (gescheiden door |) in IntermixTV.ini,
+rem                                     of anders naar <Bron>\IntermixTV-programma
+rem          publiceer.cmd "\\nas\map" -> alleen naar die map
 setlocal
 cd /d "%~dp0"
-set "DOEL=%~1"
-if "%DOEL%"=="" for /f "tokens=1,* delims==" %%a in ('findstr /b /i "Bron=" IntermixTV.ini') do set "DOEL=%%b\IntermixTV-programma"
-if "%DOEL%"=="" (echo Geen map opgegeven en geen Bron in IntermixTV.ini gevonden. & exit /b 1)
-
+if not "%~1"=="" (
+  call "%~dp0bouw.cmd" || exit /b 1
+  call :publiceer "%~1"
+  exit /b
+)
+set "LIJST="
+for /f "tokens=1,* delims==" %%a in ('findstr /b /i "PubliceerNaar=" IntermixTV.ini') do set "LIJST=%%b"
+if "%LIJST%"=="" for /f "tokens=1,* delims==" %%a in ('findstr /b /i "Bron=" IntermixTV.ini') do set "LIJST=%%b\IntermixTV-programma"
+if "%LIJST%"=="" (echo Geen map opgegeven en geen Bron in IntermixTV.ini gevonden. & exit /b 1)
 call "%~dp0bouw.cmd" || exit /b 1
+set "FOUT=0"
+:volgende
+for /f "tokens=1,* delims=|" %%a in ("%LIJST%") do (
+  call :publiceer "%%a" || set "FOUT=1"
+  set "LIJST=%%b"
+)
+if defined LIJST goto volgende
+exit /b %FOUT%
+
+:publiceer
+set "DOEL=%~1"
 if not exist "%DOEL%" mkdir "%DOEL%"
 if not exist "%DOEL%\fonts" mkdir "%DOEL%\fonts"
 
@@ -23,9 +40,10 @@ copy /y installeer.cmd "%DOEL%\" >nul
 copy /y verwijder.cmd "%DOEL%\" >nul
 copy /y automatisch-aanmelden.cmd "%DOEL%\" >nul
 for %%p in ("%DOEL%\..") do set "BRONMAP=%%~fp"
-powershell -NoProfile -Command "$t = Get-Content -Raw 'IntermixTV.ini'; $t = $t -replace '(?m)^Bron=.*$', ('Bron=' + $env:BRONMAP) -replace '(?m)^Converteren=.*$', 'Converteren=nee' -replace '(?m)^WachtMinuten=.*$', 'WachtMinuten=5' -replace '(?m)^(Bezoeker|BezoekerDatum|PauzeTot|Afspelen|OvergeslagenUpdate)=.*$', '$1='; [IO.File]::WriteAllText($env:DOEL + '\IntermixTV.ini', $t)"
+powershell -NoProfile -Command "$t = Get-Content -Raw 'IntermixTV.ini'; $t = $t -replace '(?m)^Bron=.*$', ('Bron=' + $env:BRONMAP) -replace '(?m)^Converteren=.*$', 'Converteren=nee' -replace '(?m)^WachtMinuten=.*$', 'WachtMinuten=5' -replace '(?m)^(Bezoeker|BezoekerDatum|PauzeTot|Afspelen|OvergeslagenUpdate|PubliceerNaar)=.*$', '$1='; [IO.File]::WriteAllText($env:DOEL + '\IntermixTV.ini', $t)"
 rem Het programma als laatste, eerst onder een tijdelijke naam zodat een tv nooit een half bestand ziet
 copy /y IntermixTV.exe "%DOEL%\~IntermixTV.exe" >nul
-move /y "%DOEL%\~IntermixTV.exe" "%DOEL%\IntermixTV.exe" >nul
+move /y "%DOEL%\~IntermixTV.exe" "%DOEL%\IntermixTV.exe" >nul || (echo MISLUKT voor %DOEL%: IntermixTV.exe is daar in gebruik. & exit /b 1)
 
 echo Gepubliceerd naar %DOEL%
+exit /b 0
