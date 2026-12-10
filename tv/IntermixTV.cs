@@ -269,6 +269,54 @@ static class IntermixTV
         return ids;
     }
 
+    // ---------- Presentatievenster vooraan houden ----------
+    delegate bool EnumProc(IntPtr h, IntPtr p);
+    [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc cb, IntPtr p);
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+    [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+    [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int cmd);
+    [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+    [DllImport("user32.dll")] static extern bool BringWindowToTop(IntPtr h);
+    [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);
+    [DllImport("user32.dll")] static extern bool AttachThreadInput(uint a, uint b, bool attach);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowTextLength(IntPtr h);
+    [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
+    static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
+    const uint SWP_NOMOVE = 0x2, SWP_NOSIZE = 0x1, SWP_SHOWWINDOW = 0x40;
+    const int SW_RESTORE = 9;
+
+    static IntPtr FindShowWindow(List<int> pids)
+    {
+        IntPtr found = IntPtr.Zero;
+        EnumWindows(delegate (IntPtr h, IntPtr p)
+        {
+            uint pid; GetWindowThreadProcessId(h, out pid);
+            if (!pids.Contains((int)pid) || GetWindowTextLength(h) == 0) return true;
+            StringBuilder cls = new StringBuilder(64); GetClassName(h, cls, 64);
+            if (cls.ToString() != "Chrome_WidgetWin_1") return true;
+            if (!IsWindowVisible(h) && !IsIconic(h)) return true;
+            found = h; return false;
+        }, IntPtr.Zero);
+        return found;
+    }
+
+    static void KeepInFront(List<int> pids)
+    {
+        IntPtr h = FindShowWindow(pids);
+        if (h == IntPtr.Zero) return;
+        if (IsIconic(h)) { ShowWindow(h, SW_RESTORE); Log("Presentatievenster was geminimaliseerd, hersteld"); }
+        if (GetForegroundWindow() == h) return;
+        // Windows laat een achtergrondprogramma niet zomaar een venster naar voren halen;
+        // koppel daarom kort aan de thread van het huidige voorgrondvenster.
+        uint dummy;
+        uint fg = GetWindowThreadProcessId(GetForegroundWindow(), out dummy), me = GetCurrentThreadId();
+        if (fg != 0 && fg != me) AttachThreadInput(me, fg, true);
+        SetWindowPos(h, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
+        BringWindowToTop(h);
+        SetForegroundWindow(h);
+        if (fg != 0 && fg != me) AttachThreadInput(me, fg, false);
+    }
+
     static void StopShow()
     {
         foreach (int id in ShowProcesses()) { try { Process.GetProcessById(id).Kill(); } catch { } }
@@ -295,7 +343,7 @@ static class IntermixTV
             if (src.Length == 0) Log("Let op: geen Bron ingesteld in IntermixTV.ini");
 
             DateTime nextSync = DateTime.MinValue;
-            bool playing = false; uint inputAtStart = 0; DateTime retryAfter = DateTime.MinValue;
+            bool playing = false; uint inputAtStart = 0; DateTime retryAfter = DateTime.MinValue, nextWindowCheck = DateTime.MinValue;
             int idleMinutes = GetInt("WachtMinuten", 5);
             if (once) { if (GetBool("Converteren", false)) ConvertPresentations(src); Sync(src); return 0; }
 
@@ -346,11 +394,17 @@ static class IntermixTV
                             StopShow(); playing = false;
                             SetThreadExecutionState(ES_CONTINUOUS);
                         }
-                        else if (ShowProcesses().Count == 0)
+                        else if (DateTime.Now >= nextWindowCheck)
                         {
-                            Log("Edge is afgesloten, opnieuw proberen over 30 seconden");
-                            playing = false; retryAfter = DateTime.Now.AddSeconds(30);
-                            SetThreadExecutionState(ES_CONTINUOUS);
+                            nextWindowCheck = DateTime.Now.AddSeconds(2);
+                            List<int> pids = ShowProcesses();
+                            if (pids.Count > 0) KeepInFront(pids);
+                            else
+                            {
+                                Log("Edge is afgesloten, opnieuw proberen over 30 seconden");
+                                playing = false; retryAfter = DateTime.Now.AddSeconds(30);
+                                SetThreadExecutionState(ES_CONTINUOUS);
+                            }
                         }
                     }
                 }
