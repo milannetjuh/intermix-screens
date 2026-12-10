@@ -43,9 +43,9 @@ Soorten dia's, allemaal in de huisstijl en met vloeiende animaties:
 - **Weer**: het actuele weer in Sliedrecht en de komende drie dagen.
 - **Aftellen**: telt live af naar een datum en tijd, in dagen, uren, minuten en seconden. Verdwijnt de dag erna vanzelf.
 - **Klok**: een grote klok met de datum, een groet en het weer van nu.
-- **Fotomuur**: tot vijf foto's tegelijk in een collage. Kies er meer, dan wisselen de tegels steeds van foto.
+- **Fotomuur**: tot vijf foto's tegelijk in een collage, met tegels die steeds van foto wisselen. Kies zelf foto's, of **Willekeurig uit het fotoarchief**: elke dag 40 andere foto's uit `Marketing\001-Intermix\Foto's (uitjes, overig etc.)`, verkleind en eerlijk verdeeld over de mappen. Mappen met *pand* of *verven* in de naam worden overgeslagen.
 - **Vandaag**: vult zichzelf met wie er jarig is, de evenementen van vandaag, de bezoekers en het weer.
-- **Live nieuws**: de laatste koppen van de NOS, elk half uur ververst. Elke ronde een ander bericht. Zonder internet slaat de tv hem over.
+- **Live nieuws**: de laatste koppen, elk half uur ververst. Kies NOS algemeen, binnenland, economie, tech of sport, of Tweakers. Elke ronde een ander bericht. Zonder internet slaat de tv hem over.
 - **PowerPoint**: elke dia van een PowerPoint los in beeld (verborgen dia's worden overgeslagen). Upload de `.pptx` met de knop in de editor.
 - **Afbeelding of video**: een bestand uit de map.
 
@@ -90,7 +90,8 @@ Zolang er nog geen dia's zijn gemaakt, speelt de tv alle video's en afbeeldingen
 
 - `Converteren=ja` (alleen op één pc met PowerPoint): zet elke `.pptx` in de bronmap en in de mappen per tv automatisch om naar losse dia's (`.dia-01.png`, …) en een `.mp4`. De tv-pc's hebben daardoor zelf geen PowerPoint nodig.
 - `Schermbeveiliging=alles|mappen|powerpoint|bestand` met `SchermMappen=` (map-id's, komma's ertussen), `SchermPowerPoint=` en `Afspelen=`: wat deze tv speelt. Zet je dit in de instellingen, dan hoeft de ini niet open.
-- `Nieuws=ja` haalt elk half uur `https://feeds.nos.nl/nosnieuwsalgemeen` op (andere feed: `NieuwsFeed=` en `NieuwsBron=`). Er gaat niets van de pc mee, alleen een gewone aanvraag.
+- Fotofeed (alleen op de omzet-pc): `FotoMap=` (de fotomap), `FotoUitsluiten=pand,verven` (woorden in map- of bestandsnamen die overgeslagen worden), `FotoAantal=40` en `FotoPixels=1600` (langste kant). Elke dag zet die pc de verkleinde foto's in `<Bron>\Fotofeed`; de tv's kopiëren die map. Zo gaan de zware originelen nooit naar de tv's.
+- `Nieuws=ja` haalt elk half uur de NOS-feeds en Tweakers op, en `https://feeds.nos.nl/nosnieuwsalgemeen` op (andere feed: `NieuwsFeed=` en `NieuwsBron=`). Er gaat niets van de pc mee, alleen een gewone aanvraag.
 - Elke tv-pc kopieert de `.mp4`, `.jpg` en `.png` uit de bronmap naar een eigen lokale map en speelt die af in Microsoft Edge (kioskmodus).
 - Alles staat in `IntermixTV.ini`. Wijzigingen worden binnen een minuut opgepikt, opnieuw starten hoeft niet.
 - Wat er gebeurt staat in `log.txt` naast het programma.

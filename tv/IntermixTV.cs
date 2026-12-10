@@ -275,6 +275,8 @@ static partial class IntermixTV
             {
                 if (!Directory.Exists(src) || !Directory.Exists(dst)) { Log("Spiegelen overgeslagen: map niet bereikbaar"); return; }
                 MirrorFolder(src, dst, false);
+                string feed = Path.Combine(src, FeedFolder);
+                if (Directory.Exists(feed)) MirrorFolder(feed, Path.Combine(dst, FeedFolder), true);
                 string per = Path.Combine(src, PerTvFolder);
                 if (Directory.Exists(per))
                     foreach (string d in Directory.GetDirectories(per))
@@ -407,6 +409,7 @@ static partial class IntermixTV
         sb.Append("window.SCREEN = {\"mode\":" + JsString(mode) + ",\"mappen\":[" + string.Join(",", folderIds.Select(JsString)) + "],\"powerpoint\":" + JsString(deckCount > 0 ? deck : "") + ",\"aantal\":" + deckCount + "};\n");
         sb.Append("window.PRESENT = " + (presentCount > 0 ? "{\"naam\":" + JsString(present) + ",\"aantal\":" + presentCount + "}" : "null") + ";\n");
         sb.Append("window.SLIDE_SECONDS = " + GetInt("SecondenPerDia", 8) + ";\n");
+        sb.Append("window.PHOTOS = [" + string.Join(",", FeedPhotos().Select(JsString)) + "];\n");
         sb.Append("window.DECKS = {" + string.Join(",", decks.Select(kv => JsString(kv.Key) + ":" + kv.Value)) + "};\n");
         File.WriteAllText(Path.Combine(Dir, "playlist.js"), sb.ToString(), Encoding.UTF8);
 
@@ -667,8 +670,10 @@ static partial class IntermixTV
                 {
                     LoadConfig();
                     if (GetBool("Converteren", false) || ConvertNow) { ConvertNow = false; foreach (string cd in AllContentDirs().ToArray()) ConvertPresentations(cd); }
+                    if (GetBool("Converteren", false) && GetBool("FotoFeed", true)) PhotoFeedAsync(false);
+                    bool feedChanged = SyncPhotoFeed();
                     if (!Playing) Sync(src);
-                    else if (SourceChanged(src))
+                    else if (SourceChanged(src) || feedChanged)
                     {
                         // Nieuwe inhoud terwijl de presentatie loopt: kort stoppen, bijwerken en opnieuw starten.
                         Log("Nieuwe inhoud gevonden, presentatie wordt bijgewerkt");

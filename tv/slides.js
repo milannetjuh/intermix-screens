@@ -262,6 +262,7 @@
   IX.base = 'media/';
   IX.asset = '';   // waar logo's en fonts staan
   IX.file = name => IX.base + encodeURIComponent(name);
+  IX.feedBase = 'media/fotofeed/';   // fotofeed: willekeurige foto's uit het fotoarchief
 
   // ---------- QR-code (byte-modus, foutcorrectie M, versie 1 t/m 10; tot ~210 tekens) ----------
   const QR = (function () {
@@ -759,7 +760,11 @@
   };
 
   T.fotomuur = function (s) {
-    const pool = (s.afbeeldingen || []).filter(Boolean);
+    // bron 'archief' = elke ronde andere foto's uit de fotofeed, anders de zelf gekozen foto's
+    const archief = s.bron === 'archief';
+    const pool = archief ? (window.PHOTOS || []).slice() : (s.afbeeldingen || []).filter(Boolean);
+    if (archief && !pool.length && !IX.editing) return null;
+    const src = n => archief ? IX.feedBase + encodeURIComponent(n) : IX.file(n);
     const el = h('div', 'ix-slide ix-fotomuur');
     const n = Math.min(5, pool.length) || 1;
     const wall = h('div', 'ix-wall ix-n' + n);
@@ -767,7 +772,7 @@
     const tiles = [];
     for (let i = 0; i < Math.max(1, Math.min(5, pool.length)); i++) {
       const t = h('div', 'ix-tile');
-      if (order[i]) t.appendChild(img(IX.file(order[i]), 'ix-kb'));
+      if (order[i]) t.appendChild(img(src(order[i]), 'ix-kb'));
       tiles.push(t); wall.appendChild(anim(t, i));
     }
     el.appendChild(wall);
@@ -776,7 +781,7 @@
       let next = tiles.length, started = false;
       const iv = setInterval(() => {
         if (started && !el.isConnected) return clearInterval(iv); started = true;
-        const t = tiles[Math.floor(Math.random() * tiles.length)], nu = img(IX.file(order[next++ % order.length]), 'ix-kb');
+        const t = tiles[Math.floor(Math.random() * tiles.length)], nu = img(src(order[next++ % order.length]), 'ix-kb');
         nu.style.opacity = 0; t.appendChild(nu); requestAnimationFrame(() => requestAnimationFrame(() => nu.style.opacity = 1));
         setTimeout(() => { while (t.children.length > 1) t.removeChild(t.firstChild); }, 1500);
       }, 3200);
@@ -812,9 +817,11 @@
   };
 
   // Live nieuws: koppen van de NOS, opgehaald door de tv zelf. Geen nieuws binnen? Dan overslaan.
-  let newsAt = 0;
+  const newsAt = {};
   T.livenieuws = function (s) {
-    const news = window.NEWS || [];
+    const key = s.feed || 'algemeen', F = window.NEWS_FEEDS && window.NEWS_FEEDS[key];
+    const news = F ? F.items : (key === 'algemeen' ? window.NEWS || [] : []);
+    const source = F ? F.naam : (window.NEWS_SOURCE || 'NOS');
     if (!news.length) {
       if (!IX.editing) return null;
       const el = h('div', 'ix-slide ix-livenieuws ix-wide'); const b = h('div', 'ix-body');
@@ -822,7 +829,8 @@
       b.appendChild(txt('div', 'ix-kop ix-title', 'Het nieuws wordt opgehaald zodra deze pc online is.'));
       el.appendChild(b); el.appendChild(foot(false)); return { el, seconds: 8 };
     }
-    const top = news[newsAt % news.length]; newsAt++;
+    const at = newsAt[key] = (newsAt[key] || 0) + 1;
+    const top = news[(at - 1) % news.length];
     const el = h('div', 'ix-slide ix-livenieuws' + (top.foto ? '' : ' ix-wide'));
     if (top.foto) { const p = h('div', 'ix-side'); p.appendChild(img(top.foto, 'ix-kb')); el.appendChild(p); }
     const b = h('div', 'ix-body');
@@ -830,10 +838,10 @@
     b.appendChild(anim(txt('div', 'ix-kop ix-title', top.titel), 1));
     if (top.tekst) b.appendChild(anim(txt('div', 'ix-text', top.tekst.length > 160 ? top.tekst.slice(0, 157).trim() + '…' : top.tekst), 2));
     const more = h('div', 'ix-more');
-    for (let i = 1; i <= 2; i++) { const o = news[(newsAt - 1 + i) % news.length]; if (o && o !== top) more.appendChild(txt('div', '', o.titel)); }
+    for (let i = 1; i <= 2; i++) { const o = news[(at - 1 + i) % news.length]; if (o && o !== top) more.appendChild(txt('div', '', o.titel)); }
     if (more.children.length) b.appendChild(anim(more, 3));
     el.appendChild(b);
-    el.appendChild(txt('div', 'ix-credit', 'Bron: ' + (window.NEWS_SOURCE || 'NOS')));
+    el.appendChild(txt('div', 'ix-credit', 'Bron: ' + source));
     el.appendChild(foot(false));
     return { el, seconds: s.seconden || 14 };
   };

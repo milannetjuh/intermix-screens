@@ -162,39 +162,201 @@ static partial class IntermixTV
         return nk != 0 && unchecked(li - nk) < 200;
     }
 
-    // ---------- Live nieuws (NOS) ----------
+    // ---------- Live nieuws ----------
+    // Sleutel -> (naam, feed). De dia Live nieuws kiest een sleutel; leeg = algemeen.
+    static readonly string[][] NewsFeeds = {
+        new[] { "algemeen", "NOS", "https://feeds.nos.nl/nosnieuwsalgemeen" },
+        new[] { "binnenland", "NOS Binnenland", "https://feeds.nos.nl/nosnieuwsbinnenland" },
+        new[] { "economie", "NOS Economie", "https://feeds.nos.nl/nosnieuwseconomie" },
+        new[] { "tech", "NOS Tech", "https://feeds.nos.nl/nosnieuwstech" },
+        new[] { "sport", "NOS Sport", "https://feeds.nos.nl/nossportalgemeen" },
+        new[] { "tweakers", "Tweakers", "https://tweakers.net/feeds/mixed.xml" } };
+    static readonly Dictionary<string, string> lastNews = new Dictionary<string, string>();
+
     static bool FetchNews()
     {
-        try
+        int ok = 0;
+        foreach (string[] f in NewsFeeds)
         {
-            ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072;
-            HttpWebRequest req = (HttpWebRequest)WebRequest.Create(Get("NieuwsFeed", "https://feeds.nos.nl/nosnieuwsalgemeen"));
-            req.UserAgent = "IntermixTV/1.0 github.com/milannetjuh/intermix-screens";
-            req.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
-            req.Timeout = 20000;
-            XmlDocument x = new XmlDocument { XmlResolver = null };
-            using (HttpWebResponse res = (HttpWebResponse)req.GetResponse())
-            using (Stream st = res.GetResponseStream())
-            using (XmlReader xr = XmlReader.Create(st, new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore, XmlResolver = null })) x.Load(xr);
-            StringBuilder sb = new StringBuilder("[");
-            int n = 0;
-            foreach (XmlNode it in x.SelectNodes("//item"))
-            {
-                if (n >= 8) break;
-                string title = Text(it, "title"), desc = StripTags(Text(it, "description")), date = Text(it, "pubDate"), img = "";
-                XmlNode enc = it.SelectSingleNode("enclosure");
-                if (enc != null && enc.Attributes["url"] != null && (enc.Attributes["type"] == null || enc.Attributes["type"].Value.StartsWith("image"))) img = enc.Attributes["url"].Value;
-                if (title.Length == 0) continue;
-                if (desc.Length > 220) desc = desc.Substring(0, 217).TrimEnd() + "…";
-                sb.Append((n++ > 0 ? "," : "") + "{\"titel\":" + JsString(title) + ",\"tekst\":" + JsString(desc) + ",\"datum\":" + JsString(date) + ",\"foto\":" + JsString(img) + "}");
-            }
-            sb.Append("]");
-            if (n == 0) throw new Exception("geen berichten in de feed");
-            File.WriteAllText(Path.Combine(Dir, "nieuws.js"), "window.NEWS = " + sb + ";\nwindow.NEWS_SOURCE = " + JsString(Get("NieuwsBron", "NOS")) + ";\n", Encoding.UTF8);
-            return true;
+            string url = f[0] == "algemeen" ? Get("NieuwsFeed", f[2]) : f[2];
+            try { lastNews[f[0]] = FetchFeed(url); ok++; }
+            catch (Exception ex) { Log("Nieuws ophalen mislukt voor " + f[1] + " (het laatste nieuws blijft staan): " + ex.Message); }
         }
-        catch (Exception ex) { Log("Nieuws ophalen mislukt (het laatste nieuws blijft staan): " + ex.Message); return false; }
+        if (ok == 0) return false;
+        StringBuilder sb = new StringBuilder();
+        string alg; lastNews.TryGetValue("algemeen", out alg);
+        sb.Append("window.NEWS = " + (alg ?? "[]") + ";\nwindow.NEWS_SOURCE = " + JsString(Get("NieuwsBron", "NOS")) + ";\n");
+        sb.Append("window.NEWS_FEEDS = {" + string.Join(",", NewsFeeds.Where(f => lastNews.ContainsKey(f[0]))
+            .Select(f => JsString(f[0]) + ":{\"naam\":" + JsString(f[1]) + ",\"items\":" + lastNews[f[0]] + "}")) + "};\n");
+        File.WriteAllText(Path.Combine(Dir, "nieuws.js"), sb.ToString(), new UTF8Encoding(false));
+        return true;
     }
+
+    static string FetchFeed(string url)
+    {
+        ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072;
+        HttpWebRequest req = (HttpWebRequest)WebRequest.Create(url);
+        req.UserAgent = "IntermixTV/1.0 github.com/milannetjuh/intermix-screens";
+        req.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
+        req.Timeout = 20000;
+        XmlDocument x = new XmlDocument { XmlResolver = null };
+        using (HttpWebResponse res = (HttpWebResponse)req.GetResponse())
+        using (Stream st = res.GetResponseStream())
+        using (XmlReader xr = XmlReader.Create(st, new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore, XmlResolver = null })) x.Load(xr);
+        StringBuilder sb = new StringBuilder("[");
+        int n = 0;
+        foreach (XmlNode it in x.SelectNodes("//item"))
+        {
+            if (n >= 8) break;
+            string title = Text(it, "title"), desc = StripTags(Text(it, "description")), date = Text(it, "pubDate"), img = "";
+            XmlNode enc = it.SelectSingleNode("enclosure");
+            if (enc != null && enc.Attributes["url"] != null && (enc.Attributes["type"] == null || enc.Attributes["type"].Value.StartsWith("image"))) img = enc.Attributes["url"].Value;
+            if (title.Length == 0) continue;
+            if (desc.Length > 220) desc = desc.Substring(0, 217).TrimEnd() + "…";
+            sb.Append((n++ > 0 ? "," : "") + "{\"titel\":" + JsString(title) + ",\"tekst\":" + JsString(desc) + ",\"datum\":" + JsString(date) + ",\"foto\":" + JsString(img) + "}");
+        }
+        if (n == 0) throw new Exception("geen berichten in de feed");
+        return sb.Append("]").ToString();
+    }
+
+    // ---------- Fotofeed: willekeurige foto's uit het fotoarchief van marketing ----------
+    // De omzet-pc (Converteren=ja) kiest elke dag FotoAantal foto's uit FotoMap, verdeeld over de submappen,
+    // slaat mappen over waarvan de naam een woord uit FotoUitsluiten bevat, en zet ze verkleind in <Bron>\Fotofeed.
+    // De tv's kopiëren die map naar media\fotofeed. Zo gaan er geen originele (zware) foto's over het netwerk naar de tv's.
+    const string FeedFolder = "Fotofeed";
+    static int feedBusy;
+
+    static void PhotoFeedAsync(bool force)
+    {
+        string bron = Get("Bron", ""), map = Get("FotoMap", "");
+        if (bron.Length == 0 || map.Length == 0) return;
+        string dst = Path.Combine(bron, FeedFolder), stamp = Path.Combine(dst, "~gekozen.txt");
+        try { if (!force && File.Exists(stamp) && File.GetLastWriteTime(stamp).Date == DateTime.Today) return; } catch { return; }
+        if (Interlocked.Exchange(ref feedBusy, 1) == 1) return;
+        Thread t = new Thread(delegate ()
+        {
+            try { BuildPhotoFeed(map, dst, stamp); }
+            catch (Exception ex) { Log("Fotofeed bijwerken mislukt: " + ex.Message); }
+            finally { feedBusy = 0; }
+        });
+        t.IsBackground = true; t.Priority = ThreadPriority.BelowNormal; t.Start();
+    }
+
+    static readonly Regex FeedImg = new Regex(@"\.(jpe?g|png)$", RegexOptions.IgnoreCase);
+
+    static void BuildPhotoFeed(string map, string dst, string stamp)
+    {
+        if (!Directory.Exists(map)) { Log("Fotofeed: map niet gevonden: " + map); return; }
+        string[] skip = Get("FotoUitsluiten", "pand,verven").ToLowerInvariant().Split(',').Select(w => w.Trim()).Where(w => w.Length > 0).ToArray();
+        int want = Math.Max(5, Math.Min(200, GetInt("FotoAantal", 40))), max = Math.Max(800, Math.Min(2400, GetInt("FotoPixels", 1600)));
+        Func<string, bool> allowed = path =>
+        {
+            string rel = path.Substring(map.Length).ToLowerInvariant();
+            return !skip.Any(w => rel.Contains(w));
+        };
+        // Per submap (eerste niveau) een geschudde lijst
+        Random rnd = new Random();
+        List<Queue<string>> groups = new List<Queue<string>>();
+        IEnumerable<string> tops = new[] { map }.Concat(Directory.GetDirectories(map));
+        foreach (string top in tops)
+        {
+            if (top != map && !allowed(top + "\\")) continue;
+            IEnumerable<string> found = top == map ? Directory.GetFiles(top) : Directory.GetFiles(top, "*", SearchOption.AllDirectories);
+            List<string> list = found.Where(f => FeedImg.IsMatch(f) && allowed(f) && !Path.GetFileName(f).StartsWith("."))
+                                     .Where(f => { try { return new FileInfo(f).Length > 60 * 1024; } catch { return false; } })
+                                     .OrderBy(f => rnd.Next()).ToList();
+            if (list.Count > 0) groups.Add(new Queue<string>(list));
+        }
+        // Om de beurt uit elke map, zodat één grote map niet alles vult
+        List<string> pick = new List<string>();
+        while (pick.Count < want && groups.Any(g => g.Count > 0))
+            foreach (Queue<string> g in groups.OrderBy(x => rnd.Next()))
+                if (g.Count > 0 && pick.Count < want) pick.Add(g.Dequeue());
+        if (pick.Count == 0) { Log("Fotofeed: geen foto's gevonden in " + map); return; }
+
+        Directory.CreateDirectory(dst);
+        HashSet<string> keep = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        int made = 0;
+        foreach (string f in pick)
+        {
+            string name;
+            using (System.Security.Cryptography.SHA1 sha = System.Security.Cryptography.SHA1.Create())
+                name = "foto-" + BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(f.ToLowerInvariant() + "|" + File.GetLastWriteTimeUtc(f).Ticks + "|" + max))).Replace("-", "").Substring(0, 16).ToLowerInvariant() + ".jpg";
+            keep.Add(name);
+            string to = Path.Combine(dst, name);
+            if (File.Exists(to)) continue;
+            try { SaveSmall(f, to, max); made++; }
+            catch (Exception ex) { keep.Remove(name); Log("Fotofeed: overgeslagen " + Path.GetFileName(f) + ": " + ex.Message); }
+        }
+        foreach (string f in Directory.GetFiles(dst, "foto-*.jpg"))
+            if (!keep.Contains(Path.GetFileName(f))) { try { File.Delete(f); } catch { } }
+        File.WriteAllText(stamp, DateTime.Now.ToString("yyyy-MM-dd HH:mm") + "\r\n" + string.Join("\r\n", pick.Select(p => p.Substring(map.Length))), Encoding.UTF8);
+        Log("Fotofeed bijgewerkt: " + keep.Count + " foto's (" + made + " nieuw) uit " + groups.Count + " mappen");
+    }
+
+    static void SaveSmall(string from, string to, int max)
+    {
+        using (FileStream fs = File.OpenRead(from))
+        using (System.Drawing.Image src = System.Drawing.Image.FromStream(fs, false, false))
+        {
+            // Telefoonfoto's staan vaak gedraaid opgeslagen met een EXIF-kenmerk
+            if (src.PropertyIdList.Contains(0x0112))
+            {
+                int o = src.GetPropertyItem(0x0112).Value[0];
+                if (o == 3) src.RotateFlip(System.Drawing.RotateFlipType.Rotate180FlipNone);
+                else if (o == 6) src.RotateFlip(System.Drawing.RotateFlipType.Rotate90FlipNone);
+                else if (o == 8) src.RotateFlip(System.Drawing.RotateFlipType.Rotate270FlipNone);
+            }
+            double k = Math.Min(1.0, (double)max / Math.Max(src.Width, src.Height));
+            int w = Math.Max(1, (int)Math.Round(src.Width * k)), h = Math.Max(1, (int)Math.Round(src.Height * k));
+            using (System.Drawing.Bitmap b = new System.Drawing.Bitmap(w, h))
+            {
+                using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(b))
+                {
+                    g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+                    g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+                    g.DrawImage(src, 0, 0, w, h);
+                }
+                System.Drawing.Imaging.ImageCodecInfo jpg = System.Drawing.Imaging.ImageCodecInfo.GetImageEncoders().First(c => c.MimeType == "image/jpeg");
+                System.Drawing.Imaging.EncoderParameters ep = new System.Drawing.Imaging.EncoderParameters(1);
+                ep.Param[0] = new System.Drawing.Imaging.EncoderParameter(System.Drawing.Imaging.Encoder.Quality, 82L);
+                string tmp = to + ".kopie";
+                b.Save(tmp, jpg, ep);
+                File.Move(tmp, to);
+            }
+        }
+    }
+
+    // Tv: de fotofeed van de gedeelde map naar media\fotofeed. Geeft true als er iets veranderde.
+    static bool SyncPhotoFeed()
+    {
+        string bron = Get("Bron", "");
+        if (bron.Length == 0) return false;
+        string src = Path.Combine(bron, FeedFolder), dst = Path.Combine(MediaDir, "fotofeed");
+        string[] files;
+        try { if (!Directory.Exists(src)) return false; files = Directory.GetFiles(src, "foto-*.jpg"); } catch { return false; }
+        if (files.Length == 0) return false;
+        Directory.CreateDirectory(dst);
+        bool changed = false;
+        HashSet<string> keep = new HashSet<string>(files.Select(f => Path.GetFileName(f)), StringComparer.OrdinalIgnoreCase);
+        foreach (string f in files)
+        {
+            string to = Path.Combine(dst, Path.GetFileName(f));
+            if (File.Exists(to)) continue;
+            try { File.Copy(f, to + ".kopie", true); File.Move(to + ".kopie", to); changed = true; } catch { }
+        }
+        foreach (string f in Directory.GetFiles(dst))
+            if (!keep.Contains(Path.GetFileName(f))) { try { File.Delete(f); changed = true; } catch { } }
+        if (changed) Log("Fotofeed: " + files.Length + " foto's klaar op deze tv");
+        return changed;
+    }
+
+    static string[] FeedPhotos()
+    {
+        try { string d = Path.Combine(MediaDir, "fotofeed"); return Directory.Exists(d) ? Directory.GetFiles(d, "foto-*.jpg").Select(f => Path.GetFileName(f)).ToArray() : new string[0]; }
+        catch { return new string[0]; }
+    }
+
     static string Text(XmlNode n, string child) { XmlNode c = n.SelectSingleNode(child); return c == null ? "" : WebUtility.HtmlDecode(c.InnerText ?? "").Trim(); }
     static string StripTags(string s) { return Regex.Replace(Regex.Replace(s ?? "", "<[^>]+>", " "), @"\s+", " ").Trim(); }
 
@@ -217,6 +379,8 @@ static partial class IntermixTV
         add("inhoud", JsString(ContentDir()));
         add("versie", JsString(File.GetLastWriteTime(Path.Combine(Dir, "IntermixTV.exe")).ToString("d MMMM yyyy, HH:mm", new System.Globalization.CultureInfo("nl-NL"))));
         add("map", JsString(Dir));
+        add("fotos", FeedPhotos().Length.ToString());
+        add("fotomap", JsString(GetBool("Converteren", false) ? Get("FotoMap", "") : ""));
         add("powerpointPc", Type.GetTypeFromProgID("PowerPoint.Application") != null ? "true" : "false");
         sb.Append(",\"instellingen\":{");
         sb.Append(string.Join(",", SettingKeys.Select(k => JsString(k) + ":" + JsString(Get(k, "")))));
@@ -261,6 +425,7 @@ static partial class IntermixTV
             case "map": { string b = Get("Bron", ""); if (b.Length > 0) OpenPath(b); return ""; }
             case "editor": OpenEditor(); return "";
             case "omzetten": ConvertNow = true; return "";
+            case "fotofeed": if (Get("FotoMap", "").Length == 0 || !GetBool("Converteren", false)) return "Er is geen FotoMap ingesteld op deze pc."; PhotoFeedAsync(true); return "";
         }
         return "Onbekende actie";
     }

@@ -178,9 +178,14 @@
       </div>
     </div>
     <div class="card">
+      <h2>Foto's uit het archief</h2>
+      <p class="help" id="feedInfo" style="margin:0"></p>
+      <div class="row" id="feedRow" hidden style="margin-top:12px"><button data-go="fotofeed">Nu andere foto's kiezen</button></div>
+    </div>
+    <div class="card">
       <h2>Live nieuws</h2>
       <div class="set">
-        <div><div class="t">Nieuws ophalen</div><div class="d">Haalt elk half uur de koppen van de NOS op voor de dia Live nieuws.</div></div>
+        <div><div class="t">Nieuws ophalen</div><div class="d">Haalt elk half uur de koppen op van de NOS (algemeen, binnenland, economie, tech, sport) en Tweakers. In de dia Live nieuws kies je welke.</div></div>
         <label class="switch"><input type="checkbox" data-bool="Nieuws" data-def="ja"><i></i></label>
       </div>
     </div>
@@ -340,6 +345,9 @@ function render() {
   // Instellingen
   document.querySelectorAll('[data-bool]').forEach(c => c.checked = yes(set[c.dataset.bool] || c.dataset.def));
   document.querySelectorAll('[data-num]').forEach(n => { if (document.activeElement !== n) n.value = set[n.dataset.num] || n.dataset.def; });
+  $('feedInfo').textContent = (s.fotos ? s.fotos + ' foto\'s staan klaar op deze tv. ' : 'Nog geen foto\'s op deze tv. ') +
+    'Elke dag komen er andere, verkleind, uit Marketing\\Foto\'s (uitjes, overig etc.). Foto\'s van het pand en het verven worden overgeslagen. Gebruik ze met de dia Fotomuur.';
+  $('feedRow').hidden = !s.fotomap;
   $('convertRow').hidden = !s.powerpointPc; $('convertNow').hidden = !s.powerpointPc;
   // Over
   $('o-tv').textContent = s.tv; $('o-inhoud').textContent = s.inhoud || '–'; $('o-bron').textContent = s.bron || '–';
@@ -365,7 +373,7 @@ $('resume').onclick = () => act('hervat');
 $('showVisitor').onclick = () => act('bezoeker', '&naam=' + encodeURIComponent($('visitor').value.trim())).then(ok => ok && toast($('visitor').value.trim() ? 'Welkomstscherm staat aan' : 'Welkomstscherm gewist'));
 $('visitor').onkeydown = e => { if (e.key === 'Enter') $('showVisitor').click(); };
 $('clearVisitor').onclick = () => { $('visitor').value = ''; act('bezoeker', '&naam=').then(ok => ok && toast('Welkomstscherm gewist')); };
-document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => act(b.dataset.go).then(ok => ok && b.dataset.go === 'omzetten' && toast('Omzetten gestart, kijk over een paar minuten opnieuw')));
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => act(b.dataset.go).then(ok => ok && (b.dataset.go === 'omzetten' || b.dataset.go === 'fotofeed') && toast(b.dataset.go === 'fotofeed' ? 'Nieuwe foto\'s worden gekozen, dat duurt een paar minuten' : 'Omzetten gestart, kijk over een paar minuten opnieuw')));
 
 document.querySelectorAll('[name=mode]').forEach(r => r.onchange = () => save({ Schermbeveiliging: r.value }, 'Opgeslagen. De tv gebruikt dit bij de volgende start.'));
 $('screenDeck').onchange = e => save({ SchermPowerPoint: e.target.value });

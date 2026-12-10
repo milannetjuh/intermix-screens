@@ -163,7 +163,7 @@ let TV = '';
 const withTv = path => TV && path.startsWith('/api/') && !/^\/api\/(weer|tvs)/.test(path) ? path + (path.includes('?') ? '&' : '?') + 'tv=' + encodeURIComponent(TV) : path;
 const api = (path, opt) => fetch(withTv(path), Object.assign({ cache: 'no-store' }, opt, { headers: Object.assign({ 'X-Token': TOKEN }, (opt || {}).headers) }))
   .then(r => r.ok ? r : r.text().then(t => { throw new Error(t || r.statusText); }));
-IX.base = '/bron/'; IX.asset = '/'; IX.editing = true;
+IX.base = '/bron/'; IX.asset = '/'; IX.editing = true; IX.feedBase = '/fotofeed/';
 
 let doc = { versie: 2, mappen: [{ id: 'algemeen', naam: 'Algemeen' }], dias: [] }, sel = 0, dirty = false, files = [], player = null, all = false;
 const $ = id => document.getElementById(id);
@@ -181,9 +181,9 @@ const DEFAULTS = {
   media: { bestand: '', passend: 'passend', seconden: 10 },
   aftellen: { label: 'Nog even geduld', titel: '', datum: '', tijd: '', tekst: '', klaar: 'Het is zover', seconden: 12 },
   klok: { titel: '', seconden: 10 },
-  fotomuur: { titel: '', afbeeldingen: [], seconden: 16 },
+  fotomuur: { titel: '', bron: 'archief', afbeeldingen: [], seconden: 16 },
   vandaag: { label: 'Vandaag bij Intermix', seconden: 12 },
-  livenieuws: { label: 'Het nieuws', seconden: 14 },
+  livenieuws: { label: 'Het nieuws', feed: 'algemeen', seconden: 14 },
   powerpoint: { bestand: '', seconden: 8 }
 };
 let decks = [];
@@ -199,9 +199,9 @@ function title(s) {
   if (s.type === 'weer') return 'Weer in ' + (window.WEATHER_PLACE || 'Sliedrecht');
   if (s.type === 'aftellen') return s.titel ? 'Aftellen naar ' + s.titel : 'Aftellen';
   if (s.type === 'klok') return 'Klok';
-  if (s.type === 'fotomuur') return s.titel || 'Fotomuur (' + (s.afbeeldingen || []).length + ' foto\'s)';
+  if (s.type === 'fotomuur') return s.titel || (s.bron === 'archief' ? 'Fotomuur uit het fotoarchief' : 'Fotomuur (' + (s.afbeeldingen || []).length + ' foto\'s)');
   if (s.type === 'vandaag') return s.label || 'Vandaag bij Intermix';
-  if (s.type === 'livenieuws') return 'Live nieuws';
+  if (s.type === 'livenieuws') return 'Live nieuws' + (s.feed && s.feed !== 'algemeen' ? ' – ' + s.feed : '');
   if (s.type === 'powerpoint') return s.bestand || 'PowerPoint (nog kiezen)';
   if (s.type === 'evenement') return s.titel || 'Evenement zonder naam';
   if (s.type === 'verjaardag') return s.naam || 'Verjaardag zonder naam';
@@ -517,14 +517,21 @@ function renderForm() {
     f.append(input(s, 'titel', { label: 'Kop (optioneel)', ph: 'Leeg = goedemorgen of goedemiddag, vanzelf', max: 40 }));
     hintAfter(f, 'Een grote klok met de datum en het weer van nu.');
   } else if (s.type === 'fotomuur') {
-    f.append(input(s, 'titel', { label: 'Onderschrift (optioneel)', ph: 'Zo was de teamdag', max: 50 }), photoWall(s));
-    hintAfter(f, 'Kies 3 of meer foto\'s. Bij meer dan 5 wisselen de tegels steeds van foto.');
+    const bs = document.createElement('select');
+    bs.innerHTML = '<option value="archief">Willekeurig uit het fotoarchief (uitjes, overig)</option><option value="">Zelf foto\'s kiezen</option>';
+    bs.value = s.bron || ''; bs.onchange = () => { s.bron = bs.value; setDirty(true); renderForm(); preview(); };
+    f.append(field('Foto\'s', bs), input(s, 'titel', { label: 'Onderschrift (optioneel)', ph: s.bron === 'archief' ? 'Uit ons fotoarchief' : 'Zo was de teamdag', max: 50 }));
+    if (s.bron === 'archief') hintAfter(f, 'Elke dag ' + (window.PHOTOS || []).length + ' andere foto\'s uit Marketing\\Foto\'s (uitjes, overig etc.), verkleind. Foto\'s van het pand en het verven worden overgeslagen. Elke ronde staan er andere in beeld.');
+    else { f.append(photoWall(s)); hintAfter(f, 'Kies 3 of meer foto\'s. Bij meer dan 5 wisselen de tegels steeds van foto.'); }
   } else if (s.type === 'vandaag') {
     f.append(input(s, 'label', { label: 'Kopje', ph: 'Vandaag bij Intermix', max: 30 }));
     hintAfter(f, 'Vult zichzelf: wie er jarig is, evenementen van vandaag, bezoekers en het weer. Zet daarvoor de verjaardagen, evenementen en welkomstdia\'s in de editor.');
   } else if (s.type === 'livenieuws') {
-    f.append(input(s, 'label', { label: 'Kopje', ph: 'Het nieuws', max: 30 }));
-    hintAfter(f, 'De laatste koppen van de NOS, elk half uur ververst. Elke keer dat deze dia langskomt, staat er een ander bericht. Zonder internet slaat de tv hem over.');
+    const fs = document.createElement('select');
+    fs.innerHTML = '<option value="algemeen">NOS – algemeen</option><option value="binnenland">NOS – binnenland</option><option value="economie">NOS – economie</option><option value="tech">NOS – tech</option><option value="sport">NOS – sport</option><option value="tweakers">Tweakers – techniek</option>';
+    fs.value = s.feed || 'algemeen'; fs.onchange = () => { s.feed = fs.value; setDirty(true); renderList(); preview(); };
+    f.append(field('Welk nieuws', fs), input(s, 'label', { label: 'Kopje', ph: 'Het nieuws', max: 30 }));
+    hintAfter(f, 'De laatste koppen, elk half uur ververst. Elke keer dat deze dia langskomt, staat er een ander bericht. Zonder internet slaat de tv hem over.');
   } else if (s.type === 'powerpoint') {
     f.append(deckPicker(s));
     hintAfter(f, 'Elke dia van de PowerPoint komt los in beeld. Verborgen dia\'s worden overgeslagen. Op de tv blader je met de pijltjes of een presenter; na 2 minuten niets doen gaat hij weer vanzelf verder.');
@@ -659,7 +666,7 @@ async function loadDoc() {
   try {
     const [info, d, w] = await Promise.all([api('/api/info').then(r => r.json()), api('/api/dias').then(r => r.json()), api('/api/weer').then(r => r.json()).catch(() => null)]);
     window.WEATHER_PLACE = info.plaats; window.WEATHER = w;
-    await Promise.all([loadFiles(), loadDecks()]);
+    await Promise.all([loadFiles(), loadDecks(), api('/api/fotofeed').then(r => r.json()).then(p => window.PHOTOS = p).catch(() => {})]);
     const nieuw = d && d.nieuw;
     doc = normalize(d);
     if (nieuw) {

@@ -124,7 +124,12 @@ static partial class IntermixTV
                 if ((path == "/editor.html" || path == "/instellingen.html") && !authed) { Send(s, 403, "text/plain", "Open dit via het Intermix TV-icoon."); return; }
 
                 string file = null;
-                if (path.StartsWith("/bron/"))
+                if (path.StartsWith("/fotofeed/"))
+                {
+                    string name = Path.GetFileName(path.Substring(10)), src = Get("Bron", "");
+                    if (src.Length > 0 && name.StartsWith("foto-") && IsMedia(name)) file = Path.Combine(src, FeedFolder, name);
+                }
+                else if (path.StartsWith("/bron/"))
                 {
                     // /bron/<bestand> = gedeelde map, /bron/<tv>/<bestand> = map van die tv
                     string[] parts = path.Substring(6).Split('/');
@@ -200,6 +205,12 @@ static partial class IntermixTV
             string[] decks = Directory.GetFiles(src, "*.pptx").Select(f => Path.GetFileNameWithoutExtension(f)).Where(n => !n.StartsWith("~$")).ToArray();
             IEnumerable<string> names = pp.Keys.Union(decks, StringComparer.OrdinalIgnoreCase).OrderBy(n => n, StringComparer.OrdinalIgnoreCase);
             Send(s, 200, "application/json", "[" + string.Join(",", names.Select(n => { int c; pp.TryGetValue(n, out c); return "{\"naam\":" + JsString(n) + ",\"aantal\":" + c + ",\"pptx\":" + (decks.Contains(n, StringComparer.OrdinalIgnoreCase) ? "true" : "false") + "}"; })) + "]");
+        }
+        else if (path == "/api/fotofeed" && method == "GET")
+        {
+            string fd = Path.Combine(bron, FeedFolder);
+            string[] ph = Directory.Exists(fd) ? Directory.GetFiles(fd, "foto-*.jpg").Select(f => Path.GetFileName(f)).ToArray() : new string[0];
+            Send(s, 200, "application/json", "[" + string.Join(",", ph.Select(JsString)) + "]");
         }
         else if (path == "/api/bestanden" && method == "GET")
         {
