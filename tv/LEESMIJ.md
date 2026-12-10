@@ -47,6 +47,12 @@ Elke tv maakt bij de eerste start zelf een map aan: `Per tv\<pc-naam>` in de map
 - In de editor kies je bovenaan **Dia's voor**: *Alle tv's* of één tv. Opslaan gaat dan naar die map.
 - Haal je alle dia's van een tv weg en sla je op, dan speelt die tv weer de gedeelde dia's.
 
+### Twee mappen gelijk houden
+
+Met `SpiegelNaar=` in IntermixTV.ini kopieert die pc elke minuut alle dia's en bestanden (ook `Per tv`) uit de Bron-map naar een tweede map. Dat werkt in één richting: bewerk alleen de Bron-map, want wijzigingen in de spiegelmap worden overschreven. Zet dit op één pc, bijvoorbeeld die van marketing; tv-pc's krijgen het nooit mee.
+
+Met `PubliceerNaar=` publiceert `publiceer.cmd` het programma naar meerdere mappen tegelijk (gescheiden door `|`).
+
 ### PowerPoint
 
 Je kunt nog steeds een PowerPoint in de map zetten. Die wordt vanzelf een video; voeg hem in de editor toe als **Afbeelding of video**.

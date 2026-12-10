@@ -256,6 +256,69 @@ static partial class IntermixTV
         catch (Exception ex) { Log("Eigen map kon niet worden aangemaakt: " + ex.Message); }
     }
 
+    // ---------- Spiegelen naar een tweede map ----------
+    // Met SpiegelNaar= in de ini kopieert deze pc de dia's en bestanden uit Bron (ook Per tv\...) elke minuut
+    // naar die map, zodat die precies gelijk blijft. Eén richting: wijzigingen in de spiegelmap worden overschreven.
+    static int mirrorBusy = 0;
+
+    static void MirrorAsync()
+    {
+        string src = Get("Bron", ""), dst = Get("SpiegelNaar", "");
+        if (src.Length == 0 || dst.Length == 0) return;
+        if (string.Equals(Path.GetFullPath(src).TrimEnd('\\'), Path.GetFullPath(dst).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)) return;
+        if (Interlocked.Exchange(ref mirrorBusy, 1) == 1) return;
+        Thread t = new Thread(delegate ()
+        {
+            try
+            {
+                if (!Directory.Exists(src) || !Directory.Exists(dst)) { Log("Spiegelen overgeslagen: map niet bereikbaar"); return; }
+                MirrorFolder(src, dst, false);
+                string per = Path.Combine(src, PerTvFolder);
+                if (Directory.Exists(per))
+                    foreach (string d in Directory.GetDirectories(per))
+                        if (ValidTvName(Path.GetFileName(d))) MirrorFolder(d, TvDir(dst, Path.GetFileName(d)), true);
+            }
+            catch (Exception ex) { Log("Spiegelen mislukt: " + ex.Message); }
+            finally { mirrorBusy = 0; }
+        });
+        t.IsBackground = true; t.Start();
+    }
+
+    static bool IsMirrorFile(string f)
+    {
+        string n = Path.GetFileName(f);
+        if (n.StartsWith("~$") || n.StartsWith("~upload-") || n.EndsWith(".kopie") || n.EndsWith(".nieuw")) return false;
+        return IsSyncFile(f) || n.EndsWith(".pptx", StringComparison.OrdinalIgnoreCase) || n.Equals("~dias-vorige.json", StringComparison.OrdinalIgnoreCase);
+    }
+
+    static void MirrorFolder(string src, string dst, bool allowEmpty)
+    {
+        string[] files = Directory.GetFiles(src).Where(IsMirrorFile).ToArray();
+        Directory.CreateDirectory(dst);
+        HashSet<string> keep = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (string f in files)
+        {
+            string name = Path.GetFileName(f); keep.Add(name);
+            string to = Path.Combine(dst, name);
+            try
+            {
+                FileInfo a = new FileInfo(f), b = new FileInfo(to);
+                if (b.Exists && a.Length == b.Length && a.LastWriteTimeUtc == b.LastWriteTimeUtc) continue;
+                string tmp = to + ".kopie";
+                File.Copy(f, tmp, true);
+                if (File.Exists(to)) File.Delete(to);
+                File.Move(tmp, to);
+                File.SetLastWriteTimeUtc(to, a.LastWriteTimeUtc);
+                Log("Gespiegeld: " + to);
+            }
+            catch (Exception ex) { Log("Spiegelen mislukt voor " + name + ": " + ex.Message); }
+        }
+        // De hoofdmap leeg? Dan liever niets weghalen (zou een storing kunnen zijn). Een tv-map mag wel leeg worden.
+        if (files.Length == 0 && !allowEmpty) return;
+        foreach (string f in Directory.GetFiles(dst).Where(IsMirrorFile))
+            if (!keep.Contains(Path.GetFileName(f))) { try { File.Delete(f); Log("Uit spiegel verwijderd: " + f); } catch { } }
+    }
+
     // ---------- Sync naar lokale cache ----------
     static void Sync(string src)
     {
@@ -565,7 +628,7 @@ static partial class IntermixTV
                     if (CheckForUpdate()) { RestartAfterUpdate = true; ExitApp(); return; }
                 }
 
-                if (DateTime.Now >= nextLogCopy) { nextLogCopy = DateTime.Now.AddMinutes(1); CopyLogToShare(); }
+                if (DateTime.Now >= nextLogCopy) { nextLogCopy = DateTime.Now.AddMinutes(1); CopyLogToShare(); MirrorAsync(); }
                 if (SyncNow) { SyncNow = false; nextSync = DateTime.MinValue; }
                 if (DateTime.Now >= nextWeather)
                 {
