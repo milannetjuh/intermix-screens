@@ -121,7 +121,7 @@ static partial class IntermixTV
                     Api(s, method, path, qs, len);
                     return;
                 }
-                if (path == "/editor.html" && !authed) { Send(s, 403, "text/plain", "Open de editor via het Intermix TV-icoon."); return; }
+                if ((path == "/editor.html" || path == "/instellingen.html") && !authed) { Send(s, 403, "text/plain", "Open dit via het Intermix TV-icoon."); return; }
 
                 string file = null;
                 if (path.StartsWith("/bron/"))
@@ -151,6 +151,11 @@ static partial class IntermixTV
 
     static void Api(NetworkStream s, string method, string path, Dictionary<string, string> qs, long len)
     {
+        // Bediening van deze tv: werkt ook als de NAS even niet bereikbaar is
+        if (path == "/api/status" && method == "GET") { Send(s, 200, "application/json", StatusJson()); return; }
+        if (path == "/api/actie" && method == "POST") { string err = DoAction(qs); Send(s, err.Length == 0 ? 200 : 400, "text/plain", err.Length == 0 ? "ok" : err); return; }
+        if (path == "/api/instellingen" && method == "POST") { Send(s, 200, "text/plain", SaveSettings(Encoding.UTF8.GetString(ReadBody(s, len, 64 * 1024)))); return; }
+
         string bron = Get("Bron", "");
         if (bron.Length == 0 || !Directory.Exists(bron)) { Send(s, 500, "text/plain", "De map met presentaties is niet bereikbaar: " + bron); return; }
         string tv; qs.TryGetValue("tv", out tv); tv = tv ?? "";
@@ -188,16 +193,25 @@ static partial class IntermixTV
             SyncNow = true;
             Send(s, 200, "application/json", "{\"ok\":true}");
         }
+        else if (path == "/api/powerpoints" && method == "GET")
+        {
+            // PowerPoints in deze map: welke als losse dia's klaarstaan en welke nog omgezet moeten worden
+            SortedDictionary<string, int> pp = PowerPoints(src);
+            string[] decks = Directory.GetFiles(src, "*.pptx").Select(f => Path.GetFileNameWithoutExtension(f)).Where(n => !n.StartsWith("~$")).ToArray();
+            IEnumerable<string> names = pp.Keys.Union(decks, StringComparer.OrdinalIgnoreCase).OrderBy(n => n, StringComparer.OrdinalIgnoreCase);
+            Send(s, 200, "application/json", "[" + string.Join(",", names.Select(n => { int c; pp.TryGetValue(n, out c); return "{\"naam\":" + JsString(n) + ",\"aantal\":" + c + ",\"pptx\":" + (decks.Contains(n, StringComparer.OrdinalIgnoreCase) ? "true" : "false") + "}"; })) + "]");
+        }
         else if (path == "/api/bestanden" && method == "GET")
         {
-            string[] names = Directory.GetFiles(src).Where(IsMedia).Select(f => Path.GetFileName(f)).OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToArray();
+            string[] names = Directory.GetFiles(src).Where(f => IsMedia(f) && !IsDiaPng(f)).Select(f => Path.GetFileName(f)).OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToArray();
             Send(s, 200, "application/json", "[" + string.Join(",", names.Select(JsString)) + "]");
         }
         else if (path == "/api/upload" && method == "POST")
         {
             string name; qs.TryGetValue("naam", out name);
             name = SafeName(name);
-            if (!IsMedia(name)) { Send(s, 400, "text/plain", "Alleen .jpg, .png, .webp, .mp4 en .webm zijn toegestaan"); return; }
+            bool deck = Path.GetExtension(name).Equals(".pptx", StringComparison.OrdinalIgnoreCase);
+            if (!IsMedia(name) && !deck) { Send(s, 400, "text/plain", "Alleen .jpg, .png, .webp, .mp4, .webm en .pptx zijn toegestaan"); return; }
             string target = Path.Combine(src, name);
             string stem = Path.GetFileNameWithoutExtension(name), ext = Path.GetExtension(name);
             for (int i = 2; File.Exists(target); i++) target = Path.Combine(src, stem + "-" + i + ext);
@@ -205,6 +219,9 @@ static partial class IntermixTV
             using (FileStream fs = File.Create(tmp)) CopyBody(s, fs, len, 500L * 1024 * 1024);
             File.Move(tmp, target);
             Log("Bestand toegevoegd via de editor: " + Path.GetFileName(target));
+            // Een PowerPoint meteen in losse dia's omzetten als deze pc PowerPoint heeft; anders doet de omzet-pc het
+            if (deck && Type.GetTypeFromProgID("PowerPoint.Application") != null)
+            { string t2 = target; Thread th = new Thread(delegate () { ExportSlides(t2); }); th.IsBackground = true; th.SetApartmentState(ApartmentState.STA); th.Start(); }
             Send(s, 200, "application/json", "{\"naam\":" + JsString(Path.GetFileName(target)) + "}");
         }
         else if (path == "/api/weer" && method == "GET")

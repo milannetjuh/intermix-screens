@@ -93,12 +93,14 @@ static partial class IntermixTV
         public TrayApp(bool openSettings)
         {
             IntPtr force = invoker.Handle; // maak het venster op deze (UI-)thread aan
+            InstallKeyHook();
 
             ContextMenuStrip menu = new ContextMenuStrip();
             ToolStripItem open = menu.Items.Add("Instellingen openen", null, delegate { ShowSettings(); });
             open.Font = new Font(menu.Font, FontStyle.Bold);
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add("Nu afspelen", null, delegate { PlayNow(); });
+            menu.Items.Add("Stoppen", null, delegate { if (Presenting) StopPresenting(); else StopRequested = true; });
             menu.Items.Add("Dia's bewerken", null, delegate { OpenEditor(); });
             ToolStripMenuItem pause = new ToolStripMenuItem("Pauzeren");
             pause.DropDownItems.Add("30 minuten", null, delegate { PauseUntil(DateTime.Now.AddMinutes(30)); });
@@ -149,6 +151,8 @@ static partial class IntermixTV
 
         void ShowSettings()
         {
+            // De instellingen staan in een pagina in dezelfde stijl als de editor; zonder Edge het oude venster
+            if (FindEdge() != null && Port > 0) { try { OpenSettingsPage(); return; } catch (Exception ex) { Log("Instellingenpagina openen mislukt: " + ex.Message); } }
             if (form == null || form.IsDisposed) form = new SettingsForm();
             form.Show();
             if (form.WindowState == FormWindowState.Minimized) form.WindowState = FormWindowState.Normal;

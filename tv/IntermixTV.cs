@@ -172,9 +172,11 @@ static partial class IntermixTV
             if (name.StartsWith("~$")) continue; // tijdelijk bestand van een geopende presentatie
             string mp4 = Path.ChangeExtension(deck, ".mp4");
             if (File.Exists(mp4) && File.GetLastWriteTimeUtc(mp4) >= File.GetLastWriteTimeUtc(deck)) continue;
+            if (Get("PowerPointAlsVideo", "ja") == "nee") continue;
             if (File.Exists(Path.Combine(src, "~$" + name))) { Log("Wacht: " + name + " is nog geopend in PowerPoint"); continue; }
             ConvertOne(deck, mp4);
         }
+        foreach (string deck in decks) if (!Path.GetFileName(deck).StartsWith("~$") && !File.Exists(Path.Combine(src, "~$" + Path.GetFileName(deck)))) ExportSlides(deck);
     }
 
     static void ConvertOne(string deck, string mp4)
@@ -372,9 +374,10 @@ static partial class IntermixTV
     static int WritePlaylist()
     {
         Directory.CreateDirectory(MediaDir);
-        string[] files = Directory.GetFiles(MediaDir).Where(IsMedia).OrderBy(f => Path.GetFileName(f), StringComparer.OrdinalIgnoreCase).ToArray();
+        string[] files = Directory.GetFiles(MediaDir).Where(f => IsMedia(f) && !IsDiaPng(f)).OrderBy(f => Path.GetFileName(f), StringComparer.OrdinalIgnoreCase).ToArray();
         // Gekozen in de instellingen: alleen dit ene bestand afspelen
-        string only = Get("Afspelen", "");
+        string mode = ScreenMode();
+        string only = mode == "bestand" ? Get("Afspelen", "") : "";
         bool onlyFile = false;
         if (only.Length > 0)
         {
@@ -394,6 +397,17 @@ static partial class IntermixTV
         sb.Append("window.WELCOME_SECONDS = " + GetInt("WelkomSeconden", 12) + ";\n");
         sb.Append("window.ONLY_FILE = " + (onlyFile ? "true" : "false") + ";\n");
         sb.Append("window.TV_NAME = " + JsString(Environment.MachineName) + ";\n");
+        // Schermbeveiliging en presenteren
+        SortedDictionary<string, int> decks = PowerPoints(MediaDir);
+        string present = Get("Presenteren", ""), deck = mode == "powerpoint" ? Get("SchermPowerPoint", "") : "";
+        int presentCount = 0, deckCount = 0;
+        if (present.Length > 0) decks.TryGetValue(present, out presentCount);
+        if (deck.Length > 0) decks.TryGetValue(deck, out deckCount);
+        List<string> folderIds = Get("SchermMappen", "").Split(',').Select(x => x.Trim()).Where(x => x.Length > 0).ToList();
+        sb.Append("window.SCREEN = {\"mode\":" + JsString(mode) + ",\"mappen\":[" + string.Join(",", folderIds.Select(JsString)) + "],\"powerpoint\":" + JsString(deckCount > 0 ? deck : "") + ",\"aantal\":" + deckCount + "};\n");
+        sb.Append("window.PRESENT = " + (presentCount > 0 ? "{\"naam\":" + JsString(present) + ",\"aantal\":" + presentCount + "}" : "null") + ";\n");
+        sb.Append("window.SLIDE_SECONDS = " + GetInt("SecondenPerDia", 8) + ";\n");
+        sb.Append("window.DECKS = {" + string.Join(",", decks.Select(kv => JsString(kv.Key) + ":" + kv.Value)) + "};\n");
         File.WriteAllText(Path.Combine(Dir, "playlist.js"), sb.ToString(), Encoding.UTF8);
 
         // Dia's uit de editor
@@ -410,6 +424,8 @@ static partial class IntermixTV
         catch (Exception ex) { Log("dias.json lezen mislukt: " + ex.Message); }
         File.WriteAllText(Path.Combine(Dir, "dias.js"), "window.DIAS = " + json + ";\n", Encoding.UTF8);
         if (!File.Exists(Path.Combine(Dir, "weer.js"))) File.WriteAllText(Path.Combine(Dir, "weer.js"), "window.WEATHER = null;\n", Encoding.UTF8);
+        if (presentCount > 0) return presentCount;
+        if (deckCount > 0) return deckCount;
         return onlyFile ? files.Length : Math.Max(files.Length, slides);
     }
 
@@ -547,6 +563,7 @@ static partial class IntermixTV
         }
         bool afterUpdate = args.Any(x => x.Equals("/na-update", StringComparison.OrdinalIgnoreCase));
         Log((afterUpdate ? "Nieuwe versie gestart" : "IntermixTV gestart") + " vanuit " + Dir + " (versie " + File.GetLastWriteTime(Path.Combine(Dir, "IntermixTV.exe")).ToString("yyyy-MM-dd HH:mm") + ")");
+        if (Get("Presenteren", "").Length > 0) SetIni("Presenteren", "");
         if (Get("Bron", "").Length == 0) Log("Let op: geen Bron ingesteld in IntermixTV.ini");
         else EnsureOwnFolder();
 
@@ -643,12 +660,13 @@ static partial class IntermixTV
                 if (DateTime.Now >= nextWeather)
                 {
                     nextWeather = DateTime.Now.AddMinutes(FetchWeather() ? 30 : 5);
+                    if (GetBool("Nieuws", true)) FetchNews();
                 }
 
                 if (DateTime.Now >= nextSync && src.Length > 0)
                 {
                     LoadConfig();
-                    if (GetBool("Converteren", false)) ConvertPresentations(src);
+                    if (GetBool("Converteren", false) || ConvertNow) { ConvertNow = false; foreach (string cd in AllContentDirs().ToArray()) ConvertPresentations(cd); }
                     if (!Playing) Sync(src);
                     else if (SourceChanged(src))
                     {
@@ -695,7 +713,9 @@ static partial class IntermixTV
                 {
                     if (LastInput() != inputAtStart)
                     {
-                        StopShow(); SetPlaying(false);
+                        // Bladeren met pijltjes of een presenter, of presenteren (dan stopt alleen Esc): doorgaan
+                        if (Presenting || LastInputWasNavKey()) inputAtStart = LastInput();
+                        else { StopShow(); SetPlaying(false); }
                     }
                     else if (DateTime.Now >= nextWindowCheck)
                     {

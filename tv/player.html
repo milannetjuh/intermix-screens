@@ -10,24 +10,46 @@
 <script src="playlist.js"></script>
 <script src="weer.js" onerror=""></script>
 <script src="dias.js" onerror=""></script>
+<script src="nieuws.js" onerror=""></script>
 <script src="slides.js"></script>
 </head>
 <body>
 <div id="stage"></div>
 <script>
   // Wat er speelt:
-  // 1. In de instellingen één bestand gekozen?        -> alleen dat bestand
-  // 2. Anders: dia's uit de editor (dias.js), per map, alleen die voor deze tv
-  //    Of een dia in beeld komt wordt elke ronde opnieuw bekeken (datum, tijd, verjaardag).
-  //    Is er op een moment niets te tonen, dan speelt de tv de bestanden uit de map.
-  // 3. Geen dia's? Dan alle video's en afbeeldingen uit de map.
+  // - Presenteren (gekozen in de instellingen): één PowerPoint, met de hand bladeren (pijltjes of presenter), Esc stopt.
+  // - Anders de schermbeveiliging van deze tv:
+  //   alles      -> de dia's uit de editor, per map, alleen die voor deze tv
+  //   mappen     -> alleen de gekozen mappen
+  //   powerpoint -> één PowerPoint, dia voor dia
+  //   bestand    -> één bestand uit de map
+  //   Zonder dia's: alle video's en afbeeldingen uit de map. Is er op een moment niets te tonen, dan die bestanden.
   // Met een bezoekersnaam komt het welkomstscherm vooraan in elke ronde.
+  const stage = document.getElementById('stage');
   const files = (window.PLAYLIST || []).map(p => ({ type: 'media', src: p.src, seconden: window.IMAGE_SECONDS }));
-  const dias = IX.arrange(window.DIAS, window.TV_NAME);
-  IX.all = dias;
-  let slides = (window.ONLY_FILE || !dias.length) ? files : dias;
-  if (window.VISITOR) slides = [{ type: 'welkom', naam: window.VISITOR, seconden: window.WELCOME_SECONDS }].concat(slides);
-  IX.play(document.getElementById('stage'), slides, slides === files ? {} : { visible: s => IX.visible(s), fallback: files.length ? files : [{ type: 'weer' }] });
+  const S = window.SCREEN || { mode: 'alles', mappen: [] }, P = window.PRESENT;
+  const dias = IX.arrange(window.DIAS, window.TV_NAME, S.mode === 'mappen' ? S.mappen : null);
+  IX.all = IX.arrange(window.DIAS, window.TV_NAME);
+  let slides, opts = {};
+  if (P) {
+    slides = IX.expandPP({ bestand: P.naam, aantal: P.aantal, seconden: 10 });
+    opts.manual = true;
+    const c = document.createElement('div'); c.className = 'ix-counter'; stage.appendChild(c);
+    opts.onSlide = (i, s) => { c.textContent = s._nr + ' / ' + s._van + '   ·   Esc = stoppen'; };
+  } else if (S.mode === 'powerpoint' && S.powerpoint) {
+    slides = IX.expandPP({ bestand: S.powerpoint, aantal: S.aantal, seconden: window.SLIDE_SECONDS || 8 });
+  } else {
+    slides = (window.ONLY_FILE || !dias.length) ? files : dias;
+    if (window.VISITOR) slides = [{ type: 'welkom', naam: window.VISITOR, seconden: window.WELCOME_SECONDS }].concat(slides);
+    if (slides !== files) { opts.visible = s => IX.visible(s); opts.fallback = files.length ? files : [{ type: 'weer' }]; }
+  }
+  const show = IX.play(stage, slides, opts);
+  // Pijltjes, PageUp/PageDown, spatie (presenters sturen deze toetsen)
+  document.addEventListener('keydown', e => {
+    const fwd = ['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter', 'n', 'N'], back = ['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace', 'p', 'P'];
+    if (fwd.includes(e.key)) { e.preventDefault(); show.step(1); }
+    else if (back.includes(e.key)) { e.preventDefault(); show.step(-1); }
+  });
 </script>
 </body>
 </html>

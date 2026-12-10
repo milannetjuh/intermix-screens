@@ -174,6 +174,71 @@
   .ix-row .ix-rm { font-size: 1.8cqw; color: #00AEC7; margin-top: .8cqh; font-weight: 500; }
   .ix-row .ix-pill { margin-left: auto; font-size: 1.5cqw; }
 
+  /* Aftellen */
+  .ix-aftellen { background: #06272E; }
+  .ix-aftellen .ix-body { position: absolute; left: 6cqw; right: 6cqw; top: 12cqh; }
+  .ix-count { display: flex; gap: 2cqw; margin-top: 7cqh; }
+  .ix-count > div { background: #265566; border-radius: 1.8cqw; width: 17cqw; padding: 3cqh 0 2.6cqh; text-align: center; }
+  .ix-count b { display: block; font-family: "Intermix Kop", "Segoe UI", Arial, sans-serif; font-weight: 700; font-size: 9cqw; line-height: 1; font-variant-numeric: tabular-nums; }
+  .ix-count span { display: block; font-size: 1.9cqw; margin-top: 1.4cqh; color: #00AEC7; font-weight: 500; }
+  .ix-count > div:first-child { background: #FE931F; color: #06272E; }
+  .ix-count > div:first-child span { color: #06272E; }
+  .ix-aftellen .ix-done { font-size: 7cqw; margin-top: 6cqh; color: #FE931F; }
+
+  /* Klok */
+  .ix-klok { background: #06272E; }
+  .ix-klok .ix-body { position: absolute; left: 6cqw; top: 50%; transform: translateY(-58%); }
+  .ix-klok .ix-greet { font-size: 3cqw; color: #00AEC7; }
+  .ix-klok .ix-time { font-family: "Intermix Kop", "Segoe UI", Arial, sans-serif; font-weight: 800; font-size: 19cqw; line-height: .95; margin-top: 2cqh; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+  .ix-klok .ix-time i { font-style: normal; animation: ixBlink 2s steps(1) infinite; }
+  @keyframes ixBlink { 50% { opacity: .25; } }
+  .ix-klok .ix-day { font-size: 3cqw; margin-top: 2cqh; font-weight: 400; }
+  .ix-klok .ix-secs { height: .5cqh; width: 48cqw; background: rgba(255,255,255,.12); border-radius: 1cqh; margin-top: 4cqh; overflow: hidden; }
+  .ix-klok .ix-secs div { height: 100%; background: #FE931F; width: 0; transition: width .9s linear; }
+  .ix-klok .ix-wx { position: absolute; right: 7cqw; top: 50%; transform: translateY(-50%); text-align: center; }
+  .ix-klok .ix-wx svg { width: 17cqw; height: 17cqw; }
+  .ix-klok .ix-wx b { display: block; font-family: "Intermix Kop", "Segoe UI", Arial, sans-serif; font-size: 7cqw; }
+  .ix-klok .ix-wx span { font-size: 2.2cqw; opacity: .8; }
+
+  /* Fotomuur */
+  .ix-fotomuur { background: #06272E; }
+  .ix-wall { position: absolute; left: 2cqw; right: 2cqw; top: 3.5cqh; bottom: 15cqh; display: grid; gap: 1cqw;
+             grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 1fr 1fr; }
+  .ix-wall .ix-tile { position: relative; overflow: hidden; border-radius: 1.2cqw; background: #265566; }
+  .ix-wall .ix-tile:first-child { grid-row: span 2; }
+  .ix-wall .ix-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 1.2s ease; }
+  .ix-wall.ix-n1 { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+  .ix-wall.ix-n2 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
+  .ix-wall.ix-n2 .ix-tile:first-child, .ix-wall.ix-n1 .ix-tile:first-child { grid-row: auto; }
+  .ix-wall.ix-n3 { grid-template-columns: 2fr 1fr; }
+  .ix-wall.ix-n4 .ix-tile:last-child { grid-column: span 2; }
+  .ix-fotomuur .ix-cap { position: absolute; left: 6cqw; bottom: 5cqh; font-size: 2.6cqw; }
+  .ix-fotomuur .ix-foot img { display: none; }
+
+  /* Vandaag */
+  .ix-vandaag { background: #265566; }
+  .ix-vandaag .ix-body { position: absolute; left: 6cqw; right: 6cqw; top: 10cqh; }
+  .ix-cards { display: flex; gap: 2cqw; margin-top: 6cqh; align-items: stretch; }
+  .ix-card { flex: 0 1 30cqw; background: #06272E; border-radius: 1.8cqw; padding: 3cqh 2cqw; min-width: 0; }
+  .ix-card h4 { margin: 0; font-size: 1.8cqw; font-weight: 500; color: #00AEC7; }
+  .ix-card .ix-big2 { font-family: "Intermix Kop", "Segoe UI", Arial, sans-serif; font-weight: 700; font-size: 2.7cqw; line-height: 1.12; margin-top: 2cqh; overflow-wrap: break-word; hyphens: auto;
+                     display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .ix-card .ix-sm { font-size: 1.8cqw; margin-top: 1cqh; opacity: .85; }
+  .ix-card svg { width: 8cqw; height: 8cqw; margin-top: 1cqh; }
+  .ix-card.ix-accent { background: #FE931F; color: #06272E; }
+  .ix-card.ix-accent h4 { color: #06272E; }
+
+  /* Live nieuws */
+  .ix-livenieuws { background: #06272E; }
+  .ix-livenieuws .ix-body { position: absolute; left: 6cqw; top: 11cqh; width: 46cqw; }
+  .ix-livenieuws .ix-title { font-size: 4.2cqw; line-height: 1.08; }
+  .ix-livenieuws.ix-wide .ix-body { width: 80cqw; }
+  .ix-livenieuws .ix-more { margin-top: 5cqh; border-top: .2cqw solid rgba(255,255,255,.14); padding-top: 2.4cqh; }
+  .ix-livenieuws .ix-more div { font-size: 1.9cqw; margin-top: 1.2cqh; padding-left: 2cqw; position: relative; color: rgba(255,255,255,.85); }
+  .ix-livenieuws .ix-more div::before { content: ""; position: absolute; left: 0; top: .5em; width: .8cqw; height: .8cqw; border-radius: 50%; background: #FE931F; }
+  .ix-livenieuws .ix-credit { position: absolute; left: 6cqw; top: 5cqh; font-size: 1.4cqw; opacity: .6; }
+  .ix-counter { font-family: "Segoe UI", Arial, sans-serif; position: absolute; right: 2cqw; bottom: 2cqh; font-size: 1.4cqw; color: rgba(255,255,255,.75); background: rgba(6,39,46,.6); padding: .6cqh 1cqw; border-radius: 99px; z-index: 5; }
+
   /* Tekst */
   .ix-tekst { background: #06272E; }
   .ix-tekst.ix-blauw { background: #00AEC7; color: #06272E; }
@@ -644,9 +709,152 @@
     return { el, seconds: s.seconden || 12 };
   };
 
+  T.aftellen = function (s) {
+    const el = h('div', 'ix-slide ix-aftellen');
+    el.appendChild(img(IX.asset + 'icoon-wit.png', 'ix-mark'));
+    const b = h('div', 'ix-body');
+    b.appendChild(anim(txt('div', 'ix-kop ix-label', s.label || 'Nog even geduld'), 0));
+    b.appendChild(anim(txt('div', 'ix-kop ix-title', s.titel || 'Waar tellen we naar af?'), 1));
+    const target = s.datum ? new Date(s.datum + 'T' + (s.tijd || '00:00')) : null;
+    const box = h('div', 'ix-count'), parts = ['dagen', 'uren', 'minuten', 'seconden'].map((n, i) => {
+      const d = h('div'); const v = h('b'); d.appendChild(v); d.appendChild(txt('span', '', n)); box.appendChild(anim(d, 2 + i)); return v;
+    });
+    const done = txt('div', 'ix-kop ix-done', s.klaar || 'Het is zover');
+    const tick = () => {
+      if (!target || isNaN(target)) { parts.forEach(p => p.textContent = '–'); return; }
+      let ms = target - new Date();
+      if (ms <= 0) { if (box.isConnected) { box.replaceWith(done); done.classList.add('ix-a'); } return; }
+      const d = Math.floor(ms / 864e5); ms -= d * 864e5; const hh = Math.floor(ms / 36e5); ms -= hh * 36e5; const mm = Math.floor(ms / 6e4); const ss = Math.floor((ms - mm * 6e4) / 1000);
+      [d, hh, mm, ss].forEach((v, i) => parts[i].textContent = i === 0 ? v : String(v).padStart(2, '0'));
+    };
+    b.appendChild(box); tick();
+    let started = false;
+    const iv = setInterval(() => { if (started && !el.isConnected) return clearInterval(iv); started = true; tick(); }, 1000);
+    if (s.tekst) b.appendChild(anim(txt('div', 'ix-text', s.tekst), 6));
+    el.appendChild(b); el.appendChild(foot(false));
+    return { el, seconds: s.seconden || 12 };
+  };
+
+  T.klok = function (s) {
+    const el = h('div', 'ix-slide ix-klok');
+    el.appendChild(img(IX.asset + 'icoon-wit.png', 'ix-mark'));
+    const b = h('div', 'ix-body');
+    const hr = new Date().getHours();
+    b.appendChild(anim(txt('div', 'ix-kop ix-greet', s.titel || (hr < 12 ? 'Goedemorgen' : hr < 18 ? 'Goedemiddag' : 'Goedenavond')), 0));
+    const t = anim(h('div', 'ix-time'), 1), day = anim(txt('div', 'ix-day', ''), 2), bar = h('div', 'ix-secs'), fill = h('div');
+    bar.appendChild(fill); b.append(t, day, anim(bar, 3));
+    const tick = () => {
+      const n = new Date();
+      t.innerHTML = String(n.getHours()).padStart(2, '0') + '<i>:</i>' + String(n.getMinutes()).padStart(2, '0');
+      const d = n.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }); day.textContent = d.charAt(0).toUpperCase() + d.slice(1);
+      fill.style.width = (n.getSeconds() / 59 * 100) + '%';
+    };
+    tick(); let started = false;
+    const iv = setInterval(() => { if (started && !el.isConnected) return clearInterval(iv); started = true; tick(); }, 1000);
+    el.appendChild(b);
+    const w = IX.weather(window.WEATHER);
+    if (w) { const x = h('div', 'ix-wx'); x.insertAdjacentHTML('beforeend', IX.icon(w.i)); x.appendChild(txt('b', '', w.temp + '°')); x.appendChild(txt('span', '', w.t)); el.appendChild(anim(x, 2)); }
+    const f = foot(false); f.querySelector('.ix-now').style.visibility = 'hidden'; el.appendChild(f);
+    return { el, seconds: s.seconden || 10 };
+  };
+
+  T.fotomuur = function (s) {
+    const pool = (s.afbeeldingen || []).filter(Boolean);
+    const el = h('div', 'ix-slide ix-fotomuur');
+    const n = Math.min(5, pool.length) || 1;
+    const wall = h('div', 'ix-wall ix-n' + n);
+    const order = pool.slice().sort(() => Math.random() - .5);
+    const tiles = [];
+    for (let i = 0; i < Math.max(1, Math.min(5, pool.length)); i++) {
+      const t = h('div', 'ix-tile');
+      if (order[i]) t.appendChild(img(IX.file(order[i]), 'ix-kb'));
+      tiles.push(t); wall.appendChild(anim(t, i));
+    }
+    el.appendChild(wall);
+    // af en toe een tegel wisselen naar een volgende foto
+    if (pool.length > tiles.length) {
+      let next = tiles.length, started = false;
+      const iv = setInterval(() => {
+        if (started && !el.isConnected) return clearInterval(iv); started = true;
+        const t = tiles[Math.floor(Math.random() * tiles.length)], nu = img(IX.file(order[next++ % order.length]), 'ix-kb');
+        nu.style.opacity = 0; t.appendChild(nu); requestAnimationFrame(() => requestAnimationFrame(() => nu.style.opacity = 1));
+        setTimeout(() => { while (t.children.length > 1) t.removeChild(t.firstChild); }, 1500);
+      }, 3200);
+    }
+    if (s.titel) el.appendChild(anim(txt('div', 'ix-kop ix-cap', s.titel), 3));
+    el.appendChild(foot(false));
+    return { el, seconds: s.seconden || 16 };
+  };
+
+  T.vandaag = function (s) {
+    const now = new Date(), today = day0(now);
+    const all = (IX.all || []).filter(x => IX.visible(x));
+    const jarig = all.filter(x => x.type === 'verjaardag').map(x => x.naam).filter(Boolean);
+    const events = all.filter(x => x.type === 'evenement' && x.datum && +parseDate(x.datum) === +today);
+    const bezoek = all.filter(x => x.type === 'welkom').map(x => x.naam).filter(Boolean);
+    if (window.VISITOR) bezoek.unshift(window.VISITOR);
+    const el = h('div', 'ix-slide ix-vandaag');
+    el.appendChild(img(IX.asset + 'icoon-wit.png', 'ix-mark'));
+    const b = h('div', 'ix-body');
+    b.appendChild(anim(txt('div', 'ix-kop ix-label', s.label || 'Vandaag bij Intermix'), 0));
+    const d = now.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
+    b.appendChild(anim(txt('div', 'ix-kop ix-title', d.charAt(0).toUpperCase() + d.slice(1)), 1));
+    const cards = h('div', 'ix-cards'); let k = 2;
+    const card = (title, big, small, accent) => { const c = h('div', 'ix-card' + (accent ? ' ix-accent' : '')); c.appendChild(txt('h4', '', title)); c.appendChild(txt('div', 'ix-big2', big)); if (small) c.appendChild(txt('div', 'ix-sm', small)); cards.appendChild(anim(c, k++)); return c; };
+    if (jarig.length) card('Jarig', jarig.join(', '), 'Van harte gefeliciteerd', true);
+    events.slice(0, 2).forEach(e => card('Vandaag', e.titel || 'Evenement', [e.tijd, e.locatie].filter(Boolean).join(' · ')));
+    if (bezoek.length) card('Op bezoek', bezoek.slice(0, 2).join(', '), 'Welkom bij Intermix');
+    const w = IX.weather(window.WEATHER);
+    if (w) { const c = card('Het weer', w.temp + '°', w.t); c.insertBefore(h('div', '', IX.icon(w.i)), c.children[1]); }
+    if (!cards.children.length) card('Vandaag', 'Een mooie dag', 'Fijne werkdag');
+    b.appendChild(cards); el.appendChild(b); el.appendChild(foot(false));
+    return { el, seconds: s.seconden || 12 };
+  };
+
+  // Live nieuws: koppen van de NOS, opgehaald door de tv zelf. Geen nieuws binnen? Dan overslaan.
+  let newsAt = 0;
+  T.livenieuws = function (s) {
+    const news = window.NEWS || [];
+    if (!news.length) {
+      if (!IX.editing) return null;
+      const el = h('div', 'ix-slide ix-livenieuws ix-wide'); const b = h('div', 'ix-body');
+      b.appendChild(txt('div', 'ix-kop ix-label', s.label || 'Het nieuws'));
+      b.appendChild(txt('div', 'ix-kop ix-title', 'Het nieuws wordt opgehaald zodra deze pc online is.'));
+      el.appendChild(b); el.appendChild(foot(false)); return { el, seconds: 8 };
+    }
+    const top = news[newsAt % news.length]; newsAt++;
+    const el = h('div', 'ix-slide ix-livenieuws' + (top.foto ? '' : ' ix-wide'));
+    if (top.foto) { const p = h('div', 'ix-side'); p.appendChild(img(top.foto, 'ix-kb')); el.appendChild(p); }
+    const b = h('div', 'ix-body');
+    b.appendChild(anim(txt('div', 'ix-kop ix-label', s.label || 'Het nieuws'), 0));
+    b.appendChild(anim(txt('div', 'ix-kop ix-title', top.titel), 1));
+    if (top.tekst) b.appendChild(anim(txt('div', 'ix-text', top.tekst.length > 160 ? top.tekst.slice(0, 157).trim() + '…' : top.tekst), 2));
+    const more = h('div', 'ix-more');
+    for (let i = 1; i <= 2; i++) { const o = news[(newsAt - 1 + i) % news.length]; if (o && o !== top) more.appendChild(txt('div', '', o.titel)); }
+    if (more.children.length) b.appendChild(anim(more, 3));
+    el.appendChild(b);
+    el.appendChild(txt('div', 'ix-credit', 'Bron: ' + (window.NEWS_SOURCE || 'NOS')));
+    el.appendChild(foot(false));
+    return { el, seconds: s.seconden || 14 };
+  };
+
+  // PowerPoint: elke dia als losse afbeelding ("<naam>.dia-01.png")
+  IX.expandPP = function (s) {
+    const out = [], skip = s.overslaan || [];
+    const n = (window.DECKS && window.DECKS[s.bestand]) || s.aantal || 0;
+    for (let i = 1; i <= n; i++) {
+      if (skip.indexOf(i) >= 0) continue;
+      out.push(Object.assign({}, s, { type: 'media', bestand: s.bestand + '.dia-' + String(i).padStart(2, '0') + '.png', passend: 'passend', seconden: s.seconden || 8, _pp: s, _nr: i, _van: n }));
+    }
+    return out;
+  };
+  // Losse PowerPoint-dia in een lijst (bijv. in het voorbeeld): de eerste dia tonen
+  T.powerpoint = function (s) { const x = IX.expandPP(s)[0]; return x ? T.media(x) : null; };
+
   IX.types = {
     nieuws: 'Nieuws', evenement: 'Evenement', verjaardag: 'Verjaardag', welkom: 'Welkom', vacature: 'Vacature',
-    cijfers: 'Cijfers', agenda: 'Agenda', tekst: 'Tekst', referentie: 'Referentie', weer: 'Weer', media: 'Afbeelding of video'
+    cijfers: 'Cijfers', agenda: 'Agenda', tekst: 'Tekst', aftellen: 'Aftellen', klok: 'Klok', fotomuur: 'Fotomuur', vandaag: 'Vandaag',
+    livenieuws: 'Live nieuws', powerpoint: 'PowerPoint', referentie: 'Referentie', weer: 'Weer', media: 'Afbeelding of video'
   };
 
   // Is een dia nu zichtbaar? (aan/uit, vanaf/tot met tijd, evenement tot en met zijn dag, verjaardag alleen op de dag)
@@ -656,7 +864,7 @@
     const at = (d, t, end) => new Date(d + 'T' + (t || (end ? '23:59:59' : '00:00')));
     if (s.van && at(s.van, s.vanTijd, false) > now) return false;
     if (s.tot && at(s.tot, s.totTijd, true) < now) return false;
-    if (s.type === 'evenement' && s.datum && !s.tot && at(s.datum, null, true) < now) return false;
+    if ((s.type === 'evenement' || s.type === 'aftellen') && s.datum && !s.tot && at(s.datum, null, true) < now) return false;
     if (s.type === 'verjaardag' && s.datum) {
       const d = parseDate(s.datum);
       if (d.getDate() !== now.getDate() || d.getMonth() !== now.getMonth()) return false;
@@ -667,13 +875,18 @@
 
   // Mappen en "tonen op": geeft de dia's in afspeelvolgorde (per map), alleen die voor deze tv.
   IX.forTv = (list, tv) => !list || !list.length || !tv || list.indexOf(tv) >= 0;
-  IX.arrange = function (doc, tv) {
+  IX.arrange = function (doc, tv, onlyFolders) {
     const dias = (doc && doc.dias) || [];
     const mappen = doc && doc.mappen && doc.mappen.length ? doc.mappen : [{ id: '', naam: '' }];
     const ids = mappen.map(m => m.id), out = [];
     mappen.forEach(m => {
       if (m.aan === false || !IX.forTv(m.tvs, tv)) return;
-      dias.forEach(s => { const mid = ids.indexOf(s.map) >= 0 ? s.map : ids[0]; if (mid === m.id && IX.forTv(s.tvs, tv)) out.push(s); });
+      if (onlyFolders && onlyFolders.length && onlyFolders.indexOf(m.id) < 0) return;
+      dias.forEach(s => {
+        const mid = ids.indexOf(s.map) >= 0 ? s.map : ids[0];
+        if (mid !== m.id || !IX.forTv(s.tvs, tv)) return;
+        if (s.type === 'powerpoint') IX.expandPP(s).forEach(x => out.push(x)); else out.push(s);
+      });
     });
     return out;
   };
@@ -692,13 +905,14 @@
       while (guard-- > 0 && size > 12 && (n.scrollWidth > n.clientWidth + 1 || n.offsetHeight > max())) { size *= 0.95; n.style.fontSize = size + 'px'; }
     }
     const vis = opts.visible || (() => true);
-    let skips = 0;
-    function next() {
+    let skips = 0, hold = false, holdTimer = null;
+    function next(dir) {
       if (stopped || !slides.length) return;
+      dir = dir === -1 ? -1 : 1;
       clearTimeout(timer);
-      // volgende dia die nu zichtbaar is
-      let k = i, found = -1;
-      for (let n = 0; n < slides.length; n++) { k = (k + 1) % slides.length; if (vis(slides[k])) { found = k; break; } }
+      // volgende (of vorige) dia die nu zichtbaar is
+      let k = i < 0 && dir < 0 ? 0 : i, found = -1;
+      for (let n = 0; n < slides.length; n++) { k = (k + dir + slides.length) % slides.length; if (vis(slides[k])) { found = k; break; } }
       if (found < 0) {
         if (opts.fallback && opts.fallback.length && !opts._fb) { stopped = true; const fb = IX.play(stage, opts.fallback, { _fb: true }); setTimeout(() => { fb.stop(); stopped = false; i = -1; next(); }, 60000); return; }
         timer = setTimeout(next, 30000); return;
@@ -708,7 +922,7 @@
       const make = T[s.type] || T.media;
       let r;
       try { r = make(s); } catch (e) { console.error(e); timer = setTimeout(next, 1000); return; }
-      if (!r) { if (++skips > slides.length) { skips = 0; timer = setTimeout(next, 30000); } else timer = setTimeout(next, 0); return; }
+      if (!r) { if (++skips > slides.length) { skips = 0; timer = setTimeout(next, 30000); } else timer = setTimeout(() => next(dir), 0); return; }
       skips = 0;
       const el = r.el;
       el.style.setProperty('--dur', (r.seconds || 12) + 's');
@@ -721,9 +935,10 @@
       const old = cur; cur = el;
       if (old) { old.classList.add('out'); old.classList.remove('on'); setTimeout(() => old.remove(), 1400); }
       if (opts.onSlide) opts.onSlide(i, s);
+      const auto = !opts.manual && !hold;
       if (r.video) {
         const v = r.video;
-        if (slides.filter(vis).length === 1) v.loop = true; else v.onended = next;
+        if (slides.filter(vis).length === 1 || !auto) v.loop = true; else v.onended = () => next();
         v.onerror = () => { timer = setTimeout(next, 2000); };
         v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
         let last = -1; // waakhond: vastgelopen video overslaan of herstarten
@@ -732,14 +947,20 @@
           if (v.currentTime === last && !v.paused) { clearInterval(dog); v.loop ? (v.currentTime = 0, v.play()) : next(); }
           last = v.currentTime;
         }, 15000);
-      } else if (slides.filter(vis).length > 1 || opts.loopSingle) {
-        timer = setTimeout(next, r.seconds * 1000);
+      } else if (auto && (slides.filter(vis).length > 1 || opts.loopSingle)) {
+        timer = setTimeout(() => next(), r.seconds * 1000);
       }
     }
     next();
     return {
-      stop() { stopped = true; clearTimeout(timer); stage.querySelectorAll('.ix-slide').forEach(e => e.remove()); },
-      next() { next(); }
+      stop() { stopped = true; clearTimeout(timer); clearTimeout(holdTimer); stage.querySelectorAll('.ix-slide').forEach(e => e.remove()); },
+      next() { next(); },
+      // Met de hand bladeren (pijltjes of presenter). Daarna 2 minuten niet vanzelf verder, tenzij presenteren.
+      step(dir) {
+        if (stopped) return;
+        if (!opts.manual) { hold = true; clearTimeout(holdTimer); holdTimer = setTimeout(() => { hold = false; next(); }, 120000); }
+        next(dir);
+      }
     };
   };
 })();

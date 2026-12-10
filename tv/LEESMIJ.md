@@ -12,13 +12,15 @@ Speelt de TV-presentatie van marketing af op de pc achter elke tv, als een soort
 
 IntermixTV staat als Intermix-icoon in het systeemvak, rechtsonder naast de klok (eventueel achter het pijltje ^).
 
-- **Klik** op het icoon voor het instellingenvenster:
-  - **Nu afspelen**: start de presentatie meteen.
-  - **Pauzeren**: 30 minuten, 1 uur, 2 uur of de rest van de dag geen presentatie (bijv. tijdens een lange meeting). **Hervatten** heft de pauze op.
-  - **Wat wordt er afgespeeld**: alle dia's, of één gekozen bestand uit de map. **Dia's bewerken** opent de editor (zie hieronder).
-  - **Welkom heten**: typ de naam van de bezoeker of het bedrijf en klik **Tonen**. Tussen de presentatie door verschijnt dan een welkomstscherm in de huisstijl ("Welkom, …! Fijn dat je er bent!"). De naam wordt aan het eind van de dag vanzelf gewist.
-  - **Wachttijd**: na hoeveel minuten zonder gebruik de presentatie start.
-- **Rechtsklik** op het icoon voor een snelmenu met dezelfde acties en **Afsluiten**.
+- **Klik** op het icoon voor de instellingen. Die openen in een venster in dezelfde stijl als de editor, met bovenin wat de tv nu doet en de knoppen **Nu afspelen**, **Stoppen** en **Dia's bewerken**. Daaronder vijf tabbladen:
+  - **Nu**: even pauzeren (30 minuten, 1 uur, 2 uur of de rest van de dag) en een bezoeker welkom heten. Het welkomstscherm komt als eerste dia in beeld en verdwijnt aan het eind van de dag vanzelf.
+  - **Wat speelt er**: wat deze tv speelt als niemand de pc gebruikt: alle dia's, alleen bepaalde mappen, één PowerPoint of één video of afbeelding. Hier zet je ook het live nieuws aan of uit.
+  - **PowerPoint**: kies een PowerPoint en klik **Presenteren**. Op de tv blader je met de pijltjes, Page Up/Page Down of een presenter (klikker). **Esc** stopt.
+  - **Tijden en geluid**: na hoeveel minuten de tv start, hoe lang foto's, PowerPoint-dia's en het welkomstscherm in beeld blijven, geluid, niet starten bij volledig scherm en automatisch bijwerken.
+  - **Over deze tv**: de naam van de tv, waar de dia's vandaan komen, de versie, en knoppen voor de map en het logboek.
+  Zonder Edge opent het oude instellingenvenster.
+- **Rechtsklik** op het icoon voor een snelmenu met dezelfde acties, **Stoppen** en **Afsluiten**.
+- **Bladeren tijdens de presentatie.** Met de pijltjes, Page Up/Page Down of een presenter ga je naar de vorige of volgende dia zonder dat de presentatie stopt. Daarna wacht de tv 2 minuten voor hij vanzelf verdergaat. Andere toetsen en de muis stoppen de presentatie zoals altijd.
 - Het programma nog een keer starten opent gewoon het venster van de versie die al draait.
 
 ## Voor marketing
@@ -39,7 +41,13 @@ Soorten dia's, allemaal in de huisstijl en met vloeiende animaties:
 - **Tekst**: één korte boodschap op petrol, blauw, oranje of wit, met eventueel een QR-code.
 - **Referentie**: quote van een klant met naam, functie, bedrijf en eventueel een foto of logo.
 - **Weer**: het actuele weer in Sliedrecht en de komende drie dagen.
-- **Afbeelding of video**: een bestand uit de map, bijvoorbeeld een PowerPoint die al naar video is omgezet.
+- **Aftellen**: telt live af naar een datum en tijd, in dagen, uren, minuten en seconden. Verdwijnt de dag erna vanzelf.
+- **Klok**: een grote klok met de datum, een groet en het weer van nu.
+- **Fotomuur**: tot vijf foto's tegelijk in een collage. Kies er meer, dan wisselen de tegels steeds van foto.
+- **Vandaag**: vult zichzelf met wie er jarig is, de evenementen van vandaag, de bezoekers en het weer.
+- **Live nieuws**: de laatste koppen van de NOS, elk half uur ververst. Elke ronde een ander bericht. Zonder internet slaat de tv hem over.
+- **PowerPoint**: elke dia van een PowerPoint los in beeld (verborgen dia's worden overgeslagen). Upload de `.pptx` met de knop in de editor.
+- **Afbeelding of video**: een bestand uit de map.
 
 **Mappen.** Met **Nieuwe map** maak je groepen, zoals Evenementen, Verjaardagen, Concepten of Over Pimmix. De tv speelt de mappen van boven naar beneden. Klik op een map om hem een naam te geven, uit te zetten (alle dia's erin gaan dan in één keer van de tv) of alleen op bepaalde tv's te tonen. Met de pijltjes verschuif je dia's; bovenaan of onderaan een map schuift een dia naar de map ernaast.
 
@@ -68,16 +76,21 @@ Met `PubliceerNaar=` publiceert `publiceer.cmd` het programma naar meerdere mapp
 
 ### PowerPoint
 
-Je kunt nog steeds een PowerPoint in de map zetten. Die wordt vanzelf een video; voeg hem in de editor toe als **Afbeelding of video**.
+Klik in de editor op **PowerPoint** en daarna op **PowerPoint uploaden**. De pc met PowerPoint (`Converteren=ja`) maakt van elke dia een afbeelding (`<naam>.dia-01.png`, `-02`, …), meestal binnen een paar minuten. Daarna:
 
-- Stel per dia een eigen tijd in via **Overgangen → Na**. Zonder tijd blijft een dia 8 seconden staan.
-- Sluit PowerPoint na het opslaan: zolang de presentatie open staat, wordt hij niet omgezet.
+- speelt hij mee in de diavoorstelling, dia voor dia;
+- kun je hem per tv als schermbeveiliging kiezen (instellingen, **Wat speelt er**);
+- kun je ermee presenteren (instellingen, **PowerPoint**) en bladeren met een presenter.
+
+Sluit PowerPoint na het opslaan: zolang de presentatie open staat, wordt hij niet omgezet. De omzet-pc maakt er ook nog een video van; zet `PowerPointAlsVideo=nee` in de ini om dat over te slaan.
 
 Zolang er nog geen dia's zijn gemaakt, speelt de tv alle video's en afbeeldingen uit de map op alfabetische volgorde.
 
 ## Hoe het werkt
 
-- `Converteren=ja` (alleen op één pc met PowerPoint): zet elke `.pptx` in de bronmap automatisch om naar een `.mp4` ernaast. De tv-pc's hebben daardoor zelf geen PowerPoint nodig.
+- `Converteren=ja` (alleen op één pc met PowerPoint): zet elke `.pptx` in de bronmap en in de mappen per tv automatisch om naar losse dia's (`.dia-01.png`, …) en een `.mp4`. De tv-pc's hebben daardoor zelf geen PowerPoint nodig.
+- `Schermbeveiliging=alles|mappen|powerpoint|bestand` met `SchermMappen=` (map-id's, komma's ertussen), `SchermPowerPoint=` en `Afspelen=`: wat deze tv speelt. Zet je dit in de instellingen, dan hoeft de ini niet open.
+- `Nieuws=ja` haalt elk half uur `https://feeds.nos.nl/nosnieuwsalgemeen` op (andere feed: `NieuwsFeed=` en `NieuwsBron=`). Er gaat niets van de pc mee, alleen een gewone aanvraag.
 - Elke tv-pc kopieert de `.mp4`, `.jpg` en `.png` uit de bronmap naar een eigen lokale map en speelt die af in Microsoft Edge (kioskmodus).
 - Alles staat in `IntermixTV.ini`. Wijzigingen worden binnen een minuut opgepikt, opnieuw starten hoeft niet.
 - Wat er gebeurt staat in `log.txt` naast het programma.

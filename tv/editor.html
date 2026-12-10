@@ -86,6 +86,11 @@
   .check { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text) !important; }
   .pick { display: flex; gap: 8px; }
   .pick select { flex: 1; }
+  .photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-bottom: 8px; max-height: 260px; overflow: auto; }
+  .photos .ph { position: relative; aspect-ratio: 4/3; border-radius: 8px; overflow: hidden; border: 2px solid transparent; cursor: pointer; background: #eef2f3; }
+  .photos .ph.on { border-color: #00AEC7; }
+  .photos .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photos .ph input { position: absolute; top: 4px; left: 4px; margin: 0; }
   hr { border: none; border-top: 1px solid var(--line); margin: 18px 0; }
   .empty { padding: 32px 20px; color: var(--muted); }
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--petrol); color: #fff; padding: 10px 18px; border-radius: 999px;
@@ -94,6 +99,7 @@
   .toast.err { background: #8a2c0d; }
   .hidden { display: none !important; }
 </style>
+<script src="nieuws.js" onerror=""></script>
 <script src="slides.js"></script>
 </head>
 <body>
@@ -121,6 +127,12 @@
       <button data-add="cijfers">Cijfers</button>
       <button data-add="agenda">Agenda</button>
       <button data-add="tekst">Tekst</button>
+      <button data-add="aftellen">Aftellen</button>
+      <button data-add="klok">Klok</button>
+      <button data-add="fotomuur">Fotomuur</button>
+      <button data-add="vandaag">Vandaag</button>
+      <button data-add="livenieuws">Live nieuws</button>
+      <button data-add="powerpoint">PowerPoint</button>
       <button data-add="referentie">Referentie</button>
       <button data-add="weer">Weer</button>
       <button data-add="media">Afbeelding of video</button>
@@ -137,12 +149,12 @@
       <button id="playall">Alles afspelen</button>
     </div>
     <div id="stage"></div>
-    <p class="tip">Na opslaan staat het binnen een minuut op de tv. De tv speelt de mappen van boven naar beneden. Met <b>Tonen op</b> kies je per dia of map op welke tv's hij komt. PowerPoint-presentaties uit de map worden vanzelf video's; zet ze erin met <b>Afbeelding of video</b>.</p>
+    <p class="tip">Na opslaan staat het binnen een minuut op de tv. De tv speelt de mappen van boven naar beneden. Met <b>Tonen op</b> kies je per dia of map op welke tv's hij komt. Een PowerPoint zet je erin met de knop <b>PowerPoint</b>: elke dia komt los in beeld en op de tv blader je met de pijltjes of een presenter.</p>
   </div>
   <form id="form" autocomplete="off" onsubmit="return false"></form>
 </main>
 
-<input type="file" id="file" accept=".jpg,.jpeg,.png,.webp,.mp4,.webm" class="hidden">
+<input type="file" id="file" accept=".jpg,.jpeg,.png,.webp,.mp4,.webm,.pptx" class="hidden">
 <div class="toast" id="toast"></div>
 
 <script>
@@ -166,8 +178,16 @@ const DEFAULTS = {
   tekst: { label: '', titel: '', tekst: '', kleur: 'petrol', link: '', seconden: 12 },
   referentie: { quote: '', naam: '', functie: '', bedrijf: '', afbeelding: '', logo: false, seconden: 14 },
   weer: { titel: '', seconden: 12 },
-  media: { bestand: '', passend: 'passend', seconden: 10 }
+  media: { bestand: '', passend: 'passend', seconden: 10 },
+  aftellen: { label: 'Nog even geduld', titel: '', datum: '', tijd: '', tekst: '', klaar: 'Het is zover', seconden: 12 },
+  klok: { titel: '', seconden: 10 },
+  fotomuur: { titel: '', afbeeldingen: [], seconden: 16 },
+  vandaag: { label: 'Vandaag bij Intermix', seconden: 12 },
+  livenieuws: { label: 'Het nieuws', seconden: 14 },
+  powerpoint: { bestand: '', seconden: 8 }
 };
+let decks = [];
+async function loadDecks() { try { decks = await (await api('/api/powerpoints')).json(); window.DECKS = {}; decks.forEach(d => { if (d.aantal) window.DECKS[d.naam] = d.aantal; }); } catch (e) { decks = []; } }
 const FOLDER_IDEAS = ['Algemeen', 'Evenementen', 'Verjaardagen', 'Concepten', 'Over Pimmix', 'Vacatures'];
 let selFolder = null;   // id van de gekozen map (als er geen dia gekozen is)
 
@@ -177,6 +197,12 @@ function title(s) {
   if (s.type === 'nieuws') return s.titel || 'Nieuws zonder titel';
   if (s.type === 'referentie') return s.bedrijf || s.naam || (s.quote ? s.quote.slice(0, 40) : 'Referentie zonder quote');
   if (s.type === 'weer') return 'Weer in ' + (window.WEATHER_PLACE || 'Sliedrecht');
+  if (s.type === 'aftellen') return s.titel ? 'Aftellen naar ' + s.titel : 'Aftellen';
+  if (s.type === 'klok') return 'Klok';
+  if (s.type === 'fotomuur') return s.titel || 'Fotomuur (' + (s.afbeeldingen || []).length + ' foto\'s)';
+  if (s.type === 'vandaag') return s.label || 'Vandaag bij Intermix';
+  if (s.type === 'livenieuws') return 'Live nieuws';
+  if (s.type === 'powerpoint') return s.bestand || 'PowerPoint (nog kiezen)';
   if (s.type === 'evenement') return s.titel || 'Evenement zonder naam';
   if (s.type === 'verjaardag') return s.naam || 'Verjaardag zonder naam';
   if (s.type === 'welkom') return s.naam ? 'Welkom ' + s.naam : 'Welkom zonder naam';
@@ -320,6 +346,43 @@ function filePicker(s, key, label, kinds) {
   wrap.append(sel, up);
   return field(label, wrap);
 }
+function photoWall(s) {
+  const wrap = document.createElement('div'); wrap.className = 'photos';
+  s.afbeeldingen = s.afbeeldingen || [];
+  const imgs = files.filter(f => /\.(jpe?g|png|webp)$/i.test(f));
+  if (!imgs.length) { const p = document.createElement('div'); p.className = 'hint'; p.textContent = 'Nog geen foto\'s in de map. Upload er een paar.'; wrap.append(p); }
+  imgs.forEach(n => {
+    const l = document.createElement('label'); l.className = 'ph' + (s.afbeeldingen.includes(n) ? ' on' : '');
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = s.afbeeldingen.includes(n);
+    const im = new Image(); im.src = IX.file(n); im.loading = 'lazy'; im.alt = '';
+    cb.onchange = () => { s.afbeeldingen = cb.checked ? s.afbeeldingen.concat(n) : s.afbeeldingen.filter(x => x !== n); l.classList.toggle('on', cb.checked); setDirty(true); schedule(); };
+    l.title = n; l.append(cb, im); wrap.append(l);
+  });
+  const up = document.createElement('button'); up.type = 'button'; up.textContent = 'Foto uploaden';
+  up.onclick = () => upload(name => { s.afbeeldingen = s.afbeeldingen.concat(name); setDirty(true); renderForm(); preview(); }, /\.(jpe?g|png|webp)$/i);
+  const d = document.createElement('div'); d.append(wrap, up);
+  return field('Foto\'s (' + s.afbeeldingen.length + ' gekozen)', d);
+}
+function deckPicker(s) {
+  const wrap = document.createElement('div');
+  const pick = document.createElement('div'); pick.className = 'pick';
+  const sel = document.createElement('select');
+  sel.innerHTML = '<option value="">Kies een PowerPoint…</option>' + decks.map(d => '<option></option>').join('');
+  decks.forEach((d, k) => { const o = sel.options[k + 1]; o.value = d.naam; o.textContent = d.naam + (d.aantal ? ' (' + d.aantal + ' dia\'s)' : ' (wordt nog omgezet)'); });
+  sel.value = s.bestand || '';
+  sel.onchange = () => { s.bestand = sel.value; const d = decks.find(x => x.naam === sel.value); s.aantal = d ? d.aantal : 0; setDirty(true); renderList(); preview(); };
+  const up = document.createElement('button'); up.type = 'button'; up.textContent = 'PowerPoint uploaden';
+  up.onclick = () => upload(async name => {
+    s.bestand = name.replace(/\.pptx$/i, ''); setDirty(true);
+    toast('Geüpload. De dia\'s worden nu omgezet, dat duurt even…');
+    for (let k = 0; k < 40; k++) { await loadDecks(); const d = decks.find(x => x.naam === s.bestand); if (d && d.aantal) { s.aantal = d.aantal; break; } await new Promise(r => setTimeout(r, 3000)); }
+    renderList(); renderForm(); preview();
+  }, /\.pptx$/i);
+  pick.append(sel, up); wrap.append(pick);
+  const d = decks.find(x => x.naam === s.bestand);
+  if (s.bestand && (!d || !d.aantal)) { const h = document.createElement('div'); h.className = 'hint'; h.textContent = 'Deze PowerPoint is nog niet omgezet. Dat doet de pc met PowerPoint erop binnen een paar minuten.'; wrap.append(h); }
+  return field('PowerPoint', wrap);
+}
 function hintAfter(f, text) { const d = document.createElement('div'); d.className = 'f'; const h = document.createElement('div'); h.className = 'hint'; h.textContent = text; d.append(h); f.append(d); }
 function linkFields(s, ph) {
   const d = document.createElement('div');
@@ -442,6 +505,29 @@ function renderForm() {
     ks.innerHTML = '<option value="petrol">Donker petrol</option><option value="blauw">Intermix-blauw</option><option value="oranje">Oranje</option><option value="wit">Wit</option>';
     ks.value = s.kleur || 'petrol'; ks.onchange = () => { s.kleur = ks.value; setDirty(true); preview(); };
     f.append(field('Achtergrond', ks), linkFields(s, 'Scan voor meer info'));
+  } else if (s.type === 'aftellen') {
+    f.append(input(s, 'label', { label: 'Kopje', ph: 'Nog even geduld', max: 30 }),
+             input(s, 'titel', { label: 'Waar tellen we naar af?', ph: 'Kerstborrel', max: 50 }));
+    const two = document.createElement('div'); two.className = 'two';
+    two.append(input(s, 'datum', { label: 'Datum', type: 'date' }), input(s, 'tijd', { label: 'Tijd (optioneel)', type: 'time' }));
+    f.append(two, input(s, 'tekst', { label: 'Tekst eronder (optioneel)', max: 90 }),
+             input(s, 'klaar', { label: 'Tekst als het zover is', ph: 'Het is zover', max: 40 }));
+    hintAfter(f, 'Telt live af in dagen, uren, minuten en seconden. Verdwijnt de dag na de datum vanzelf.');
+  } else if (s.type === 'klok') {
+    f.append(input(s, 'titel', { label: 'Kop (optioneel)', ph: 'Leeg = goedemorgen of goedemiddag, vanzelf', max: 40 }));
+    hintAfter(f, 'Een grote klok met de datum en het weer van nu.');
+  } else if (s.type === 'fotomuur') {
+    f.append(input(s, 'titel', { label: 'Onderschrift (optioneel)', ph: 'Zo was de teamdag', max: 50 }), photoWall(s));
+    hintAfter(f, 'Kies 3 of meer foto\'s. Bij meer dan 5 wisselen de tegels steeds van foto.');
+  } else if (s.type === 'vandaag') {
+    f.append(input(s, 'label', { label: 'Kopje', ph: 'Vandaag bij Intermix', max: 30 }));
+    hintAfter(f, 'Vult zichzelf: wie er jarig is, evenementen van vandaag, bezoekers en het weer. Zet daarvoor de verjaardagen, evenementen en welkomstdia\'s in de editor.');
+  } else if (s.type === 'livenieuws') {
+    f.append(input(s, 'label', { label: 'Kopje', ph: 'Het nieuws', max: 30 }));
+    hintAfter(f, 'De laatste koppen van de NOS, elk half uur ververst. Elke keer dat deze dia langskomt, staat er een ander bericht. Zonder internet slaat de tv hem over.');
+  } else if (s.type === 'powerpoint') {
+    f.append(deckPicker(s));
+    hintAfter(f, 'Elke dia van de PowerPoint komt los in beeld. Verborgen dia\'s worden overgeslagen. Op de tv blader je met de pijltjes of een presenter; na 2 minuten niets doen gaat hij weer vanzelf verder.');
   } else if (s.type === 'weer') {
     const p = document.createElement('p'); p.className = 'tip'; p.style.marginTop = 0;
     p.textContent = 'Het weer wordt elk half uur vanzelf bijgewerkt. Je hoeft hier niets in te vullen.';
@@ -455,6 +541,8 @@ function renderForm() {
     f.append(field('Weergave', ps));
   }
   const isVideo = s.type === 'media' && /\.(mp4|webm)$/i.test(s.bestand || '');
+  if (s.type === 'powerpoint') { f.append(input(s, 'seconden', { label: 'Seconden per dia', type: 'number', min: 3, max: 120 })); }
+  else
   if (!isVideo) f.append(input(s, 'seconden', { label: 'Seconden in beeld', type: 'number', min: 4, max: 120 }));
 
   f.append(document.createElement('hr'));
@@ -514,12 +602,13 @@ function preview() {
   let list;
   IX.all = doc.dias;
   if (all) list = IX.arrange(doc, '').filter(x => IX.visible(x));
+  // PowerPoint-dia's horen bij hun PowerPoint-dia in de lijst
   else if (selFolder) list = IX.arrange({ mappen: doc.mappen.filter(m => m.id === selFolder).map(m => Object.assign({}, m, { aan: true, tvs: [] })), dias: doc.dias.filter(x => folderOf(x) === selFolder) }, '').filter(x => IX.visible(x));
-  else list = doc.dias[sel] ? [doc.dias[sel]] : [];
+  else list = doc.dias[sel] ? (doc.dias[sel].type === 'powerpoint' ? IX.expandPP(doc.dias[sel]) : [doc.dias[sel]]) : [];
   $('mode').textContent = all ? 'Zo ziet het er nu op de tv uit (' + list.length + ' dia\'s)' : selFolder ? 'Alle dia\'s in deze map die nu in beeld zijn (' + list.length + ')' : 'Voorbeeld van deze dia';
   $('playall').textContent = all ? 'Alleen deze dia' : 'Alles afspelen';
   if (!list.length) { player = null; return; }
-  player = IX.play(stage, list, { loopSingle: true, onSlide: all ? (i, s) => { const k = doc.dias.indexOf(s); if (k >= 0 && k !== sel) { sel = k; selFolder = null; renderList(); renderForm(); } } : null });
+  player = IX.play(stage, list, { loopSingle: true, onSlide: all ? (i, s) => { const k = doc.dias.indexOf(s._pp || s); if (k >= 0 && k !== sel) { sel = k; selFolder = null; renderList(); renderForm(); } } : null });
 }
 $('replay').onclick = preview;
 $('playall').onclick = () => { all = !all; preview(); };
@@ -570,7 +659,7 @@ async function loadDoc() {
   try {
     const [info, d, w] = await Promise.all([api('/api/info').then(r => r.json()), api('/api/dias').then(r => r.json()), api('/api/weer').then(r => r.json()).catch(() => null)]);
     window.WEATHER_PLACE = info.plaats; window.WEATHER = w;
-    await loadFiles();
+    await Promise.all([loadFiles(), loadDecks()]);
     const nieuw = d && d.nieuw;
     doc = normalize(d);
     if (nieuw) {

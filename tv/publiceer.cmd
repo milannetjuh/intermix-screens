@@ -32,6 +32,7 @@ if not exist "%DOEL%\fonts" mkdir "%DOEL%\fonts"
 
 copy /y player.html "%DOEL%\" >nul
 copy /y editor.html "%DOEL%\" >nul
+copy /y instellingen.html "%DOEL%\" >nul
 copy /y slides.js "%DOEL%\" >nul
 copy /y *.png "%DOEL%\" >nul
 if exist fonts copy /y fonts\*.* "%DOEL%\fonts\" >nul
@@ -40,7 +41,7 @@ copy /y installeer.cmd "%DOEL%\" >nul
 copy /y verwijder.cmd "%DOEL%\" >nul
 copy /y automatisch-aanmelden.cmd "%DOEL%\" >nul
 for %%p in ("%DOEL%\..") do set "BRONMAP=%%~fp"
-powershell -NoProfile -Command "$t = Get-Content -Raw 'IntermixTV.ini'; $t = $t -replace '(?m)^Bron=.*$', ('Bron=' + $env:BRONMAP) -replace '(?m)^Converteren=.*$', 'Converteren=nee' -replace '(?m)^WachtMinuten=.*$', 'WachtMinuten=5' -replace '(?m)^(Bezoeker|BezoekerDatum|PauzeTot|Afspelen|OvergeslagenUpdate|PubliceerNaar|SpiegelNaar)=.*$', '$1='; [IO.File]::WriteAllText($env:DOEL + '\IntermixTV.ini', $t)"
+powershell -NoProfile -Command "$t = Get-Content -Raw 'IntermixTV.ini'; $t = $t -replace '(?m)^Bron=.*$', ('Bron=' + $env:BRONMAP) -replace '(?m)^Converteren=.*$', 'Converteren=nee' -replace '(?m)^WachtMinuten=.*$', 'WachtMinuten=5' -replace '(?m)^(Bezoeker|BezoekerDatum|PauzeTot|Afspelen|OvergeslagenUpdate|PubliceerNaar|SpiegelNaar|Presenteren|Schermbeveiliging|SchermMappen|SchermPowerPoint)=.*$', '$1='; [IO.File]::WriteAllText($env:DOEL + '\IntermixTV.ini', $t)"
 rem Het programma als laatste, eerst onder een tijdelijke naam zodat een tv nooit een half bestand ziet
 copy /y IntermixTV.exe "%DOEL%\~IntermixTV.exe" >nul
 move /y "%DOEL%\~IntermixTV.exe" "%DOEL%\IntermixTV.exe" >nul || (echo MISLUKT voor %DOEL%: IntermixTV.exe is daar in gebruik. & exit /b 1)
