@@ -133,6 +133,11 @@
       <button data-add="vandaag">Vandaag</button>
       <button data-add="livenieuws">Live nieuws</button>
       <button data-add="powerpoint">PowerPoint</button>
+      <button data-add="kalender">Kalender</button>
+      <button data-add="daglicht">Daglicht</button>
+      <button data-add="feestdag">Feestdagen</button>
+      <button data-add="weekend">Weekend</button>
+      <button data-add="weetje">Wist je dat</button>
       <button data-add="referentie">Referentie</button>
       <button data-add="weer">Weer</button>
       <button data-add="media">Afbeelding of video</button>
@@ -184,7 +189,12 @@ const DEFAULTS = {
   fotomuur: { titel: '', bron: 'archief', afbeeldingen: [], seconden: 16 },
   vandaag: { label: 'Vandaag bij Intermix', seconden: 12 },
   livenieuws: { label: 'Het nieuws', feed: 'algemeen', seconden: 14 },
-  powerpoint: { bestand: '', seconden: 8 }
+  powerpoint: { bestand: '', seconden: 8 },
+  kalender: { label: 'Het is week', seconden: 12 },
+  daglicht: { label: 'Daglicht vandaag', titel: '', seconden: 12 },
+  feestdag: { dagenVooraf: 5, overslaan: [], seconden: 10 },
+  weekend: { label: 'Het is bijna zover', titel: 'Fijn weekend!', tekst: '', vanafUur: 12, seconden: 10 },
+  weetje: { label: 'Wist je dat…', feiten: '', afbeelding: '', seconden: 12 }
 };
 let decks = [];
 async function loadDecks() { try { decks = await (await api('/api/powerpoints')).json(); window.DECKS = {}; decks.forEach(d => { if (d.aantal) window.DECKS[d.naam] = d.aantal; }); } catch (e) { decks = []; } }
@@ -199,6 +209,11 @@ function title(s) {
   if (s.type === 'weer') return 'Weer in ' + (window.WEATHER_PLACE || 'Sliedrecht');
   if (s.type === 'aftellen') return s.titel ? 'Aftellen naar ' + s.titel : 'Aftellen';
   if (s.type === 'klok') return 'Klok';
+  if (s.type === 'kalender') return 'Kalender en weeknummer';
+  if (s.type === 'daglicht') return 'Zon op en onder';
+  if (s.type === 'feestdag') return 'Feest- en bijzondere dagen';
+  if (s.type === 'weekend') return s.titel || 'Fijn weekend';
+  if (s.type === 'weetje') { const n = (s.feiten || '').split('\n').filter(x => x.trim()).length; return 'Wist je dat (' + n + (n === 1 ? ' weetje)' : ' weetjes)'); }
   if (s.type === 'fotomuur') return s.titel || (s.bron === 'archief' ? 'Fotomuur uit het fotoarchief' : 'Fotomuur (' + (s.afbeeldingen || []).length + ' foto\'s)');
   if (s.type === 'vandaag') return s.label || 'Vandaag bij Intermix';
   if (s.type === 'livenieuws') return 'Live nieuws' + (s.feed && s.feed !== 'algemeen' ? ' – ' + s.feed : '');
@@ -535,6 +550,33 @@ function renderForm() {
   } else if (s.type === 'powerpoint') {
     f.append(deckPicker(s));
     hintAfter(f, 'Elke dia van de PowerPoint komt los in beeld. Verborgen dia\'s worden overgeslagen. Op de tv blader je met de pijltjes of een presenter; na 2 minuten niets doen gaat hij weer vanzelf verder.');
+  } else if (s.type === 'kalender') {
+    f.append(input(s, 'label', { label: 'Kopje', ph: 'Het is week', max: 30 }));
+    hintAfter(f, 'Vult zichzelf: weeknummer, datum, de maand met vandaag gemarkeerd, hoeveel dagen tot het weekend en de volgende bijzondere dag.');
+  } else if (s.type === 'daglicht') {
+    f.append(input(s, 'label', { label: 'Kopje', ph: 'Daglicht vandaag', max: 30 }),
+             input(s, 'titel', { label: 'Titel (optioneel)', ph: 'Leeg = de dagen worden langer of korter, vanzelf', max: 50 }));
+    hintAfter(f, 'Vult zichzelf: zon op, zon onder, hoe lang het licht is en het verschil met gisteren, berekend voor ' + (window.WEATHER_PLACE || 'Sliedrecht') + '.');
+  } else if (s.type === 'feestdag') {
+    f.append(input(s, 'dagenVooraf', { label: 'Hoeveel dagen vooraf tonen', type: 'number', min: 0, max: 30 }));
+    const names = ['Nieuwjaarsdag', 'Valentijnsdag', 'Zomertijd', 'Goede Vrijdag', 'Eerste Paasdag', 'Tweede Paasdag', 'Koningsdag', 'Dodenherdenking', 'Bevrijdingsdag', 'Moederdag',
+      'Hemelvaartsdag', 'Eerste Pinksterdag', 'Tweede Pinksterdag', 'Vaderdag', 'Prinsjesdag', 'Dierendag', 'Wintertijd', 'Pakjesavond', 'Eerste Kerstdag', 'Tweede Kerstdag', 'Oudejaarsdag'];
+    s.overslaan = s.overslaan || [];
+    const box = document.createElement('div'); box.className = 'tvs';
+    names.forEach(n => box.append(check(n, () => !s.overslaan.includes(n), v => { s.overslaan = v ? s.overslaan.filter(x => x !== n) : s.overslaan.concat(n); })));
+    f.append(field('Welke dagen', box));
+    hintAfter(f, 'Komt alleen in beeld in de dagen voor een feest- of bijzondere dag, met de datum en een korte groet. Ook zomer- en wintertijd. De rest van het jaar slaat de tv hem over.');
+  } else if (s.type === 'weekend') {
+    f.append(input(s, 'label', { label: 'Kopje', ph: 'Het is bijna zover', max: 30 }),
+             input(s, 'titel', { label: 'Titel', ph: 'Fijn weekend!', max: 30 }),
+             input(s, 'tekst', { label: 'Tekst (optioneel)', max: 90 }),
+             input(s, 'vanafUur', { label: 'Op vrijdag vanaf (uur)', type: 'number', min: 0, max: 23 }));
+    hintAfter(f, 'Alleen op vrijdag in beeld, met het weer voor zaterdag en zondag.');
+  } else if (s.type === 'weetje') {
+    f.append(input(s, 'label', { label: 'Kopje', ph: 'Wist je dat…', max: 30 }),
+             input(s, 'feiten', { label: 'Weetjes (één per regel)', area: true, max: 1200, ph: 'Intermix bestaat sinds …\nOnze servicebussen rijden samen … km per jaar' }),
+             filePicker(s, 'afbeelding', 'Foto (optioneel)', IMG));
+    hintAfter(f, 'Elke keer dat deze dia langskomt, staat het volgende weetje in beeld.');
   } else if (s.type === 'weer') {
     const p = document.createElement('p'); p.className = 'tip'; p.style.marginTop = 0;
     p.textContent = 'Het weer wordt elk half uur vanzelf bijgewerkt. Je hoeft hier niets in te vullen.';

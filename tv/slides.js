@@ -239,6 +239,71 @@
   .ix-livenieuws .ix-credit { position: absolute; left: 6cqw; top: 5cqh; font-size: 1.4cqw; opacity: .6; }
   .ix-counter { font-family: "Segoe UI", Arial, sans-serif; position: absolute; right: 2cqw; bottom: 2cqh; font-size: 1.4cqw; color: rgba(255,255,255,.75); background: rgba(6,39,46,.6); padding: .6cqh 1cqw; border-radius: 99px; z-index: 5; }
 
+  /* Kalender */
+  .ix-kalender { background: #06272E; }
+  .ix-kalender .ix-body { position: absolute; left: 6cqw; top: 13cqh; width: 44cqw; }
+  .ix-kalender .ix-week { font-family: "Intermix Kop", "Segoe UI", Arial, sans-serif; font-weight: 800; font-size: 17cqw; line-height: .9; margin-top: 1cqh; font-variant-numeric: tabular-nums; }
+  .ix-kalender .ix-day { font-size: 2.6cqw; margin-top: 3cqh; }
+  .ix-kalender .ix-sm { font-size: 1.9cqw; color: rgba(255,255,255,.7); margin-top: 1cqh; }
+  .ix-kalender .ix-pill2 { display: inline-block; margin-top: 4cqh; background: #FE931F; color: #06272E; font-weight: 600; font-size: 2cqw; padding: 1cqh 1.8cqw; border-radius: 99px; }
+  .ix-month { position: absolute; right: 6cqw; top: 13cqh; width: 38cqw; background: #265566; border-radius: 1.8cqw; padding: 3cqh 2cqw 2.6cqh; }
+  .ix-month h4 { margin: 0 0 2cqh; font-size: 2.2cqw; font-weight: 600; }
+  .ix-month .ix-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: .6cqh .4cqw; text-align: center; font-size: 1.7cqw; font-variant-numeric: tabular-nums; }
+  .ix-month .ix-grid .h { color: #00AEC7; font-weight: 600; font-size: 1.4cqw; }
+  .ix-month .ix-grid span { padding: .7cqh 0; border-radius: 99px; }
+  .ix-month .ix-grid .we { color: rgba(255,255,255,.45); }
+  .ix-month .ix-grid .hol { color: #FE931F; font-weight: 600; }
+  .ix-month .ix-grid .now { background: #FE931F; color: #06272E; font-weight: 700; }
+  .ix-month .ix-next { margin-top: 2.4cqh; padding-top: 2cqh; border-top: .15cqw solid rgba(255,255,255,.14); font-size: 1.7cqw; color: rgba(255,255,255,.85); }
+
+  /* Daglicht */
+  .ix-daglicht { background: #265566; }
+  .ix-daglicht .ix-body { position: absolute; left: 6cqw; top: 11cqh; right: 6cqw; }
+  .ix-arc { position: absolute; left: 10cqw; right: 10cqw; top: 30cqh; height: 34cqh; }
+  .ix-arc svg { width: 100%; height: 100%; overflow: visible; }
+  .ix-sunfigs { position: absolute; left: 6cqw; right: 6cqw; bottom: 15cqh; display: flex; justify-content: space-between; }
+  .ix-sunfigs div { text-align: center; min-width: 20cqw; }
+  .ix-sunfigs b { display: block; font-family: "Intermix Kop", "Segoe UI", Arial, sans-serif; font-size: 5cqw; line-height: 1; font-variant-numeric: tabular-nums; }
+  .ix-sunfigs span { display: block; font-size: 1.8cqw; color: #00AEC7; margin-top: 1cqh; }
+  .ix-sunfigs .mid b { color: #FE931F; }
+  .ix-sunfigs .mid em { display: block; font-style: normal; font-size: 1.6cqw; color: rgba(255,255,255,.75); margin-top: .6cqh; }
+
+  /* Feestdag */
+  .ix-feestdag { background: #00AEC7; color: #06272E; }
+  .ix-feestdag .ix-body { position: absolute; left: 6cqw; top: 50%; transform: translateY(-58%); width: 62cqw; }
+  .ix-feestdag .ix-label { color: #06272E; font-weight: 600; }
+  .ix-feestdag .ix-big { font-size: 7.4cqw; line-height: 1.02; margin-top: 2.6cqh; }
+  .ix-feestdag .ix-text { color: #06272E; font-size: 2.6cqw; }
+  .ix-feestdag .ix-date { position: absolute; right: 8cqw; top: 50%; transform: translateY(-60%) rotate(-4deg); padding: 3cqh 3cqw; border-radius: 2cqw; min-width: 18cqw; }
+  .ix-feestdag .ix-date b { font-size: 10cqw; }
+  .ix-feestdag .ix-date span { font-size: 2.6cqw; }
+  .ix-feestdag .ix-also { margin-top: 3cqh; font-size: 1.9cqw; }
+
+  /* Weekend */
+  .ix-weekend { background: #FE931F; color: #06272E; }
+  .ix-weekend .ix-body { position: absolute; left: 6cqw; top: 14cqh; }
+  .ix-weekend .ix-label { color: #06272E; font-weight: 600; }
+  .ix-weekend .ix-big { font-size: 9cqw; line-height: 1; margin-top: 2cqh; }
+  .ix-weekend .ix-text { color: #06272E; font-size: 2.4cqw; margin-top: 3cqh; }
+  .ix-wkdays { position: absolute; right: 6cqw; bottom: 16cqh; display: flex; gap: 1.6cqw; }
+  .ix-wkdays > div { background: #06272E; color: #fff; border-radius: 1.8cqw; padding: 2.4cqh 2cqw; width: 17cqw; text-align: center; }
+  .ix-wkdays h4 { margin: 0; font-size: 2cqw; font-weight: 600; color: #00AEC7; }
+  .ix-wkdays svg { width: 9cqw; height: 9cqw; margin: 1cqh auto 0; display: block; }
+  .ix-wkdays b { font-family: "Intermix Kop", "Segoe UI", Arial, sans-serif; font-size: 3.4cqw; }
+  .ix-wkdays span { display: block; font-size: 1.5cqw; opacity: .8; margin-top: .4cqh; }
+
+  /* Wist je dat */
+  .ix-weetje { background: #fff; color: #06272E; }
+  .ix-weetje .ix-body { position: absolute; left: 6cqw; top: 50%; transform: translateY(-58%); width: 80cqw; }
+  .ix-weetje.ix-hasimg .ix-body { width: 44cqw; }
+  .ix-weetje .ix-label { color: #FE931F; font-weight: 600; font-size: 2.8cqw; }
+  .ix-weetje .ix-big { font-size: 4.6cqw; line-height: 1.12; margin-top: 3cqh; }
+  .ix-weetje.ix-hasimg .ix-big { font-size: 3.8cqw; }
+  .ix-weetje .ix-side { --bgc: #fff; }
+  .ix-dots { display: flex; gap: .8cqw; margin-top: 4cqh; }
+  .ix-dots i { width: 1cqw; height: 1cqw; border-radius: 50%; background: rgba(6,39,46,.15); }
+  .ix-dots i.on { background: #00AEC7; }
+
   /* Tekst */
   .ix-tekst { background: #06272E; }
   .ix-tekst.ix-blauw { background: #00AEC7; color: #06272E; }
@@ -846,6 +911,191 @@
     return { el, seconds: s.seconden || 14 };
   };
 
+  // ---------- Algemene dia's ----------
+  // Nederlandse feest- en bijzondere dagen voor een jaar: [datum, naam, korte regel]
+  function easter(y) {
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
+          hh = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - hh - k) % 7, m = Math.floor((a + 11 * hh + 22 * l) / 451),
+          mo = Math.floor((hh + l - 7 * m + 114) / 31), da = ((hh + l - 7 * m + 114) % 31) + 1;
+    return new Date(y, mo - 1, da);
+  }
+  const addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const nthSunday = (y, mo, n) => { const d = new Date(y, mo, 1); d.setDate(1 + (7 - d.getDay()) % 7 + 7 * (n - 1)); return d; };
+  const lastSunday = (y, mo) => { const d = new Date(y, mo + 1, 0); d.setDate(d.getDate() - d.getDay()); return d; };
+  IX.holidays = function (y) {
+    const e = easter(y), kd = new Date(y, 3, 27); if (kd.getDay() === 0) kd.setDate(26);
+    const pd = new Date(y, 8, 1); pd.setDate(1 + (9 - pd.getDay()) % 7 + 14); // derde dinsdag van september
+    return [
+      [new Date(y, 0, 1), 'Nieuwjaarsdag', 'Gelukkig nieuwjaar!'],
+      [new Date(y, 1, 14), 'Valentijnsdag', ''],
+      [lastSunday(y, 2), 'Zomertijd', 'De klok gaat vannacht een uur vooruit.'],
+      [addD(e, -2), 'Goede Vrijdag', ''],
+      [e, 'Eerste Paasdag', 'Fijne Pasen!'], [addD(e, 1), 'Tweede Paasdag', 'Fijne Pasen!'],
+      [kd, 'Koningsdag', 'Fijne Koningsdag!'],
+      [new Date(y, 4, 4), 'Dodenherdenking', 'Om 20.00 uur is het twee minuten stil.'],
+      [new Date(y, 4, 5), 'Bevrijdingsdag', ''],
+      [nthSunday(y, 4, 2), 'Moederdag', ''],
+      [addD(e, 39), 'Hemelvaartsdag', ''],
+      [addD(e, 49), 'Eerste Pinksterdag', 'Fijne Pinksteren!'], [addD(e, 50), 'Tweede Pinksterdag', 'Fijne Pinksteren!'],
+      [nthSunday(y, 5, 3), 'Vaderdag', ''],
+      [pd, 'Prinsjesdag', ''],
+      [new Date(y, 9, 4), 'Dierendag', ''],
+      [lastSunday(y, 9), 'Wintertijd', 'De klok gaat vannacht een uur terug.'],
+      [new Date(y, 11, 5), 'Pakjesavond', 'Fijne Sinterklaasavond!'],
+      [new Date(y, 11, 25), 'Eerste Kerstdag', 'Fijne feestdagen!'], [new Date(y, 11, 26), 'Tweede Kerstdag', 'Fijne feestdagen!'],
+      [new Date(y, 11, 31), 'Oudejaarsdag', 'Een fijne jaarwisseling!']
+    ].map(x => ({ d: x[0], naam: x[1], regel: x[2] }));
+  };
+  const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  // Komende feestdagen vanaf vandaag, binnen n dagen
+  IX.nextHolidays = function (n, from) {
+    const t = day0(from || new Date());
+    return IX.holidays(t.getFullYear()).concat(IX.holidays(t.getFullYear() + 1))
+      .filter(x => x.d >= t && (x.d - t) / 864e5 <= n).sort((a, b) => a.d - b.d);
+  };
+  function isoWeek(d) {
+    const x = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const dn = x.getUTCDay() || 7;
+    x.setUTCDate(x.getUTCDate() + 4 - dn); const y0 = new Date(Date.UTC(x.getUTCFullYear(), 0, 1));
+    return Math.ceil(((x - y0) / 864e5 + 1) / 7);
+  }
+  const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+  const longDate = d => cap(d.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }));
+
+  T.kalender = function (s) {
+    const now = new Date(), y = now.getFullYear();
+    const el = h('div', 'ix-slide ix-kalender');
+    el.appendChild(img(IX.asset + 'icoon-wit.png', 'ix-mark'));
+    const b = h('div', 'ix-body');
+    b.appendChild(anim(txt('div', 'ix-kop ix-label', s.label || 'Het is week'), 0));
+    b.appendChild(anim(txt('div', 'ix-week', String(isoWeek(now))), 1));
+    b.appendChild(anim(txt('div', 'ix-day', longDate(now)), 2));
+    const doy = Math.round((day0(now) - new Date(y, 0, 1)) / 864e5) + 1, len = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 366 : 365;
+    b.appendChild(anim(txt('div', 'ix-sm', 'Dag ' + doy + ' van ' + len), 3));
+    const wd = now.getDay();
+    b.appendChild(anim(txt('div', 'ix-pill2', wd === 0 || wd === 6 ? 'Het is weekend' : wd === 5 ? 'Vandaag begint het weekend' : 'Nog ' + (5 - wd) + (5 - wd === 1 ? ' dag' : ' dagen') + ' tot het weekend'), 4));
+    el.appendChild(b);
+    // maandoverzicht
+    const m = h('div', 'ix-month');
+    m.appendChild(txt('h4', '', cap(now.toLocaleDateString('nl-NL', { month: 'long', year: 'numeric' }))));
+    const g = h('div', 'ix-grid');
+    ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'].forEach(x => g.appendChild(txt('span', 'h', x)));
+    const first = new Date(y, now.getMonth(), 1), days = new Date(y, now.getMonth() + 1, 0).getDate();
+    const hol = IX.holidays(y).filter(x => x.d.getMonth() === now.getMonth()).map(x => x.d.getDate());
+    for (let i = 0; i < ((first.getDay() + 6) % 7); i++) g.appendChild(h('span'));
+    for (let d = 1; d <= days; d++) {
+      const dw = new Date(y, now.getMonth(), d).getDay();
+      g.appendChild(txt('span', d === now.getDate() ? 'now' : hol.includes(d) ? 'hol' : dw === 0 || dw === 6 ? 'we' : '', String(d)));
+    }
+    m.appendChild(g);
+    const nx = IX.nextHolidays(400).find(x => +x.d > +day0(now));
+    if (nx) { const n = Math.round((x => x)(nx.d - day0(now)) / 864e5); m.appendChild(txt('div', 'ix-next', 'Volgende bijzondere dag: ' + nx.naam + ', ' + (n === 1 ? 'morgen' : 'over ' + n + ' dagen'))); }
+    el.appendChild(anim(m, 2));
+    el.appendChild(foot(false));
+    return { el, seconds: s.seconden || 12 };
+  };
+
+  // Zon op en onder (zonsopkomstvergelijking, op een paar minuten nauwkeurig)
+  IX.sun = function (date, lat, lon) {
+    const r = Math.PI / 180, JD = day0(date).getTime() / 864e5 + 2440587.5 + .5;
+    const n = Math.round(JD - 2451545 + .0008), Js = n - lon / 360;
+    const M = (357.5291 + .98560028 * Js) % 360, C = 1.9148 * Math.sin(M * r) + .02 * Math.sin(2 * M * r) + .0003 * Math.sin(3 * M * r);
+    const L = (M + C + 180 + 102.9372) % 360, Jt = 2451545 + Js + .0053 * Math.sin(M * r) - .0069 * Math.sin(2 * L * r);
+    const dec = Math.asin(Math.sin(L * r) * Math.sin(23.4397 * r));
+    const cw = (Math.sin(-.833 * r) - Math.sin(lat * r) * Math.sin(dec)) / (Math.cos(lat * r) * Math.cos(dec));
+    const w = Math.acos(Math.max(-1, Math.min(1, cw))) / r;
+    const toDate = J => new Date((J - 2440587.5) * 864e5);
+    return { op: toDate(Jt - w / 360), onder: toDate(Jt + w / 360) };
+  };
+  const hm = d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  T.daglicht = function (s) {
+    const c = window.WEATHER && WEATHER.geometry && WEATHER.geometry.coordinates;
+    const lat = c ? c[1] : 51.8217, lon = c ? c[0] : 4.7736, now = new Date();
+    const t = IX.sun(now, lat, lon), y = IX.sun(addD(now, -1), lat, lon);
+    const len = Math.round((t.onder - t.op) / 6e4), lenY = Math.round((y.onder - y.op) / 6e4), diff = len - lenY;
+    const el = h('div', 'ix-slide ix-daglicht');
+    el.appendChild(img(IX.asset + 'icoon-wit.png', 'ix-mark'));
+    const b = h('div', 'ix-body');
+    b.appendChild(anim(txt('div', 'ix-kop ix-label', s.label || 'Daglicht vandaag'), 0));
+    b.appendChild(anim(txt('div', 'ix-kop ix-title', s.titel || (diff > 0 ? 'De dagen worden langer' : diff < 0 ? 'De dagen worden korter' : 'Even lang als gisteren')), 1));
+    el.appendChild(b);
+    // boog met de zon op de plek van nu
+    const f = Math.max(0, Math.min(1, (now - t.op) / (t.onder - t.op))), a = Math.PI * (1 - f);
+    const cx = 500 + 460 * Math.cos(a), cy = 300 - 260 * Math.sin(a), up = now > t.op && now < t.onder;
+    const arc = h('div', 'ix-arc', '<svg viewBox="0 0 1000 320" preserveAspectRatio="none"><path d="M40 300 A460 260 0 0 1 960 300" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="3" stroke-dasharray="10 12"/>' +
+      '<path d="M40 300 A460 260 0 0 1 ' + cx.toFixed(1) + ' ' + cy.toFixed(1) + '" fill="none" stroke="#FE931F" stroke-width="5"/>' +
+      '<line x1="0" y1="300" x2="1000" y2="300" stroke="rgba(255,255,255,.35)" stroke-width="2"/>' +
+      '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="22" fill="' + (up ? '#FE931F' : 'rgba(255,255,255,.4)') + '"/></svg>');
+    el.appendChild(anim(arc, 2));
+    const figs = h('div', 'ix-sunfigs');
+    const fig = (v, l, cls, extra) => { const d = h('div', cls || ''); d.appendChild(txt('b', '', v)); d.appendChild(txt('span', '', l)); if (extra) d.appendChild(txt('em', '', extra)); return d; };
+    figs.append(anim(fig(hm(t.op), 'Zon op'), 3),
+      anim(fig(Math.floor(len / 60) + ' u ' + (len % 60) + ' min', 'Daglicht', 'mid', diff ? (diff > 0 ? '+' : '–') + Math.abs(diff) + ' min vergeleken met gisteren' : 'net zo lang als gisteren'), 4),
+      anim(fig(hm(t.onder), 'Zon onder'), 5));
+    el.appendChild(figs); el.appendChild(foot(false));
+    return { el, seconds: s.seconden || 12 };
+  };
+
+  // Alleen in beeld in de dagen voor een feest- of bijzondere dag
+  T.feestdag = function (s) {
+    const list = IX.nextHolidays(s.dagenVooraf != null ? +s.dagenVooraf : 5).filter(x => !(s.overslaan || []).includes(x.naam));
+    let x = list[0];
+    if (!x) { if (!IX.editing) return null; x = IX.nextHolidays(400).filter(y => !(s.overslaan || []).includes(y.naam))[0]; if (!x) return null; }
+    const el = h('div', 'ix-slide ix-feestdag');
+    el.appendChild(img(IX.asset + 'icoon-wit.png', 'ix-mark'));
+    const b = h('div', 'ix-body');
+    const wanneer = untilText(iso(x.d)) || longDate(x.d);
+    b.appendChild(anim(txt('div', 'ix-kop ix-label', wanneer), 0));
+    b.appendChild(anim(txt('div', 'ix-kop ix-big', x.naam), 1));
+    if (x.regel) b.appendChild(anim(txt('div', 'ix-text', x.regel), 2));
+    const next = list[1];
+    if (next && +next.d - +x.d <= 864e5 * 2) b.appendChild(anim(txt('div', 'ix-also', 'En daarna: ' + next.naam + ', ' + longDate(next.d).toLowerCase()), 3));
+    el.appendChild(b);
+    el.appendChild(anim(dateBlock(iso(x.d)), 2));
+    el.appendChild(foot(false));
+    return { el, seconds: s.seconden || 10 };
+  };
+
+  // Vrijdag vanaf een tijd (standaard 12.00 uur): fijn weekend, met het weer voor zaterdag en zondag
+  T.weekend = function (s) {
+    const now = new Date(), from = +(s.vanafUur || 12);
+    if (!IX.editing && !(now.getDay() === 5 && now.getHours() >= from)) return null;
+    const el = h('div', 'ix-slide ix-weekend');
+    el.appendChild(img(IX.asset + 'icoon-wit.png', 'ix-mark'));
+    const b = h('div', 'ix-body');
+    b.appendChild(anim(txt('div', 'ix-kop ix-label', s.label || 'Het is bijna zover'), 0));
+    b.appendChild(anim(txt('div', 'ix-kop ix-big', s.titel || 'Fijn weekend!'), 1));
+    if (s.tekst) b.appendChild(anim(txt('div', 'ix-text', s.tekst), 2));
+    el.appendChild(b);
+    const w = IX.weather(window.WEATHER);
+    if (w && w.days.length) {
+      const box = h('div', 'ix-wkdays'); let k = 3;
+      w.days.filter(d => d.name === 'zaterdag' || d.name === 'zondag' || d.name === 'Zaterdag' || d.name === 'Zondag').slice(0, 2).forEach(d => {
+        const c = h('div'); c.appendChild(txt('h4', '', cap(d.name))); c.insertAdjacentHTML('beforeend', IX.icon(d.i));
+        c.appendChild(txt('b', '', d.max + '°')); c.appendChild(txt('span', '', d.t + ' · min ' + d.min + '°')); box.appendChild(anim(c, k++));
+      });
+      if (box.children.length) el.appendChild(box);
+    }
+    el.appendChild(foot(false));
+    return { el, seconds: s.seconden || 10 };
+  };
+
+  // Wist je dat: elke ronde het volgende weetje uit de lijst
+  const factAt = {};
+  T.weetje = function (s) {
+    const facts = (s.feiten || '').split('\n').map(x => x.trim()).filter(Boolean);
+    if (!facts.length && !IX.editing) return null;
+    const key = facts.join('|'), i = factAt[key] = ((factAt[key] == null ? -1 : factAt[key]) + 1) % Math.max(1, facts.length);
+    const el = h('div', 'ix-slide ix-weetje ix-light' + (s.afbeelding ? ' ix-hasimg' : ''));
+    if (s.afbeelding) el.appendChild(media(s.afbeelding, 'ix-side'));
+    else el.appendChild(img(IX.asset + 'icoon.png', 'ix-mark'));
+    const b = h('div', 'ix-body');
+    b.appendChild(anim(txt('div', 'ix-kop ix-label', s.label || 'Wist je dat…'), 0));
+    b.appendChild(anim(txt('div', 'ix-kop ix-big', facts[i] || 'Typ in de editor een of meer weetjes, één per regel.'), 1));
+    if (facts.length > 1) { const d = h('div', 'ix-dots'); facts.forEach((_, j) => d.appendChild(h('i', j === i ? 'on' : ''))); b.appendChild(anim(d, 2)); }
+    el.appendChild(b); el.appendChild(foot(true));
+    return { el, seconds: s.seconden || 12 };
+  };
+
   // PowerPoint: elke dia als losse afbeelding ("<naam>.dia-01.png")
   IX.expandPP = function (s) {
     const out = [], skip = s.overslaan || [];
@@ -862,7 +1112,8 @@
   IX.types = {
     nieuws: 'Nieuws', evenement: 'Evenement', verjaardag: 'Verjaardag', welkom: 'Welkom', vacature: 'Vacature',
     cijfers: 'Cijfers', agenda: 'Agenda', tekst: 'Tekst', aftellen: 'Aftellen', klok: 'Klok', fotomuur: 'Fotomuur', vandaag: 'Vandaag',
-    livenieuws: 'Live nieuws', powerpoint: 'PowerPoint', referentie: 'Referentie', weer: 'Weer', media: 'Afbeelding of video'
+    livenieuws: 'Live nieuws', powerpoint: 'PowerPoint', kalender: 'Kalender', daglicht: 'Daglicht', feestdag: 'Feestdagen',
+    weekend: 'Weekend', weetje: 'Wist je dat', referentie: 'Referentie', weer: 'Weer', media: 'Afbeelding of video'
   };
 
   // Is een dia nu zichtbaar? (aan/uit, vanaf/tot met tijd, evenement tot en met zijn dag, verjaardag alleen op de dag)

@@ -47,6 +47,11 @@ Soorten dia's, allemaal in de huisstijl en met vloeiende animaties:
 - **Vandaag**: vult zichzelf met wie er jarig is, de evenementen van vandaag, de bezoekers en het weer.
 - **Live nieuws**: de laatste koppen, elk half uur ververst. Kies NOS algemeen, binnenland, economie, tech of sport, of Tweakers. Elke ronde een ander bericht. Zonder internet slaat de tv hem over.
 - **PowerPoint**: elke dia van een PowerPoint los in beeld (verborgen dia's worden overgeslagen). Upload de `.pptx` met de knop in de editor.
+- **Kalender**: weeknummer, datum, de maand met vandaag gemarkeerd, hoeveel dagen tot het weekend en de volgende bijzondere dag. Vult zichzelf.
+- **Daglicht**: zon op, zon onder, hoe lang het licht is en het verschil met gisteren, met de zon op de plek van nu. Vult zichzelf.
+- **Feestdagen**: alleen in beeld in de dagen voor een feest- of bijzondere dag (Koningsdag, Pasen, Kerst, zomer- en wintertijd en meer), met de datum en een korte groet. Per dag uit te zetten.
+- **Weekend**: alleen op vrijdag (standaard vanaf 12.00 uur): "Fijn weekend!" met het weer voor zaterdag en zondag.
+- **Wist je dat**: typ een paar weetjes, één per regel; elke ronde komt het volgende in beeld.
 - **Afbeelding of video**: een bestand uit de map.
 
 **Mappen.** Met **Nieuwe map** maak je groepen, zoals Evenementen, Verjaardagen, Concepten of Over Pimmix. De tv speelt de mappen van boven naar beneden. Klik op een map om hem een naam te geven, uit te zetten (alle dia's erin gaan dan in één keer van de tv) of alleen op bepaalde tv's te tonen. Met de pijltjes verschuif je dia's; bovenaan of onderaan een map schuift een dia naar de map ernaast.
