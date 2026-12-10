@@ -44,12 +44,27 @@
   #list .k { font-size: 12px; color: var(--muted); }
   #list .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #list .b { font-size: 11px; color: var(--muted); }
+  #list li.folder { grid-template-columns: 1fr auto; margin-top: 12px; padding: 6px 8px 6px 10px; }
+  #list li.folder:first-child { margin-top: 0; }
+  #list li.folder .t { font-weight: 600; font-size: 13px; }
+  #list li.folder .k { font-weight: 400; }
+  #list li.folder.off .t { opacity: .45; text-decoration: line-through; }
+  #list li.inner { margin-left: 10px; }
+  #list li.drop { box-shadow: inset 0 2px 0 var(--blauw); }
   #list .tools { display: flex; opacity: 0; }
   #list li:hover .tools, #list li.sel .tools { opacity: 1; }
   .add { padding: 12px 20px 20px; border-top: 1px solid var(--line); }
   .add .lbl { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
   .add .row { display: flex; flex-wrap: wrap; gap: 6px; }
   .add button { padding: 5px 12px; font-size: 13px; }
+  .add .lbl b { color: var(--text); font-weight: 500; }
+  aside .head button { font-size: 12px; padding: 3px 10px; }
+  .tvs { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+  .tvs .check { font-size: 13px; }
+  .f .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .f input[type=time] { width: 100%; font: inherit; padding: 7px 10px; border: 1px solid rgba(6,39,46,.18); border-radius: 8px; background: #fff; color: var(--text); }
+  .figrow { display: grid; grid-template-columns: 110px 1fr; gap: 8px; margin-bottom: 8px; }
+  .figrow input { font: inherit; padding: 7px 10px; border: 1px solid rgba(6,39,46,.18); border-radius: 8px; width: 100%; box-sizing: border-box; }
 
   /* Werkvlak */
   main { overflow: auto; padding: 24px 32px 40px; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 32px; align-content: start; }
@@ -93,12 +108,19 @@
 </header>
 
 <aside>
-  <div class="head">Dia's <span id="count"></span></div>
+  <div class="head">Dia's <span id="count"></span><button id="newfolder" type="button">Nieuwe map</button></div>
   <ul id="list"></ul>
   <div class="add">
-    <div class="lbl">Dia toevoegen</div>
+    <div class="lbl" id="addto">Dia toevoegen</div>
     <div class="row">
       <button data-add="nieuws">Nieuws</button>
+      <button data-add="evenement">Evenement</button>
+      <button data-add="verjaardag">Verjaardag</button>
+      <button data-add="welkom">Welkom</button>
+      <button data-add="vacature">Vacature</button>
+      <button data-add="cijfers">Cijfers</button>
+      <button data-add="agenda">Agenda</button>
+      <button data-add="tekst">Tekst</button>
       <button data-add="referentie">Referentie</button>
       <button data-add="weer">Weer</button>
       <button data-add="media">Afbeelding of video</button>
@@ -115,7 +137,7 @@
       <button id="playall">Alles afspelen</button>
     </div>
     <div id="stage"></div>
-    <p class="tip">Na opslaan staat het binnen een minuut op de tv. Kies bovenaan een tv om die eigen dia's te geven; een tv zonder eigen dia's speelt die van alle tv's. PowerPoint-presentaties uit de map worden vanzelf video's; zet ze erin met <b>Afbeelding of video</b>.</p>
+    <p class="tip">Na opslaan staat het binnen een minuut op de tv. De tv speelt de mappen van boven naar beneden. Met <b>Tonen op</b> kies je per dia of map op welke tv's hij komt. PowerPoint-presentaties uit de map worden vanzelf video's; zet ze erin met <b>Afbeelding of video</b>.</p>
   </div>
   <form id="form" autocomplete="off" onsubmit="return false"></form>
 </main>
@@ -129,16 +151,25 @@ let TV = '';
 const withTv = path => TV && path.startsWith('/api/') && !/^\/api\/(weer|tvs)/.test(path) ? path + (path.includes('?') ? '&' : '?') + 'tv=' + encodeURIComponent(TV) : path;
 const api = (path, opt) => fetch(withTv(path), Object.assign({ cache: 'no-store' }, opt, { headers: Object.assign({ 'X-Token': TOKEN }, (opt || {}).headers) }))
   .then(r => r.ok ? r : r.text().then(t => { throw new Error(t || r.statusText); }));
-IX.base = '/bron/'; IX.asset = '/';
+IX.base = '/bron/'; IX.asset = '/'; IX.editing = true;
 
-let doc = { versie: 1, dias: [] }, sel = 0, dirty = false, files = [], player = null, all = false;
+let doc = { versie: 2, mappen: [{ id: 'algemeen', naam: 'Algemeen' }], dias: [] }, sel = 0, dirty = false, files = [], player = null, all = false;
 const $ = id => document.getElementById(id);
 const DEFAULTS = {
   nieuws: { label: 'Intern nieuws', titel: '', tekst: '', afbeelding: '', seconden: 12 },
+  evenement: { titel: '', datum: '', tijd: '', locatie: '', tekst: '', afbeelding: '', link: '', seconden: 14 },
+  verjaardag: { label: 'Vandaag jarig', naam: '', datum: '', jaarlijks: true, tekst: '', afbeelding: '', seconden: 12 },
+  welkom: { kop: 'Welkom,', naam: '', tekst: 'Fijn dat je er bent!', logo: '', foto: '', seconden: 12 },
+  vacature: { label: 'Wij zoeken', titel: '', tekst: '', afbeelding: '', link: '', seconden: 14 },
+  cijfers: { label: 'In cijfers', titel: '', getal1: '', tekst1: '', getal2: '', tekst2: '', getal3: '', tekst3: '', seconden: 12 },
+  agenda: { label: 'Agenda', titel: 'Binnenkort bij Intermix', seconden: 14 },
+  tekst: { label: '', titel: '', tekst: '', kleur: 'petrol', link: '', seconden: 12 },
   referentie: { quote: '', naam: '', functie: '', bedrijf: '', afbeelding: '', logo: false, seconden: 14 },
   weer: { titel: '', seconden: 12 },
   media: { bestand: '', passend: 'passend', seconden: 10 }
 };
+const FOLDER_IDEAS = ['Algemeen', 'Evenementen', 'Verjaardagen', 'Concepten', 'Over Pimmix', 'Vacatures'];
+let selFolder = null;   // id van de gekozen map (als er geen dia gekozen is)
 
 function toast(msg, err) { const t = $('toast'); t.textContent = msg; t.className = 'toast on' + (err ? ' err' : ''); clearTimeout(t._h); t._h = setTimeout(() => t.className = 'toast', 2600); }
 function setDirty(d) { dirty = d; $('save').disabled = !d; $('state').textContent = d ? 'Niet opgeslagen wijzigingen' : 'Alles opgeslagen'; $('state').classList.toggle('dirty', d); }
@@ -146,44 +177,106 @@ function title(s) {
   if (s.type === 'nieuws') return s.titel || 'Nieuws zonder titel';
   if (s.type === 'referentie') return s.bedrijf || s.naam || (s.quote ? s.quote.slice(0, 40) : 'Referentie zonder quote');
   if (s.type === 'weer') return 'Weer in ' + (window.WEATHER_PLACE || 'Sliedrecht');
+  if (s.type === 'evenement') return s.titel || 'Evenement zonder naam';
+  if (s.type === 'verjaardag') return s.naam || 'Verjaardag zonder naam';
+  if (s.type === 'welkom') return s.naam ? 'Welkom ' + s.naam : 'Welkom zonder naam';
+  if (s.type === 'vacature') return s.titel || 'Vacature zonder functie';
+  if (s.type === 'cijfers') return s.titel || 'Cijfers';
+  if (s.type === 'agenda') return s.titel || 'Agenda';
+  if (s.type === 'tekst') return s.titel || 'Tekst zonder kop';
   return s.bestand || 'Kies een bestand';
 }
 function when(s) {
   if (s.aan === false) return 'Uitgezet';
   const fmt = d => new Date(d + 'T00:00').toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' });
+  const tv = s.tvs && s.tvs.length ? ' · ' + s.tvs.join(', ') : '';
+  if (s.type === 'verjaardag' && s.datum) return (s.jaarlijks === false ? fmt(s.datum) : 'Elk jaar op ' + fmt(s.datum)) + tv;
+  if (s.type === 'evenement' && s.datum && !s.van && !s.tot) return 'Tot en met ' + fmt(s.datum) + tv;
+  return whenDates(s, fmt) + tv;
+}
+function whenDates(s, fmt) {
   if (s.van && s.tot) return fmt(s.van) + ' t/m ' + fmt(s.tot);
   if (s.van) return 'Vanaf ' + fmt(s.van);
   if (s.tot) return 'T/m ' + fmt(s.tot);
   return '';
 }
 
+// ---------- Mappen ----------
+function folderOf(s) { const ids = doc.mappen.map(m => m.id); return ids.indexOf(s.map) >= 0 ? s.map : ids[0]; }
+function currentFolder() { if (selFolder) return selFolder; const s = doc.dias[sel]; return s ? folderOf(s) : doc.mappen[0].id; }
+function newId() { return 'm' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36); }
+function normalize(d) {
+  d = d && Array.isArray(d.dias) ? d : { versie: 2, dias: [] };
+  if (!Array.isArray(d.mappen) || !d.mappen.length) d.mappen = [{ id: 'algemeen', naam: 'Algemeen' }];
+  d.dias.forEach(x => { if (!x.map) x.map = d.mappen[0].id; });
+  d.versie = 2; return d;
+}
+$('newfolder').onclick = () => {
+  const used = doc.mappen.map(m => m.naam.toLowerCase());
+  const idea = FOLDER_IDEAS.find(n => used.indexOf(n.toLowerCase()) < 0) || 'Nieuwe map';
+  const naam = prompt('Naam van de nieuwe map', idea); if (!naam || !naam.trim()) return;
+  const m = { id: newId(), naam: naam.trim() }; doc.mappen.push(m);
+  setDirty(true); selectFolder(m.id);
+};
+
 // ---------- Lijst ----------
 function renderList() {
   const ul = $('list'); ul.innerHTML = '';
-  $('count').textContent = doc.dias.length ? doc.dias.filter(IX.visible).length + ' van ' + doc.dias.length + ' in beeld' : '';
-  if (!doc.dias.length) { ul.innerHTML = '<li class="empty" style="display:block;cursor:default">Nog geen dia\'s. Voeg er hieronder een toe.</li>'; return; }
-  doc.dias.forEach((s, i) => {
+  const playing = IX.arrange(doc, '').filter(x => IX.visible(x));
+  $('count').textContent = doc.dias.length ? playing.length + ' van ' + doc.dias.length + ' nu in beeld' : '';
+  let n = 0;
+  doc.mappen.forEach((m, mi) => {
+    const items = doc.dias.map((x, i) => ({ x, i })).filter(o => folderOf(o.x) === m.id);
     const li = document.createElement('li');
-    li.className = (i === sel ? 'sel' : '') + (IX.visible(s) ? '' : ' off');
-    li.innerHTML = '<span class="n">' + (i + 1) + '</span><div style="min-width:0"><div class="t"></div><div class="k"></div></div>' +
-      '<span class="tools"><button class="icon" title="Omhoog" data-mv="-1">↑</button><button class="icon" title="Omlaag" data-mv="1">↓</button></span>';
-    li.querySelector('.t').textContent = title(s);
-    li.querySelector('.k').textContent = IX.types[s.type] + (when(s) ? ' · ' + when(s) : '');
+    li.className = 'folder' + (selFolder === m.id ? ' sel' : '') + (m.aan === false ? ' off' : '');
+    li.innerHTML = '<div style="min-width:0"><div class="t"></div><div class="k"></div></div>' +
+      '<span class="tools"><button class="icon" title="Map omhoog" data-mv="-1">↑</button><button class="icon" title="Map omlaag" data-mv="1">↓</button></span>';
+    li.querySelector('.t').textContent = m.naam;
+    li.querySelector('.k').textContent = items.length + (items.length === 1 ? ' dia' : ' dia\'s') + (m.aan === false ? ' · uitgezet' : '') + (m.tvs && m.tvs.length ? ' · ' + m.tvs.join(', ') : '');
     li.onclick = e => {
       const mv = e.target.dataset.mv;
-      if (mv) { e.stopPropagation(); move(i, +mv); return; }
-      select(i);
+      if (mv) { e.stopPropagation(); const j = mi + +mv; if (j < 0 || j >= doc.mappen.length) return; const [x] = doc.mappen.splice(mi, 1); doc.mappen.splice(j, 0, x); setDirty(true); renderList(); return; }
+      selectFolder(m.id);
     };
     ul.appendChild(li);
+    items.forEach(({ x: s, i }) => {
+      const li = document.createElement('li');
+      const on = IX.visible(s) && m.aan !== false;
+      li.className = 'inner' + (i === sel && !selFolder ? ' sel' : '') + (on ? '' : ' off');
+      li.innerHTML = '<span class="n">' + (++n) + '</span><div style="min-width:0"><div class="t"></div><div class="k"></div></div>' +
+        '<span class="tools"><button class="icon" title="Omhoog" data-mv="-1">↑</button><button class="icon" title="Omlaag" data-mv="1">↓</button></span>';
+      li.querySelector('.t').textContent = title(s);
+      li.querySelector('.k').textContent = IX.types[s.type] + (when(s) ? ' · ' + when(s) : '');
+      li.onclick = e => {
+        const mv = e.target.dataset.mv;
+        if (mv) { e.stopPropagation(); move(i, +mv); return; }
+        select(i);
+      };
+      ul.appendChild(li);
+    });
   });
+  const f = doc.mappen.find(m => m.id === currentFolder());
+  $('addto').innerHTML = 'Dia toevoegen aan <b></b>'; $('addto').querySelector('b').textContent = f ? f.naam : '';
 }
+// Binnen de map een plek op of neer; bovenaan of onderaan de map gaat hij naar de vorige/volgende map.
 function move(i, d) {
-  const j = i + d; if (j < 0 || j >= doc.dias.length) return;
-  const [s] = doc.dias.splice(i, 1); doc.dias.splice(j, 0, s);
-  if (sel === i) sel = j; else if (sel === j) sel = i;
-  setDirty(true); renderList();
+  const s = doc.dias[i], fid = folderOf(s);
+  const same = doc.dias.map((x, k) => k).filter(k => folderOf(doc.dias[k]) === fid);
+  const pos = same.indexOf(i), j = same[pos + d];
+  if (j === undefined) {
+    const mi = doc.mappen.findIndex(m => m.id === fid) + d;
+    if (mi < 0 || mi >= doc.mappen.length) return;
+    s.map = doc.mappen[mi].id;
+    const [x] = doc.dias.splice(i, 1);
+    if (d < 0) doc.dias.push(x); else doc.dias.unshift(x);
+    sel = doc.dias.indexOf(x);
+  } else {
+    doc.dias[i] = doc.dias[j]; doc.dias[j] = s; sel = j;
+  }
+  setDirty(true); renderList(); renderForm();
 }
-function select(i) { sel = i; all = false; renderList(); renderForm(); preview(); }
+function select(i) { sel = i; selFolder = null; all = false; renderList(); renderForm(); preview(); }
+function selectFolder(id) { selFolder = id; all = false; renderList(); renderForm(); preview(); }
 
 // ---------- Formulier ----------
 function field(label, el, extra) { const d = document.createElement('div'); d.className = 'f'; const l = document.createElement('label'); l.textContent = label; d.append(l, el); if (extra) d.append(extra); return d; }
@@ -201,9 +294,13 @@ function input(s, key, opt) {
     upd(); el.addEventListener('input', upd);
   }
   el.addEventListener('input', () => {
+    const had = !!s[key];
     s[key] = el.type === 'number' ? (parseInt(el.value, 10) || null) : el.value;
+    if (!s[key] && (el.type === 'date' || el.type === 'time' || key === 'link')) delete s[key];
     setDirty(true); renderList(); schedule();
+    if (key === 'link' && had !== !!s[key]) { renderForm(); const n = $('form').querySelector('input[data-k=link]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }
   });
+  el.dataset.k = key;
   const f = field(opt.label, el);
   if (counter) f.querySelector('label').append(counter);
   return f;
@@ -223,8 +320,56 @@ function filePicker(s, key, label, kinds) {
   wrap.append(sel, up);
   return field(label, wrap);
 }
+function hintAfter(f, text) { const d = document.createElement('div'); d.className = 'f'; const h = document.createElement('div'); h.className = 'hint'; h.textContent = text; d.append(h); f.append(d); }
+function linkFields(s, ph) {
+  const d = document.createElement('div');
+  d.append(input(s, 'link', { label: 'Link voor de QR-code (optioneel)', ph: 'https://www.intermix.nl/...' }));
+  if (s.link) d.append(input(s, 'linkTekst', { label: 'Tekst onder de QR-code', ph: ph, max: 40 }));
+  return d;
+}
+function check(label, get, setv) {
+  const c = document.createElement('label'); c.className = 'check';
+  const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = get();
+  cb.onchange = () => { setv(cb.checked); setDirty(true); renderList(); preview(); };
+  c.append(cb, document.createTextNode(label)); return c;
+}
+// Tonen op: leeg = alle tv's
+function tvPicker(o, label) {
+  const wrap = document.createElement('div'); wrap.className = 'tvs';
+  const names = tvs.map(t => t.naam);
+  (o.tvs || []).forEach(n => { if (names.indexOf(n) < 0) names.push(n); });
+  const allBox = check('Alle tv\'s', () => !o.tvs || !o.tvs.length, v => { if (v) delete o.tvs; else o.tvs = names.slice(0, 1); renderForm(); });
+  wrap.append(allBox);
+  if (o.tvs && o.tvs.length) names.forEach(n => wrap.append(check(n, () => o.tvs.indexOf(n) >= 0, v => {
+    if (v) o.tvs.push(n); else o.tvs = o.tvs.filter(x => x !== n);
+    if (!o.tvs.length) delete o.tvs; renderForm();
+  })));
+  const f = field(label || 'Tonen op', wrap);
+  if (!names.length) { const h = document.createElement('div'); h.className = 'hint'; h.textContent = 'Er zijn nog geen tv\'s bekend. Een tv verschijnt hier na de eerste start.'; f.append(h); }
+  return f;
+}
+function renderFolderForm(f, m) {
+  const h = document.createElement('h2'); h.textContent = 'Map'; f.appendChild(h);
+  const nm = document.createElement('input'); nm.type = 'text'; nm.value = m.naam;
+  nm.oninput = () => { m.naam = nm.value; setDirty(true); renderList(); };
+  f.append(field('Naam', nm), tvPicker(m, 'Hele map tonen op'));
+  const d = document.createElement('div'); d.className = 'f';
+  d.append(check('Map staat aan', () => m.aan !== false, v => { if (v) delete m.aan; else m.aan = false; }));
+  const hint = document.createElement('div'); hint.className = 'hint'; hint.textContent = 'Zet een map uit om al zijn dia\'s in één keer van de tv te halen, bijvoorbeeld na een actie.';
+  d.append(hint); f.append(d);
+  const del = document.createElement('button'); del.type = 'button'; del.textContent = 'Map verwijderen';
+  del.onclick = () => {
+    const n = doc.dias.filter(x => folderOf(x) === m.id).length;
+    if (doc.mappen.length === 1) { toast('De laatste map kan niet weg', true); return; }
+    if (!confirm(n ? 'Deze map en de ' + n + ' dia\'s erin verwijderen?' : 'Deze lege map verwijderen?')) return;
+    doc.dias = doc.dias.filter(x => folderOf(x) !== m.id); doc.mappen = doc.mappen.filter(x => x !== m);
+    selFolder = null; sel = 0; setDirty(true); renderList(); renderForm(); preview();
+  };
+  f.append(document.createElement('hr'), del);
+}
 function renderForm() {
   const f = $('form'); f.innerHTML = '';
+  if (selFolder) { const m = doc.mappen.find(x => x.id === selFolder); if (m) { renderFolderForm(f, m); return; } selFolder = null; }
   const s = doc.dias[sel];
   if (!s) { f.innerHTML = '<p class="empty" style="padding:0;margin:0">Kies links een dia of voeg er een toe.</p>'; return; }
   const h = document.createElement('h2'); h.textContent = IX.types[s.type]; f.appendChild(h);
@@ -233,7 +378,7 @@ function renderForm() {
     f.append(input(s, 'label', { label: 'Kopje', ph: 'Intern nieuws', max: 30 }),
              input(s, 'titel', { label: 'Titel', ph: 'Welkom aan onze nieuwe collega Sanne', max: 60 }),
              input(s, 'tekst', { label: 'Tekst (optioneel)', area: true, max: 220, ph: 'Twee of drie korte zinnen.' }),
-             filePicker(s, 'afbeelding', 'Foto (optioneel)', IMG));
+             filePicker(s, 'afbeelding', 'Foto (optioneel)', IMG), linkFields(s, 'Scan voor meer info'));
   } else if (s.type === 'referentie') {
     f.append(input(s, 'quote', { label: 'Quote', area: true, max: 160, ph: 'Wat zegt de klant over Intermix?' }),
              input(s, 'naam', { label: 'Naam', ph: 'Jan de Vries' }),
@@ -245,6 +390,58 @@ function renderForm() {
     cb.onchange = () => { s.logo = cb.checked; setDirty(true); preview(); };
     c.append(cb, document.createTextNode('Het is een logo (niet bijsnijden)'));
     const d = document.createElement('div'); d.className = 'f'; d.append(c); f.append(d);
+  } else if (s.type === 'evenement') {
+    f.append(input(s, 'titel', { label: 'Naam van het evenement', ph: 'Vrijdagmiddagborrel', max: 60 }),
+             input(s, 'datum', { label: 'Datum', type: 'date' }));
+    const two = document.createElement('div'); two.className = 'two';
+    two.append(input(s, 'tijd', { label: 'Tijd (optioneel)', ph: '16.00 – 18.00 uur' }), input(s, 'locatie', { label: 'Plaats (optioneel)', ph: 'Kantine' }));
+    f.append(two, input(s, 'tekst', { label: 'Tekst (optioneel)', area: true, max: 180 }),
+             filePicker(s, 'afbeelding', 'Foto of video (optioneel)', ANY), linkFields(s, 'Scan om je aan te melden'));
+    hintAfter(f, 'Verdwijnt vanzelf na de dag van het evenement. Staat ook in de dia Agenda.');
+  } else if (s.type === 'verjaardag') {
+    f.append(input(s, 'naam', { label: 'Naam (of namen)', ph: 'Sanne', max: 40 }),
+             input(s, 'datum', { label: 'Verjaardag', type: 'date' }));
+    const d = document.createElement('div'); d.className = 'f';
+    d.append(check('Elk jaar op deze dag', () => s.jaarlijks !== false, v => { s.jaarlijks = v; }));
+    f.append(d, input(s, 'label', { label: 'Kopje', ph: 'Vandaag jarig', max: 30 }),
+             input(s, 'tekst', { label: 'Tekst (optioneel)', area: true, max: 120, ph: 'Gefeliciteerd namens iedereen bij Intermix.' }),
+             filePicker(s, 'afbeelding', 'Foto (optioneel)', IMG));
+    hintAfter(f, 'Komt alleen op de dag zelf in beeld. Zet alle verjaardagen in één map, dan regelt het zich vanzelf.');
+  } else if (s.type === 'welkom') {
+    f.append(input(s, 'kop', { label: 'Kopje', ph: 'Welkom,', max: 30 }),
+             input(s, 'naam', { label: 'Bezoeker of bedrijf', ph: 'Team De Vries Installatietechniek', max: 50 }),
+             input(s, 'tekst', { label: 'Regel eronder', ph: 'Fijn dat je er bent!', max: 80 }),
+             filePicker(s, 'logo', 'Logo van de bezoeker (optioneel)', IMG),
+             filePicker(s, 'foto', 'Achtergrondfoto (optioneel)', IMG));
+    hintAfter(f, 'Tip: zet bij Tonen vanaf en tot en met de dag van het bezoek.');
+  } else if (s.type === 'vacature') {
+    f.append(input(s, 'label', { label: 'Kopje', ph: 'Wij zoeken', max: 30 }),
+             input(s, 'titel', { label: 'Functie', ph: 'Servicemonteur', max: 50 }),
+             input(s, 'tekst', { label: 'Punten (één per regel, maximaal 5)', area: true, max: 240, ph: '32–40 uur per week\nEigen bus\nOpleiding bij Intermix' }),
+             filePicker(s, 'afbeelding', 'Foto of video (optioneel)', ANY), linkFields(s, 'Scan om te solliciteren'));
+  } else if (s.type === 'cijfers') {
+    f.append(input(s, 'label', { label: 'Kopje', ph: 'In cijfers', max: 30 }), input(s, 'titel', { label: 'Titel', ph: 'Intermix in cijfers', max: 50 }));
+    const wrap = document.createElement('div');
+    [1, 2, 3].forEach(i => {
+      const r = document.createElement('div'); r.className = 'figrow';
+      const g = document.createElement('input'); g.value = s['getal' + i] || ''; g.placeholder = ['1.250', '98%', '24/7'][i - 1];
+      const t = document.createElement('input'); t.value = s['tekst' + i] || ''; t.placeholder = ['tevreden klanten', 'klanttevredenheid', 'storingsdienst'][i - 1];
+      g.oninput = () => { s['getal' + i] = g.value; setDirty(true); schedule(); };
+      t.oninput = () => { s['tekst' + i] = t.value; setDirty(true); schedule(); };
+      r.append(g, t); wrap.append(r);
+    });
+    f.append(field('Getallen (getal en wat het betekent)', wrap));
+  } else if (s.type === 'agenda') {
+    f.append(input(s, 'label', { label: 'Kopje', ph: 'Agenda', max: 30 }), input(s, 'titel', { label: 'Titel', ph: 'Binnenkort bij Intermix', max: 50 }));
+    hintAfter(f, 'Vult zichzelf met de eerstvolgende 4 evenementen. Is er niets gepland, dan slaat de tv deze dia over.');
+  } else if (s.type === 'tekst') {
+    f.append(input(s, 'label', { label: 'Kopje (optioneel)', ph: 'Over Pimmix', max: 30 }),
+             input(s, 'titel', { label: 'Boodschap', area: true, ph: 'Wij maken installaties slimmer.', max: 90 }),
+             input(s, 'tekst', { label: 'Tekst eronder (optioneel)', area: true, max: 160 }));
+    const ks = document.createElement('select');
+    ks.innerHTML = '<option value="petrol">Donker petrol</option><option value="blauw">Intermix-blauw</option><option value="oranje">Oranje</option><option value="wit">Wit</option>';
+    ks.value = s.kleur || 'petrol'; ks.onchange = () => { s.kleur = ks.value; setDirty(true); preview(); };
+    f.append(field('Achtergrond', ks), linkFields(s, 'Scan voor meer info'));
   } else if (s.type === 'weer') {
     const p = document.createElement('p'); p.className = 'tip'; p.style.marginTop = 0;
     p.textContent = 'Het weer wordt elk half uur vanzelf bijgewerkt. Je hoeft hier niets in te vullen.';
@@ -261,9 +458,17 @@ function renderForm() {
   if (!isVideo) f.append(input(s, 'seconden', { label: 'Seconden in beeld', type: 'number', min: 4, max: 120 }));
 
   f.append(document.createElement('hr'));
+  const ms = document.createElement('select');
+  doc.mappen.forEach(m => { const o = document.createElement('option'); o.value = m.id; o.textContent = m.naam; ms.appendChild(o); });
+  ms.value = folderOf(s);
+  ms.onchange = () => { const [x] = doc.dias.splice(sel, 1); x.map = ms.value; doc.dias.push(x); sel = doc.dias.length - 1; setDirty(true); renderList(); };
+  f.append(field('Map', ms), tvPicker(s));
   const two = document.createElement('div'); two.className = 'two';
-  two.append(input(s, 'van', { label: 'Tonen vanaf', type: 'date' }), input(s, 'tot', { label: 'Tonen tot en met', type: 'date' }));
+  two.append(input(s, 'van', { label: 'Tonen vanaf', type: 'date' }), input(s, 'vanTijd', { label: 'Om (optioneel)', type: 'time' }),
+             input(s, 'tot', { label: 'Tonen tot en met', type: 'date' }), input(s, 'totTijd', { label: 'Tot (optioneel)', type: 'time' }));
   f.append(two);
+  const ht = document.createElement('div'); ht.className = 'f'; const hh = document.createElement('div'); hh.className = 'hint';
+  hh.textContent = 'Leeg laten = altijd. Alleen een tijd zonder datum werkt niet; vul dan ook de datum in.'; ht.append(hh); f.append(ht);
   const c = document.createElement('label'); c.className = 'check';
   const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = s.aan !== false;
   cb.onchange = () => { s.aan = cb.checked; setDirty(true); renderList(); };
@@ -307,25 +512,33 @@ function preview() {
   if (player) player.stop();
   const stage = $('stage');
   let list;
-  if (all) list = doc.dias.filter(IX.visible);
+  IX.all = doc.dias;
+  if (all) list = IX.arrange(doc, '').filter(x => IX.visible(x));
+  else if (selFolder) list = IX.arrange({ mappen: doc.mappen.filter(m => m.id === selFolder).map(m => Object.assign({}, m, { aan: true, tvs: [] })), dias: doc.dias.filter(x => folderOf(x) === selFolder) }, '').filter(x => IX.visible(x));
   else list = doc.dias[sel] ? [doc.dias[sel]] : [];
-  $('mode').textContent = all ? 'Zo ziet het er op de tv uit (' + list.length + ' dia\'s)' : 'Voorbeeld van deze dia';
+  $('mode').textContent = all ? 'Zo ziet het er nu op de tv uit (' + list.length + ' dia\'s)' : selFolder ? 'Alle dia\'s in deze map die nu in beeld zijn (' + list.length + ')' : 'Voorbeeld van deze dia';
   $('playall').textContent = all ? 'Alleen deze dia' : 'Alles afspelen';
   if (!list.length) { player = null; return; }
-  player = IX.play(stage, list, { loopSingle: true, onSlide: all ? (i, s) => { const k = doc.dias.indexOf(s); if (k >= 0 && k !== sel) { sel = k; renderList(); renderForm(); } } : null });
+  player = IX.play(stage, list, { loopSingle: true, onSlide: all ? (i, s) => { const k = doc.dias.indexOf(s); if (k >= 0 && k !== sel) { sel = k; selFolder = null; renderList(); renderForm(); } } : null });
 }
 $('replay').onclick = preview;
 $('playall').onclick = () => { all = !all; preview(); };
 
 // ---------- Toevoegen / opslaan ----------
 document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
-  const t = b.dataset.add;
-  doc.dias.splice(doc.dias.length ? sel + 1 : 0, 0, Object.assign({ type: t }, JSON.parse(JSON.stringify(DEFAULTS[t]))));
-  setDirty(true); select(doc.dias.length === 1 ? 0 : sel + 1);
+  const t = b.dataset.add, fid = currentFolder();
+  const s = Object.assign({ type: t, map: fid }, JSON.parse(JSON.stringify(DEFAULTS[t])));
+  // achter de gekozen dia, of anders achteraan in de map
+  let at = -1;
+  if (!selFolder && doc.dias[sel] && folderOf(doc.dias[sel]) === fid) at = sel + 1;
+  else doc.dias.forEach((x, k) => { if (folderOf(x) === fid) at = k + 1; });
+  if (at < 0) at = doc.dias.length;
+  doc.dias.splice(at, 0, s);
+  setDirty(true); select(at);
 });
 async function save() {
   try {
-    await api('/api/dias', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ versie: 1, dias: doc.dias }, null, 2) });
+    await api('/api/dias', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ versie: 2, mappen: doc.mappen, dias: doc.dias }, null, 2) });
     setDirty(false); toast(TV ? 'Opgeslagen. Binnen een minuut op ' + TV + '.' : 'Opgeslagen. Binnen een minuut op de tv\'s.');
     loadTvs();
   } catch (e) { toast('Opslaan mislukt: ' + e.message, true); }
@@ -358,10 +571,11 @@ async function loadDoc() {
     const [info, d, w] = await Promise.all([api('/api/info').then(r => r.json()), api('/api/dias').then(r => r.json()), api('/api/weer').then(r => r.json()).catch(() => null)]);
     window.WEATHER_PLACE = info.plaats; window.WEATHER = w;
     await loadFiles();
-    doc = d && Array.isArray(d.dias) ? d : { versie: 1, dias: [] };
-    if (doc.nieuw) {
+    const nieuw = d && d.nieuw;
+    doc = normalize(d);
+    if (nieuw) {
       // Eerste keer: alles wat nu al in de map staat wordt een dia, zodat er niets van de tv verdwijnt.
-      doc.dias = files.map(f => ({ type: 'media', bestand: f, passend: 'passend', seconden: 10 }));
+      doc.dias = files.map(f => ({ type: 'media', bestand: f, passend: 'passend', seconden: 10, map: doc.mappen[0].id }));
       delete doc.nieuw;
       if (doc.dias.length) setDirty(true);
     }

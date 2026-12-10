@@ -17,14 +17,17 @@
 <script>
   // Wat er speelt:
   // 1. In de instellingen één bestand gekozen?        -> alleen dat bestand
-  // 2. Anders: dia's uit de editor (dias.js)?           -> die dia's, in volgorde
-  // 3. Anders: alle video's en afbeeldingen uit de map
+  // 2. Anders: dia's uit de editor (dias.js), per map, alleen die voor deze tv
+  //    Of een dia in beeld komt wordt elke ronde opnieuw bekeken (datum, tijd, verjaardag).
+  //    Is er op een moment niets te tonen, dan speelt de tv de bestanden uit de map.
+  // 3. Geen dia's? Dan alle video's en afbeeldingen uit de map.
   // Met een bezoekersnaam komt het welkomstscherm vooraan in elke ronde.
   const files = (window.PLAYLIST || []).map(p => ({ type: 'media', src: p.src, seconden: window.IMAGE_SECONDS }));
-  const dias = ((window.DIAS && window.DIAS.dias) || []).filter(IX.visible);
+  const dias = IX.arrange(window.DIAS, window.TV_NAME);
+  IX.all = dias;
   let slides = (window.ONLY_FILE || !dias.length) ? files : dias;
   if (window.VISITOR) slides = [{ type: 'welkom', naam: window.VISITOR, seconden: window.WELCOME_SECONDS }].concat(slides);
-  IX.play(document.getElementById('stage'), slides);
+  IX.play(document.getElementById('stage'), slides, slides === files ? {} : { visible: s => IX.visible(s), fallback: files.length ? files : [{ type: 'weer' }] });
 </script>
 </body>
 </html>

@@ -11,7 +11,7 @@ using System.Security.Cryptography;
 
 static partial class IntermixTV
 {
-    static volatile bool RestartAfterUpdate;
+    static volatile bool RestartAfterUpdate, ResumeAfterUpdate, WebUpdated;
     static Action ExitApp = delegate { };
 
     // Alleen deze bestanden worden overgenomen. Instellingen (ini), logboek en gegenereerde bestanden blijven van de pc zelf.
@@ -100,6 +100,7 @@ static partial class IntermixTV
                 File.Move(newExe, self);
             }
             Log("Bijgewerkt vanuit " + upd + ": " + string.Join(", ", changed));
+            if (!exe) WebUpdated = true; // sjablonen e.d. nieuw: een lopende presentatie moet opnieuw laden
             return exe;
         }
         catch (Exception ex) { Log("Bijwerken mislukt: " + ex.Message); return false; }
@@ -141,7 +142,7 @@ static partial class IntermixTV
         {
             ok.Reset(); // kan nog aan staan van een eerdere update
             Process p = null;
-            try { p = Process.Start(new ProcessStartInfo(self, "/na-update") { UseShellExecute = false, WorkingDirectory = Dir }); }
+            try { p = Process.Start(new ProcessStartInfo(self, ResumeAfterUpdate ? "/na-update /nu" : "/na-update") { UseShellExecute = false, WorkingDirectory = Dir }); }
             catch (Exception ex) { Log("Nieuwe versie starten mislukt: " + ex.Message); }
             if (p != null && ok.WaitOne(30000)) return;
 

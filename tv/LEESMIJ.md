@@ -27,14 +27,27 @@ IntermixTV staat als Intermix-icoon in het systeemvak, rechtsonder naast de klok
 
 Klik op het Intermix-icoon naast de klok en kies **Dia's bewerken**. Er opent een venster met links de dia's, in het midden een voorbeeld en rechts de velden.
 
-Er zijn vier soorten dia's, allemaal in de huisstijl en met vloeiende animaties:
+Soorten dia's, allemaal in de huisstijl en met vloeiende animaties:
 
-- **Nieuws**: kopje, titel, korte tekst en eventueel een foto. Voor nieuwe collega's, verjaardagen, events.
+- **Nieuws**: kopje, titel, korte tekst, eventueel een foto en een QR-code.
+- **Evenement**: naam, datum, tijd, plaats, tekst, een foto of video en een QR-code (bijvoorbeeld om je aan te melden). Toont "Vandaag", "Morgen" of "Over 5 dagen" en verdwijnt vanzelf na de dag zelf.
+- **Verjaardag**: naam en verjaardag. Komt alleen op de dag zelf in beeld, standaard elk jaar. Zet alle verjaardagen in één map, dan regelt het zich vanzelf.
+- **Welkom**: voor bezoek, met het logo van de bezoeker en een achtergrondfoto. Zet bij *Tonen vanaf* en *tot en met* de dag van het bezoek.
+- **Vacature**: functie, tot vijf punten en een QR-code naar de vacature.
+- **Cijfers**: drie getallen die in beeld optellen, zoals 1.250 of 98%.
+- **Agenda**: vult zichzelf met de eerstvolgende vier evenementen. Niets gepland? Dan slaat de tv hem over.
+- **Tekst**: één korte boodschap op petrol, blauw, oranje of wit, met eventueel een QR-code.
 - **Referentie**: quote van een klant met naam, functie, bedrijf en eventueel een foto of logo.
-- **Weer**: het actuele weer in Sliedrecht en de komende drie dagen. Werkt zichzelf elk half uur bij; je hoeft niets in te vullen.
+- **Weer**: het actuele weer in Sliedrecht en de komende drie dagen.
 - **Afbeelding of video**: een bestand uit de map, bijvoorbeeld een PowerPoint die al naar video is omgezet.
 
-Per dia stel je in hoe lang hij in beeld blijft, vanaf en tot welke datum hij getoond wordt, en of hij aan staat. Met **Uploaden** zet je een foto direct in de map. Klik **Opslaan** (of Ctrl+S); binnen een minuut staat het op de tv's. Onder in beeld staan altijd het logo, de temperatuur en de tijd.
+**Mappen.** Met **Nieuwe map** maak je groepen, zoals Evenementen, Verjaardagen, Concepten of Over Pimmix. De tv speelt de mappen van boven naar beneden. Klik op een map om hem een naam te geven, uit te zetten (alle dia's erin gaan dan in één keer van de tv) of alleen op bepaalde tv's te tonen. Met de pijltjes verschuif je dia's; bovenaan of onderaan een map schuift een dia naar de map ernaast.
+
+**Tonen op.** Per dia en per map kies je *Alle tv's* of alleen bepaalde tv's. Een tv verschijnt in die lijst na zijn eerste start.
+
+**Wanneer.** Per dia stel je in hoe lang hij in beeld blijft, vanaf en tot welke datum en tijd hij getoond wordt, en of hij aan staat. Leeg laten betekent altijd. De tv bekijkt dit elke ronde opnieuw, dus een dia "vanaf 14.00 uur" verschijnt ook echt om 14.00 uur.
+
+Met **Uploaden** zet je een foto, logo of video direct in de map. Klik **Opslaan** (of Ctrl+S); binnen een minuut staat het op de tv's. Onder in beeld staan altijd het logo, de temperatuur en de tijd.
 
 De vorige versie wordt bij elk opslaan bewaard als `~dias-vorige.json` in de map.
 
@@ -105,7 +118,7 @@ Je hoeft niet langs elke tv-pc. Na een aanpassing:
 publiceer.cmd
 ```
 
-Dit bouwt het programma en zet het in de map `IntermixTV-programma` in de bronmap (de NAS-map). Elke tv-pc kijkt elke 10 minuten of daar iets nieuws staat en neemt het over zodra er geen presentatie speelt. Het programma start dan vanzelf opnieuw. Laat die map dus staan.
+Dit bouwt het programma en zet het in de map `IntermixTV-programma` in de bronmap (de NAS-map). Elke tv-pc kijkt elke 10 minuten of daar iets nieuws staat en neemt het over, ook als de presentatie speelt: die stopt dan heel even en gaat met de nieuwe versie meteen verder. (Tv's met een versie van vóór 10 december 2026 doen dat pas als er niets speelt.) Laat die map dus staan.
 
 - Alleen het programma, de speler, de editor, de logo's en de lettertypes worden overgenomen. De instellingen (`IntermixTV.ini`) blijven per pc.
 - Een kapot of half gekopieerd programma wordt geweigerd. Start de nieuwe versie niet goed, dan zet de pc binnen een halve minuut de vorige versie terug en slaat hij deze update voortaan over. Het logboek zegt wat er gebeurd is.

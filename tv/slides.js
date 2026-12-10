@@ -95,7 +95,97 @@
   .ix-welkom .ix-name { font-size: 7.6cqw; font-weight: 800; margin-top: 2cqh; }
   .ix-welkom .ix-bar { margin-top: 5cqh; }
   .ix-welkom .ix-sub { font-size: 2.6cqw; margin-top: 4cqh; font-weight: 400; }
-  .ix-welkom .ix-toplogo { position: absolute; left: 8cqw; top: 7cqh; height: 6.5cqh; }
+  .ix-welkom .ix-toplogo { position: absolute; left: 8cqw; top: 7cqh; height: 6.5cqh; z-index: 1; }
+  .ix-welkom .ix-bg { position: absolute; inset: 0; }
+  .ix-welkom .ix-bg img { width: 100%; height: 100%; object-fit: cover; }
+  .ix-welkom .ix-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(6,39,46,.94) 0%, rgba(6,39,46,.78) 48%, rgba(6,39,46,.35) 100%); }
+  .ix-welkom.ix-haslogo .ix-body { width: 50cqw; }
+  .ix-guestlogo { position: absolute; right: 8cqw; top: 50%; width: 27cqw; height: 27cqw; margin-top: -13.5cqw; background: #fff; border-radius: 2cqw;
+                  display: flex; align-items: center; justify-content: center; padding: 3.4cqw; box-sizing: border-box; }
+  .ix-guestlogo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+  /* Gedeeld: foto opzij, QR-code, datumblok */
+  .ix-side { position: absolute; top: 0; bottom: 0; right: 0; width: 46%; overflow: hidden; }
+  .ix-side img, .ix-side video { width: 100%; height: 100%; object-fit: cover; }
+  .ix-side::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--bgc, #06272E) 0%, rgba(0,0,0,0) 22%); }
+  .ix-qr { position: absolute; right: 6cqw; bottom: 15cqh; width: 15cqw; background: #fff; border-radius: 1.4cqw; padding: 1cqw 1cqw 1.4cqh;
+           display: flex; flex-direction: column; align-items: center; gap: .6cqh; box-shadow: 0 1cqh 3cqh rgba(0,0,0,.18); }
+  .ix-qr svg { width: 100%; height: auto; display: block; }
+  .ix-qr span { font-size: 1.25cqw; color: #06272E; font-weight: 500; text-align: center; line-height: 1.2; }
+  .ix-date { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; background: #FE931F; color: #06272E;
+             border-radius: 1.4cqw; padding: 1.4cqh 1.4cqw; min-width: 9cqw; box-sizing: border-box; }
+  .ix-date b { font-family: "Intermix Kop", "Segoe UI", Arial, sans-serif; font-size: 5cqw; line-height: 1; }
+  .ix-date span { font-size: 1.7cqw; font-weight: 600; margin-top: .4cqh; }
+  .ix-when { display: flex; align-items: center; gap: 2cqw; }
+  .ix-pill { font-size: 1.8cqw; padding: .8cqh 1.4cqw; border: .2cqw solid #00AEC7; color: #00AEC7; border-radius: 99px; font-weight: 500; }
+  .ix-meta { font-size: 2.2cqw; margin-top: 3cqh; color: #00AEC7; font-weight: 500; }
+
+  /* Evenement */
+  .ix-evenement { background: #06272E; }
+  .ix-evenement .ix-body { position: absolute; left: 6cqw; top: 11cqh; width: 46cqw; }
+  .ix-evenement.ix-wide .ix-body { width: 62cqw; }
+  .ix-evenement .ix-title { margin-top: 4cqh; }
+
+  /* Verjaardag */
+  .ix-verjaardag { background: #00AEC7; color: #06272E; }
+  .ix-verjaardag .ix-body { position: absolute; left: 6cqw; top: 50%; transform: translateY(-58%); width: 56cqw; }
+  .ix-verjaardag.ix-noimg .ix-body { width: 80cqw; }
+  .ix-verjaardag .ix-label { color: #06272E; }
+  .ix-verjaardag .ix-name { font-size: 8cqw; font-weight: 800; margin-top: 2.4cqh; color: #fff; }
+  .ix-verjaardag .ix-text { color: #06272E; }
+  .ix-verjaardag .ix-bar { margin-top: 4cqh; }
+  .ix-portrait { position: absolute; right: 8cqw; top: 50%; width: 28cqw; height: 28cqw; margin-top: -16cqw; border-radius: 50%; overflow: hidden;
+                 border: .7cqw solid #fff; box-sizing: border-box; background: #fff; }
+  .ix-portrait img { width: 100%; height: 100%; object-fit: cover; }
+  .ix-confetti i { position: absolute; top: -6cqh; width: 1cqw; height: 2cqh; border-radius: .3cqw; animation: ixFall linear infinite; }
+  @keyframes ixFall { from { transform: translateY(0) rotate(0); } to { transform: translateY(116cqh) rotate(600deg); } }
+
+  /* Vacature */
+  .ix-vacature { background: #fff; color: #06272E; --bgc: #fff; }
+  .ix-vacature .ix-body { position: absolute; left: 6cqw; top: 12cqh; width: 46cqw; }
+  .ix-vacature.ix-wide .ix-body { width: 62cqw; }
+  .ix-vacature .ix-title { color: #06272E; }
+  .ix-vacature .ix-bar { margin-top: 4cqh; }
+  .ix-tekst .ix-bar { margin-top: 4.5cqh; }
+  .ix-list { list-style: none; margin: 4cqh 0 0; padding: 0; }
+  .ix-list li { font-size: 2.3cqw; margin-top: 1.6cqh; padding-left: 2.8cqw; position: relative; font-weight: 400; line-height: 1.3; }
+  .ix-list li::before { content: ""; position: absolute; left: 0; top: .45em; width: 1cqw; height: 1cqw; border-radius: 50%; background: #00AEC7; }
+  .ix-light .ix-qr { box-shadow: 0 0 0 .15cqw rgba(6,39,46,.12); }
+
+  /* Cijfers */
+  .ix-cijfers { background: #06272E; }
+  .ix-cijfers .ix-body { position: absolute; left: 6cqw; right: 6cqw; top: 13cqh; }
+  .ix-figs { display: flex; margin-top: 9cqh; }
+  .ix-fig { flex: 1; padding: 0 3cqw; border-left: .25cqw solid rgba(255,255,255,.14); min-width: 0; }
+  .ix-fig:first-child { padding-left: 0; border-left: 0; }
+  .ix-fig b { display: block; font-family: "Intermix Kop", "Segoe UI", Arial, sans-serif; font-weight: 700; font-size: 8.4cqw; line-height: 1; color: #00AEC7;
+              font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ix-fig span { display: block; font-size: 2.2cqw; margin-top: 2.4cqh; line-height: 1.3; }
+
+  /* Agenda */
+  .ix-agenda { background: #265566; }
+  .ix-agenda .ix-body { position: absolute; left: 6cqw; right: 6cqw; top: 10cqh; }
+  .ix-rows { margin-top: 4.5cqh; display: flex; flex-direction: column; gap: 2cqh; }
+  .ix-row { display: flex; align-items: center; gap: 2.4cqw; background: #06272E; border-radius: 1.6cqw; padding: 1.6cqh 1.8cqw; }
+  .ix-row .ix-date { min-width: 7.4cqw; padding: .9cqh 1cqw; }
+  .ix-row .ix-date b { font-size: 3.2cqw; }
+  .ix-row .ix-date span { font-size: 1.3cqw; }
+  .ix-row .ix-rt { font-family: "Intermix Kop", "Segoe UI", Arial, sans-serif; font-weight: 700; font-size: 2.6cqw; line-height: 1.1; }
+  .ix-row .ix-rm { font-size: 1.8cqw; color: #00AEC7; margin-top: .8cqh; font-weight: 500; }
+  .ix-row .ix-pill { margin-left: auto; font-size: 1.5cqw; }
+
+  /* Tekst */
+  .ix-tekst { background: #06272E; }
+  .ix-tekst.ix-blauw { background: #00AEC7; color: #06272E; }
+  .ix-tekst.ix-oranje { background: #FE931F; color: #06272E; }
+  .ix-tekst.ix-wit { background: #fff; color: #06272E; }
+  .ix-tekst .ix-body { position: absolute; left: 6cqw; top: 50%; transform: translateY(-58%); width: 80cqw; }
+  .ix-tekst.ix-hasqr .ix-body { width: 62cqw; }
+  .ix-tekst .ix-big { font-size: 6.4cqw; margin-top: 3cqh; line-height: 1.05; }
+  .ix-tekst.ix-blauw .ix-label, .ix-tekst.ix-oranje .ix-label { color: #fff; }
+  .ix-tekst.ix-oranje .ix-bar { background: #fff; }
+  .ix-tekst .ix-text { color: inherit; opacity: .9; }
+  .ix-tekst.ix-blauw .ix-mark, .ix-tekst.ix-oranje .ix-mark { opacity: .16; }
   `;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -107,6 +197,176 @@
   IX.base = 'media/';
   IX.asset = '';   // waar logo's en fonts staan
   IX.file = name => IX.base + encodeURIComponent(name);
+
+  // ---------- QR-code (byte-modus, foutcorrectie M, versie 1 t/m 10; tot ~210 tekens) ----------
+  const QR = (function () {
+    // [ec-codewoorden per blok, [aantal blokken, datacodewoorden per blok], ...] voor niveau M
+    const BLOCKS = [null, [10, [1, 16]], [16, [1, 28]], [26, [1, 44]], [18, [2, 32]], [24, [2, 43]], [16, [4, 27]],
+      [18, [4, 31]], [22, [2, 38], [2, 39]], [22, [3, 36], [2, 37]], [26, [4, 43], [1, 44]]];
+    const ALIGN = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
+    function mul(x, y) { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z; }
+    function divisor(deg) {
+      const r = new Array(deg).fill(0); r[deg - 1] = 1; let root = 1;
+      for (let i = 0; i < deg; i++) { for (let j = 0; j < deg; j++) { r[j] = mul(r[j], root); if (j + 1 < deg) r[j] ^= r[j + 1]; } root = mul(root, 2); }
+      return r;
+    }
+    function remainder(data, div) {
+      const res = div.map(() => 0);
+      for (const b of data) { const f = b ^ res.shift(); res.push(0); div.forEach((c, i) => { res[i] ^= mul(c, f); }); }
+      return res;
+    }
+    function dataCap(v) { const b = BLOCKS[v]; let n = 0; for (let k = 1; k < b.length; k++) n += b[k][0] * b[k][1]; return n; }
+
+    function encode(text) {
+      const bytes = Array.from(new TextEncoder().encode(text));
+      let v = 1;
+      for (; v <= 10; v++) if (4 + (v < 10 ? 8 : 16) + bytes.length * 8 <= dataCap(v) * 8) break;
+      if (v > 10) return null;
+      const cap = dataCap(v);
+      // bits
+      const bits = [];
+      const put = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+      put(4, 4); put(bytes.length, v < 10 ? 8 : 16); bytes.forEach(b => put(b, 8));
+      put(0, Math.min(4, cap * 8 - bits.length));
+      while (bits.length % 8) bits.push(0);
+      const data = [];
+      for (let i = 0; i < bits.length; i += 8) data.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+      for (let p = 0xEC; data.length < cap; p ^= 0xEC ^ 0x11) data.push(p);
+      // blokken + foutcorrectie, dan vervlechten
+      const ecLen = BLOCKS[v][0], div = divisor(ecLen), blocks = [];
+      let k = 0;
+      for (let g = 1; g < BLOCKS[v].length; g++) for (let n = 0; n < BLOCKS[v][g][0]; n++) {
+        const d = data.slice(k, k + BLOCKS[v][g][1]); k += d.length; blocks.push({ d, e: remainder(d, div) });
+      }
+      const out = [];
+      const maxD = Math.max(...blocks.map(b => b.d.length));
+      for (let i = 0; i < maxD; i++) blocks.forEach(b => { if (i < b.d.length) out.push(b.d[i]); });
+      for (let i = 0; i < ecLen; i++) blocks.forEach(b => out.push(b.e[i]));
+      return { v, words: out };
+    }
+
+    function matrix(text) {
+      const enc = encode(text); if (!enc) return null;
+      const v = enc.v, size = v * 4 + 17;
+      const m = [], fn = [];
+      for (let y = 0; y < size; y++) { m.push(new Array(size).fill(false)); fn.push(new Array(size).fill(false)); }
+      const set = (x, y, dark) => { m[y][x] = dark; fn[y][x] = true; };
+      // timing
+      for (let i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+      // finders met scheiding
+      [[3, 3], [size - 4, 3], [3, size - 4]].forEach(([cx, cy]) => {
+        for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+          const x = cx + dx, y = cy + dy; if (x < 0 || y < 0 || x >= size || y >= size) continue;
+          const d = Math.max(Math.abs(dx), Math.abs(dy)); set(x, y, d !== 2 && d !== 4);
+        }
+      });
+      // uitlijning
+      const al = ALIGN[v], na = al.length;
+      for (let i = 0; i < na; i++) for (let j = 0; j < na; j++) {
+        if ((i === 0 && j === 0) || (i === 0 && j === na - 1) || (i === na - 1 && j === 0)) continue;
+        for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(al[i] + dx, al[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+      }
+      // gereserveerd voor formaat- en versie-informatie (later ingevuld)
+      const drawFormat = mask => {
+        const dat = (0 << 3) | mask; let rem = dat;
+        for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+        const b = ((dat << 10) | rem) ^ 0x5412, bit = i => ((b >>> i) & 1) === 1;
+        for (let i = 0; i <= 5; i++) set(8, i, bit(i));
+        set(8, 7, bit(6)); set(8, 8, bit(7)); set(7, 8, bit(8));
+        for (let i = 9; i < 15; i++) set(14 - i, 8, bit(i));
+        for (let i = 0; i < 8; i++) set(size - 1 - i, 8, bit(i));
+        for (let i = 8; i < 15; i++) set(8, size - 15 + i, bit(i));
+        set(8, size - 8, true);
+      };
+      drawFormat(0);
+      if (v >= 7) {
+        let rem = v; for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1F25);
+        const b = (v << 12) | rem;
+        for (let i = 0; i < 18; i++) { const d = ((b >>> i) & 1) === 1, a = size - 11 + i % 3, c = Math.floor(i / 3); set(a, c, d); set(c, a, d); }
+      }
+      // gegevens zigzaggend plaatsen
+      let i = 0; const w = enc.words;
+      for (let right = size - 1; right >= 1; right -= 2) {
+        if (right === 6) right = 5;
+        for (let vert = 0; vert < size; vert++) for (let j = 0; j < 2; j++) {
+          const x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - vert : vert;
+          if (!fn[y][x] && i < w.length * 8) { m[y][x] = ((w[i >>> 3] >>> (7 - (i & 7))) & 1) === 1; i++; }
+        }
+      }
+      // beste masker kiezen
+      const MASK = [(x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, (x, y) => x % 3 === 0, (x, y) => (x + y) % 3 === 0,
+        (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => x * y % 2 + x * y % 3 === 0,
+        (x, y) => (x * y % 2 + x * y % 3) % 2 === 0, (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0];
+      const apply = k => { for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!fn[y][x] && MASK[k](x, y)) m[y][x] = !m[y][x]; };
+      const penalty = () => {
+        let p = 0, dark = 0;
+        const line = get => {
+          let run = 1, prev = get(0);
+          for (let t = 1; t < size; t++) { const c = get(t); if (c === prev) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else { run = 1; prev = c; } }
+          const s = []; for (let t = 0; t < size; t++) s.push(get(t) ? 1 : 0); const str = s.join('');
+          p += 40 * ((str.match(/(?=10111010000)/g) || []).length + (str.match(/(?=00001011101)/g) || []).length);
+        };
+        for (let y = 0; y < size; y++) line(x => m[y][x]);
+        for (let x = 0; x < size; x++) line(y => m[y][x]);
+        for (let y = 0; y < size - 1; y++) for (let x = 0; x < size - 1; x++) { const c = m[y][x]; if (c === m[y][x + 1] && c === m[y + 1][x] && c === m[y + 1][x + 1]) p += 3; }
+        for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (m[y][x]) dark++;
+        return p + Math.floor(Math.abs(dark * 20 - size * size * 10) / (size * size)) * 10;
+      };
+      let best = 0, bestP = Infinity;
+      for (let k = 0; k < 8; k++) { apply(k); drawFormat(k); const p = penalty(); if (p < bestP) { bestP = p; best = k; } apply(k); }
+      apply(best); drawFormat(best);
+      return m;
+    }
+
+    function svg(text, color) {
+      const m = matrix(text); if (!m) return '';
+      const n = m.length, q = 4, sz = n + q * 2; let d = '';
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (m[y][x]) d += 'M' + (x + q) + ' ' + (y + q) + 'h1v1h-1z';
+      return '<svg viewBox="0 0 ' + sz + ' ' + sz + '" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><rect width="' + sz + '" height="' + sz + '" fill="#fff"/><path fill="' + (color || '#06272E') + '" d="' + d + '"/></svg>';
+    }
+    return { matrix, svg, _remainder: remainder, _divisor: divisor };
+  })();
+  IX.qr = QR;
+
+  const MONTHS = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+  function day0(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
+  function parseDate(s) { return s ? new Date(s + 'T00:00') : null; }
+  function dateBlock(iso) {
+    const d = parseDate(iso); const b = h('div', 'ix-date');
+    if (!d || isNaN(d)) return b;
+    b.appendChild(txt('b', '', String(d.getDate()))); b.appendChild(txt('span', '', MONTHS[d.getMonth()])); return b;
+  }
+  // "Vandaag", "Morgen", "Over 5 dagen" (tot twee weken vooruit)
+  function untilText(iso) {
+    const d = parseDate(iso); if (!d) return '';
+    const n = Math.round((d - day0(new Date())) / 864e5);
+    return n === 0 ? 'Vandaag' : n === 1 ? 'Morgen' : n > 1 && n < 15 ? 'Over ' + n + ' dagen' : '';
+  }
+  function qrCard(link, label) {
+    if (!link) return null;
+    const svg = QR.svg(link); if (!svg) return null;
+    const c = h('div', 'ix-qr', svg); c.appendChild(txt('span', '', label || 'Scan voor meer info')); return c;
+  }
+  function media(name, cls) {
+    const wrap = h('div', cls);
+    if (/\.(mp4|webm)$/i.test(name)) {
+      const v = document.createElement('video'); v.src = IX.file(name); v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true;
+      wrap.appendChild(v); setTimeout(() => v.play().catch(() => {}), 50);
+    } else wrap.appendChild(img(IX.file(name), 'ix-kb'));
+    return wrap;
+  }
+  // Getal laten optellen ("1.250+" telt op tot 1.250, voor- en achtervoegsels blijven staan)
+  function countUp(el, text, d) {
+    el.textContent = text || '';
+    const m = /^(\D*?)(\d[\d.]*(?:,\d+)?)(.*)$/.exec(text || ''); if (!m) return;
+    const raw = m[2], num = parseFloat(raw.replace(/\./g, '').replace(',', '.')); if (!isFinite(num)) return;
+    const dec = raw.includes(',') ? raw.split(',')[1].length : 0;
+    const fmt = v => m[1] + v.toLocaleString('nl-NL', { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: raw.includes('.') || num >= 10000 }) + m[3];
+    el.textContent = fmt(0);
+    const start = performance.now() + d * 140 + 600;
+    const step = t => { if (!el.isConnected) return; const p = Math.min(1, Math.max(0, (t - start) / 1700)); el.textContent = fmt(num * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
 
   // ---------- Weer (MET Norway, locationforecast compact) ----------
   const DAYS = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'];
@@ -195,7 +455,9 @@
     b.appendChild(anim(txt('div', 'ix-kop ix-title', s.titel || 'Titel van het nieuws'), 1));
     const bar = h('div', 'ix-bar'); bar.style.setProperty('--d', 2); b.appendChild(bar);
     if (s.tekst) b.appendChild(anim(txt('div', 'ix-text', s.tekst), 3));
-    el.appendChild(b); el.appendChild(foot(false));
+    el.appendChild(b);
+    const q = qrCard(s.link, s.linkTekst); if (q) { el.appendChild(anim(q, 4)); if (!s.afbeelding) b.style.width = '58cqw'; }
+    el.appendChild(foot(false));
     return { el, seconds: s.seconden || 12 };
   };
 
@@ -259,29 +521,161 @@
   };
 
   T.welkom = function (s) {
-    const el = h('div', 'ix-slide ix-welkom');
-    el.appendChild(img(IX.asset + 'icoon-wit.png', 'ix-mark'));
+    const el = h('div', 'ix-slide ix-welkom' + (s.logo ? ' ix-haslogo' : ''));
+    if (s.foto) { const bg = h('div', 'ix-bg'); bg.appendChild(img(IX.file(s.foto), 'ix-kb')); el.appendChild(bg); }
+    else el.appendChild(img(IX.asset + 'icoon-wit.png', 'ix-mark'));
     el.appendChild(img(IX.asset + 'logo-wit.png', 'ix-toplogo'));
     const b = h('div', 'ix-body');
-    b.appendChild(anim(txt('div', 'ix-kop ix-hi', 'Welkom,'), 0));
-    const n = anim(txt('div', 'ix-kop ix-name', s.naam || ''), 1); b.appendChild(n);
+    b.appendChild(anim(txt('div', 'ix-kop ix-hi', s.kop || 'Welkom,'), 0));
+    const n = anim(txt('div', 'ix-kop ix-name', s.naam || 'Naam van de bezoeker'), 1); b.appendChild(n);
     const bar = h('div', 'ix-bar'); bar.style.setProperty('--d', 2); b.appendChild(bar);
-    b.appendChild(anim(txt('div', 'ix-sub', 'Fijn dat je er bent!'), 3));
+    b.appendChild(anim(txt('div', 'ix-sub', s.tekst || 'Fijn dat je er bent!'), 3));
     el.appendChild(b);
+    if (s.logo) { const l = h('div', 'ix-guestlogo'); l.appendChild(img(IX.file(s.logo))); el.appendChild(anim(l, 2)); }
     return { el, seconds: s.seconden || 12, fit: n };
   };
 
-  IX.types = {
-    nieuws: 'Nieuws', referentie: 'Referentie', weer: 'Weer', media: 'Afbeelding of video'
+  T.evenement = function (s) {
+    const side = !!s.afbeelding;
+    const el = h('div', 'ix-slide ix-evenement' + (side ? '' : ' ix-wide'));
+    if (side) el.appendChild(media(s.afbeelding, 'ix-side'));
+    else el.appendChild(img(IX.asset + 'icoon-wit.png', 'ix-mark'));
+    const b = h('div', 'ix-body');
+    const w = h('div', 'ix-when'); w.appendChild(dateBlock(s.datum));
+    const u = untilText(s.datum); if (u) w.appendChild(txt('div', 'ix-pill', u));
+    if (s.datum) b.appendChild(anim(w, 0));
+    b.appendChild(anim(txt('div', 'ix-kop ix-title', s.titel || 'Naam van het evenement'), 1));
+    const meta = [s.tijd, s.locatie].filter(Boolean).join('  ·  ');
+    if (meta) b.appendChild(anim(txt('div', 'ix-meta', meta), 2));
+    if (s.tekst) b.appendChild(anim(txt('div', 'ix-text', s.tekst), 3));
+    el.appendChild(b);
+    const q = qrCard(s.link, s.linkTekst || 'Scan om je aan te melden'); if (q) el.appendChild(anim(q, 4));
+    el.appendChild(foot(false));
+    return { el, seconds: s.seconden || 14 };
   };
 
-  // Is een dia vandaag zichtbaar?
-  IX.visible = function (s) {
+  T.verjaardag = function (s) {
+    const el = h('div', 'ix-slide ix-verjaardag' + (s.afbeelding ? '' : ' ix-noimg'));
+    const conf = h('div', 'ix-confetti'), colors = ['#FE931F', '#fff', '#06272E', '#265566'];
+    for (let i = 0; i < 26; i++) {
+      const c = h('i'); c.style.left = (Math.random() * 100) + '%'; c.style.background = colors[i % 4];
+      c.style.animationDuration = (5 + Math.random() * 5) + 's'; c.style.animationDelay = (-Math.random() * 8) + 's'; conf.appendChild(c);
+    }
+    el.appendChild(conf);
+    if (s.afbeelding) { const p = h('div', 'ix-portrait'); p.appendChild(img(IX.file(s.afbeelding))); el.appendChild(anim(p, 1)); }
+    const b = h('div', 'ix-body');
+    b.appendChild(anim(txt('div', 'ix-kop ix-label', s.label || 'Vandaag jarig'), 0));
+    const n = anim(txt('div', 'ix-kop ix-name', s.naam || 'Naam'), 1); b.appendChild(n);
+    const bar = h('div', 'ix-bar'); bar.style.setProperty('--d', 2); b.appendChild(bar);
+    b.appendChild(anim(txt('div', 'ix-text', s.tekst || 'Gefeliciteerd namens iedereen bij Intermix.'), 3));
+    el.appendChild(b); el.appendChild(foot(false));
+    return { el, seconds: s.seconden || 12, fit: n };
+  };
+
+  T.vacature = function (s) {
+    const side = !!s.afbeelding;
+    const el = h('div', 'ix-slide ix-vacature ix-light' + (side ? '' : ' ix-wide'));
+    if (side) el.appendChild(media(s.afbeelding, 'ix-side'));
+    const b = h('div', 'ix-body');
+    b.appendChild(anim(txt('div', 'ix-kop ix-label', s.label || 'Wij zoeken'), 0));
+    b.appendChild(anim(txt('div', 'ix-kop ix-title', s.titel || 'Naam van de functie'), 1));
+    const bar = h('div', 'ix-bar'); bar.style.setProperty('--d', 2); b.appendChild(bar);
+    const lines = (s.tekst || '').split('\n').map(x => x.replace(/^[-•*]\s*/, '').trim()).filter(Boolean).slice(0, 5);
+    if (lines.length) { const ul = h('ul', 'ix-list'); lines.forEach((l, i) => ul.appendChild(anim(txt('li', '', l), 3 + i))); b.appendChild(ul); }
+    el.appendChild(b);
+    const q = qrCard(s.link, s.linkTekst || 'Scan om te solliciteren'); if (q) el.appendChild(anim(q, 4));
+    el.appendChild(foot(true));
+    return { el, seconds: s.seconden || 14 };
+  };
+
+  T.cijfers = function (s) {
+    const el = h('div', 'ix-slide ix-cijfers');
+    el.appendChild(img(IX.asset + 'icoon-wit.png', 'ix-mark'));
+    const b = h('div', 'ix-body');
+    b.appendChild(anim(txt('div', 'ix-kop ix-label', s.label || 'In cijfers'), 0));
+    b.appendChild(anim(txt('div', 'ix-kop ix-title', s.titel || 'Intermix in cijfers'), 1));
+    const figs = h('div', 'ix-figs');
+    [1, 2, 3].forEach(i => {
+      const g = s['getal' + i], l = s['tekst' + i]; if (!g) return;
+      const f = h('div', 'ix-fig'); const big = h('b'); countUp(big, g, 2 + i); f.appendChild(big); f.appendChild(txt('span', '', l || ''));
+      figs.appendChild(anim(f, 2 + i));
+    });
+    b.appendChild(figs); el.appendChild(b); el.appendChild(foot(false));
+    return { el, seconds: s.seconden || 12 };
+  };
+
+  // Agenda: vult zichzelf met de komende evenementen. Niets gepland? Dan slaat de tv hem over.
+  T.agenda = function (s) {
+    const today = day0(new Date());
+    const items = (IX.all || []).filter(e => e.type === 'evenement' && e.datum && parseDate(e.datum) >= today && IX.visible(e))
+      .sort((a, b) => a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0).slice(0, 4);
+    if (!items.length && !IX.editing) return null;
+    const el = h('div', 'ix-slide ix-agenda');
+    el.appendChild(img(IX.asset + 'icoon-wit.png', 'ix-mark'));
+    const b = h('div', 'ix-body');
+    b.appendChild(anim(txt('div', 'ix-kop ix-label', s.label || 'Agenda'), 0));
+    b.appendChild(anim(txt('div', 'ix-kop ix-title', s.titel || 'Binnenkort bij Intermix'), 1));
+    const rows = h('div', 'ix-rows');
+    if (!items.length) rows.appendChild(anim(txt('div', 'ix-meta', 'Nog geen evenementen met een datum. Voeg een dia Evenement toe.'), 2));
+    items.forEach((e, i) => {
+      const r = h('div', 'ix-row'); r.appendChild(dateBlock(e.datum));
+      const t = h('div'); t.appendChild(txt('div', 'ix-rt', e.titel || 'Evenement'));
+      const meta = [e.tijd, e.locatie].filter(Boolean).join('  ·  '); if (meta) t.appendChild(txt('div', 'ix-rm', meta));
+      r.appendChild(t); const u = untilText(e.datum); if (u) r.appendChild(txt('div', 'ix-pill', u));
+      rows.appendChild(anim(r, 2 + i));
+    });
+    b.appendChild(rows); el.appendChild(b); el.appendChild(foot(false));
+    return { el, seconds: s.seconden || 14 };
+  };
+
+  T.tekst = function (s) {
+    const kleur = s.kleur || 'petrol', light = kleur === 'wit';
+    const q = qrCard(s.link, s.linkTekst);
+    const el = h('div', 'ix-slide ix-tekst ix-' + kleur + (light ? ' ix-light' : '') + (q ? ' ix-hasqr' : ''));
+    el.appendChild(img(IX.asset + (light ? 'icoon.png' : 'icoon-wit.png'), 'ix-mark'));
+    const b = h('div', 'ix-body');
+    if (s.label) b.appendChild(anim(txt('div', 'ix-kop ix-label', s.label), 0));
+    b.appendChild(anim(txt('div', 'ix-kop ix-big', s.titel || 'Een korte, krachtige boodschap'), 1));
+    const bar = h('div', 'ix-bar'); bar.style.setProperty('--d', 2); b.appendChild(bar);
+    if (s.tekst) b.appendChild(anim(txt('div', 'ix-text', s.tekst), 3));
+    el.appendChild(b);
+    if (q) el.appendChild(anim(q, 4));
+    el.appendChild(foot(light));
+    return { el, seconds: s.seconden || 12 };
+  };
+
+  IX.types = {
+    nieuws: 'Nieuws', evenement: 'Evenement', verjaardag: 'Verjaardag', welkom: 'Welkom', vacature: 'Vacature',
+    cijfers: 'Cijfers', agenda: 'Agenda', tekst: 'Tekst', referentie: 'Referentie', weer: 'Weer', media: 'Afbeelding of video'
+  };
+
+  // Is een dia nu zichtbaar? (aan/uit, vanaf/tot met tijd, evenement tot en met zijn dag, verjaardag alleen op de dag)
+  IX.visible = function (s, now) {
+    now = now || new Date();
     if (s.aan === false) return false;
-    const today = new Date(); today.setHours(0, 0, 0, 0);
-    if (s.van && new Date(s.van + 'T00:00') > today) return false;
-    if (s.tot && new Date(s.tot + 'T00:00') < today) return false;
+    const at = (d, t, end) => new Date(d + 'T' + (t || (end ? '23:59:59' : '00:00')));
+    if (s.van && at(s.van, s.vanTijd, false) > now) return false;
+    if (s.tot && at(s.tot, s.totTijd, true) < now) return false;
+    if (s.type === 'evenement' && s.datum && !s.tot && at(s.datum, null, true) < now) return false;
+    if (s.type === 'verjaardag' && s.datum) {
+      const d = parseDate(s.datum);
+      if (d.getDate() !== now.getDate() || d.getMonth() !== now.getMonth()) return false;
+      if (s.jaarlijks === false && d.getFullYear() !== now.getFullYear()) return false;
+    }
     return true;
+  };
+
+  // Mappen en "tonen op": geeft de dia's in afspeelvolgorde (per map), alleen die voor deze tv.
+  IX.forTv = (list, tv) => !list || !list.length || !tv || list.indexOf(tv) >= 0;
+  IX.arrange = function (doc, tv) {
+    const dias = (doc && doc.dias) || [];
+    const mappen = doc && doc.mappen && doc.mappen.length ? doc.mappen : [{ id: '', naam: '' }];
+    const ids = mappen.map(m => m.id), out = [];
+    mappen.forEach(m => {
+      if (m.aan === false || !IX.forTv(m.tvs, tv)) return;
+      dias.forEach(s => { const mid = ids.indexOf(s.map) >= 0 ? s.map : ids[0]; if (mid === m.id && IX.forTv(s.tvs, tv)) out.push(s); });
+    });
+    return out;
   };
 
   // ---------- Afspelen ----------
@@ -297,14 +691,25 @@
       let guard = 60;
       while (guard-- > 0 && size > 12 && (n.scrollWidth > n.clientWidth + 1 || n.offsetHeight > max())) { size *= 0.95; n.style.fontSize = size + 'px'; }
     }
+    const vis = opts.visible || (() => true);
+    let skips = 0;
     function next() {
       if (stopped || !slides.length) return;
       clearTimeout(timer);
-      i = (i + 1) % slides.length;
+      // volgende dia die nu zichtbaar is
+      let k = i, found = -1;
+      for (let n = 0; n < slides.length; n++) { k = (k + 1) % slides.length; if (vis(slides[k])) { found = k; break; } }
+      if (found < 0) {
+        if (opts.fallback && opts.fallback.length && !opts._fb) { stopped = true; const fb = IX.play(stage, opts.fallback, { _fb: true }); setTimeout(() => { fb.stop(); stopped = false; i = -1; next(); }, 60000); return; }
+        timer = setTimeout(next, 30000); return;
+      }
+      i = found;
       const s = slides[i];
       const make = T[s.type] || T.media;
       let r;
       try { r = make(s); } catch (e) { console.error(e); timer = setTimeout(next, 1000); return; }
+      if (!r) { if (++skips > slides.length) { skips = 0; timer = setTimeout(next, 30000); } else timer = setTimeout(next, 0); return; }
+      skips = 0;
       const el = r.el;
       el.style.setProperty('--dur', (r.seconds || 12) + 's');
       if (r.seconds) el.appendChild(h('div', 'ix-progress'));
@@ -318,7 +723,7 @@
       if (opts.onSlide) opts.onSlide(i, s);
       if (r.video) {
         const v = r.video;
-        if (slides.length === 1) v.loop = true; else v.onended = next;
+        if (slides.filter(vis).length === 1) v.loop = true; else v.onended = next;
         v.onerror = () => { timer = setTimeout(next, 2000); };
         v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
         let last = -1; // waakhond: vastgelopen video overslaan of herstarten
@@ -327,7 +732,7 @@
           if (v.currentTime === last && !v.paused) { clearInterval(dog); v.loop ? (v.currentTime = 0, v.play()) : next(); }
           last = v.currentTime;
         }, 15000);
-      } else if (slides.length > 1 || opts.loopSingle) {
+      } else if (slides.filter(vis).length > 1 || opts.loopSingle) {
         timer = setTimeout(next, r.seconds * 1000);
       }
     }

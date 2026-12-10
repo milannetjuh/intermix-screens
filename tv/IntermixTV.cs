@@ -393,6 +393,7 @@ static partial class IntermixTV
         sb.Append("window.VISITOR = " + JsString(Get("Bezoeker", "")) + ";\n");
         sb.Append("window.WELCOME_SECONDS = " + GetInt("WelkomSeconden", 12) + ";\n");
         sb.Append("window.ONLY_FILE = " + (onlyFile ? "true" : "false") + ";\n");
+        sb.Append("window.TV_NAME = " + JsString(Environment.MachineName) + ";\n");
         File.WriteAllText(Path.Combine(Dir, "playlist.js"), sb.ToString(), Encoding.UTF8);
 
         // Dia's uit de editor
@@ -622,10 +623,19 @@ static partial class IntermixTV
                     else WritePlaylist();
                 }
 
-                if (!Playing && DateTime.Now >= nextUpdate)
+                // Ook tijdens het afspelen: een tv waar niemand aankomt speelt de hele dag.
+                // Dan kort stoppen, bijwerken en de nieuwe versie meteen weer laten afspelen.
+                if (DateTime.Now >= nextUpdate)
                 {
                     nextUpdate = DateTime.Now.AddMinutes(GetInt("BijwerkenElkeMinuten", 10));
-                    if (CheckForUpdate()) { RestartAfterUpdate = true; ExitApp(); return; }
+                    bool was = Playing;
+                    if (CheckForUpdate())
+                    {
+                        ResumeAfterUpdate = was;
+                        if (was) { StopShow(); SetPlaying(false); }
+                        RestartAfterUpdate = true; ExitApp(); return;
+                    }
+                    if (WebUpdated) { WebUpdated = false; if (Playing) { Log("Presentatie opnieuw geladen na update"); inputAtStart = RestartShow(); } }
                 }
 
                 if (DateTime.Now >= nextLogCopy) { nextLogCopy = DateTime.Now.AddMinutes(1); CopyLogToShare(); MirrorAsync(); }
