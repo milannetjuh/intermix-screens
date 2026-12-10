@@ -4,7 +4,7 @@ Speelt de TV-presentatie van marketing af op de pc achter elke tv, als een soort
 
 - Na **5 minuten** zonder muis of toetsenbord start de presentatie op het volledige scherm, in een eindeloze lus.
 - Zodra iemand de muis of het toetsenbord aanraakt (bijv. voor een meeting), sluit de presentatie meteen.
-- Start niet als een ander programma het scherm bewust aan houdt, zoals Teams tijdens een gesprek of een video.
+- Start niet als er een programma op volledig scherm staat, zoals een PowerPoint-diavoorstelling, een video of een gedeeld scherm.
 - Nieuwe inhoud verschijnt binnen ongeveer een minuut, ook terwijl de presentatie loopt.
 - Valt het netwerk weg, dan speelt de laatst gekopieerde versie gewoon door.
 

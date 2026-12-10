@@ -70,6 +70,34 @@ static class IntermixTV
         return (state & ES_DISPLAY_REQUIRED) != 0;
     }
 
+    // ---------- Staat er een programma op volledig scherm? ----------
+    [StructLayout(LayoutKind.Sequential)] struct RECT { public int Left, Top, Right, Bottom; }
+    [StructLayout(LayoutKind.Sequential)] struct MONITORINFO { public int cbSize; public RECT rcMonitor, rcWork; public uint dwFlags; }
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
+    [DllImport("user32.dll")] static extern IntPtr MonitorFromWindow(IntPtr h, uint flags);
+    [DllImport("user32.dll")] static extern bool GetMonitorInfo(IntPtr m, ref MONITORINFO mi);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+
+    static string FullscreenApp()
+    {
+        IntPtr h = GetForegroundWindow();
+        if (h == IntPtr.Zero) return null;
+        StringBuilder cls = new StringBuilder(256); GetClassName(h, cls, 256);
+        string c = cls.ToString();
+        if (c == "Progman" || c == "WorkerW" || c == "Shell_TrayWnd") return null; // bureaublad of taakbalk
+        RECT r; if (!GetWindowRect(h, out r)) return null;
+        MONITORINFO mi = new MONITORINFO(); mi.cbSize = Marshal.SizeOf(mi);
+        if (!GetMonitorInfo(MonitorFromWindow(h, 2), ref mi)) return null;
+        if (r.Left <= mi.rcMonitor.Left && r.Top <= mi.rcMonitor.Top && r.Right >= mi.rcMonitor.Right && r.Bottom >= mi.rcMonitor.Bottom)
+        {
+            uint pid; GetWindowThreadProcessId(h, out pid);
+            try { return Process.GetProcessById((int)pid).ProcessName; } catch { return "onbekend programma"; }
+        }
+        return null;
+    }
+
     static readonly string[] VideoExt = { ".mp4", ".webm" };
     static readonly string[] ImageExt = { ".jpg", ".jpeg", ".png", ".webp" };
     static bool IsMedia(string f)
@@ -296,8 +324,11 @@ static class IntermixTV
                         bool due = startNow || IdleMs() >= idleMinutes * 60000L;
                         if (due && DateTime.Now >= retryAfter)
                         {
-                            if (!startNow && GetBool("NietTijdensVideobellen", true) && DisplayRequestedByOthers())
-                            { retryAfter = DateTime.Now.AddMinutes(1); Log("Niet gestart: een ander programma houdt het scherm bewust aan (bijv. Teams of een video)"); }
+                            string fs = (!startNow && GetBool("NietTijdensVolledigScherm", true)) ? FullscreenApp() : null;
+                            if (fs != null)
+                            { retryAfter = DateTime.Now.AddMinutes(1); Log("Niet gestart: " + fs + " staat op volledig scherm"); }
+                            else if (!startNow && GetBool("NietBijSchermVerzoek", false) && DisplayRequestedByOthers())
+                            { retryAfter = DateTime.Now.AddMinutes(1); Log("Niet gestart: een ander programma houdt het scherm bewust aan"); }
                             else if (WritePlaylist() == 0)
                             { retryAfter = DateTime.Now.AddMinutes(1); }
                             else if (StartShow())
