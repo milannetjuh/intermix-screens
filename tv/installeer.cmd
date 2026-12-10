@@ -12,6 +12,9 @@ taskkill /im IntermixTV.exe /f >nul 2>&1
 if not exist "%DOEL%" mkdir "%DOEL%"
 copy /y IntermixTV.exe "%DOEL%\" >nul
 copy /y player.html "%DOEL%\" >nul
+copy /y slides.js "%DOEL%\" >nul
+copy /y editor.html "%DOEL%\" >nul
+copy /y logo-kleur.png "%DOEL%\" >nul
 copy /y icoon.png "%DOEL%\" >nul
 copy /y icoon-wit.png "%DOEL%\" >nul
 copy /y logo-wit.png "%DOEL%\" >nul

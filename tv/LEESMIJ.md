@@ -15,7 +15,7 @@ IntermixTV staat als Intermix-icoon in het systeemvak, rechtsonder naast de klok
 - **Klik** op het icoon voor het instellingenvenster:
   - **Nu afspelen**: start de presentatie meteen.
   - **Pauzeren**: 30 minuten, 1 uur, 2 uur of de rest van de dag geen presentatie (bijv. tijdens een lange meeting). **Hervatten** heft de pauze op.
-  - **Wat wordt er afgespeeld**: alles uit de map, of één gekozen presentatie/video.
+  - **Wat wordt er afgespeeld**: alle dia's, of één gekozen bestand uit de map. **Dia's bewerken** opent de editor (zie hieronder).
   - **Welkom heten**: typ de naam van de bezoeker of het bedrijf en klik **Tonen**. Tussen de presentatie door verschijnt dan een welkomstscherm in de huisstijl ("Welkom, …! Fijn dat je er bent!"). De naam wordt aan het eind van de dag vanzelf gewist.
   - **Wachttijd**: na hoeveel minuten zonder gebruik de presentatie start.
 - **Rechtsklik** op het icoon voor een snelmenu met dezelfde acties en **Afsluiten**.
@@ -23,13 +23,29 @@ IntermixTV staat als Intermix-icoon in het systeemvak, rechtsonder naast de klok
 
 ## Voor marketing
 
-1. Open de presentatie in de afgesproken map (nu als test: `Claude werk\TV-presentatie (test)`).
-2. Pas hem aan en sla op. Klaar.
+### Dia's maken in de editor
 
-Tips:
+Klik op het Intermix-icoon naast de klok en kies **Dia's bewerken**. Er opent een venster met links de dia's, in het midden een voorbeeld en rechts de velden.
+
+Er zijn vier soorten dia's, allemaal in de huisstijl en met vloeiende animaties:
+
+- **Nieuws**: kopje, titel, korte tekst en eventueel een foto. Voor nieuwe collega's, verjaardagen, events.
+- **Referentie**: quote van een klant met naam, functie, bedrijf en eventueel een foto of logo.
+- **Weer**: het actuele weer in Sliedrecht en de komende drie dagen. Werkt zichzelf elk half uur bij; je hoeft niets in te vullen.
+- **Afbeelding of video**: een bestand uit de map, bijvoorbeeld een PowerPoint die al naar video is omgezet.
+
+Per dia stel je in hoe lang hij in beeld blijft, vanaf en tot welke datum hij getoond wordt, en of hij aan staat. Met **Uploaden** zet je een foto direct in de map. Klik **Opslaan** (of Ctrl+S); binnen een minuut staat het op de tv's. Onder in beeld staan altijd het logo, de temperatuur en de tijd.
+
+De vorige versie wordt bij elk opslaan bewaard als `~dias-vorige.json` in de map.
+
+### PowerPoint
+
+Je kunt nog steeds een PowerPoint in de map zetten. Die wordt vanzelf een video; voeg hem in de editor toe als **Afbeelding of video**.
+
 - Stel per dia een eigen tijd in via **Overgangen → Na**. Zonder tijd blijft een dia 8 seconden staan.
-- Je mag ook losse afbeeldingen (`.jpg`, `.png`) of video's (`.mp4`) in de map zetten. Alles wordt op alfabetische volgorde afgespeeld.
 - Sluit PowerPoint na het opslaan: zolang de presentatie open staat, wordt hij niet omgezet.
+
+Zolang er nog geen dia's zijn gemaakt, speelt de tv alle video's en afbeeldingen uit de map op alfabetische volgorde.
 
 ## Hoe het werkt
 
@@ -66,4 +82,5 @@ Weghalen: `verwijder.cmd`.
 
 - `IntermixTV.exe /nu` start de presentatie meteen (raak de muis aan om te stoppen).
 - `IntermixTV.exe /instellingen` start met het instellingenvenster open.
+- `IntermixTV.exe /editor` opent de dia-editor.
 - `IntermixTV.exe /sync` zet om en kopieert één keer, zonder af te spelen.

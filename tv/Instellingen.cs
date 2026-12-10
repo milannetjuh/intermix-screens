@@ -18,7 +18,7 @@ static partial class IntermixTV
                           Licht = Color.FromArgb(246, 246, 246), Antraciet = Color.FromArgb(51, 51, 51), Grijs = Color.FromArgb(110, 110, 110);
 
     // ---------- Acties (vanuit menu en venster) ----------
-    static void PlayNow() { PlayNowRequested = true; Log("Nu afspelen gekozen"); }
+    static void PlayNow() { if (Playing) return; PlayNowRequested = true; Log("Nu afspelen gekozen"); }
 
     static void PauseUntil(DateTime until)
     {
@@ -99,6 +99,7 @@ static partial class IntermixTV
             open.Font = new Font(menu.Font, FontStyle.Bold);
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add("Nu afspelen", null, delegate { PlayNow(); });
+            menu.Items.Add("Dia's bewerken", null, delegate { OpenEditor(); });
             ToolStripMenuItem pause = new ToolStripMenuItem("Pauzeren");
             pause.DropDownItems.Add("30 minuten", null, delegate { PauseUntil(DateTime.Now.AddMinutes(30)); });
             pause.DropDownItems.Add("1 uur", null, delegate { PauseUntil(DateTime.Now.AddHours(1)); });
@@ -125,6 +126,7 @@ static partial class IntermixTV
             // Tweede keer starten (bijv. dubbelklik op de exe) opent het venster van de draaiende versie
             Listen(@"Local\IntermixTV-open", delegate { ShowSettings(); });
             Listen(@"Local\IntermixTV-nu", delegate { PlayNow(); });
+            Listen(@"Local\IntermixTV-editor", delegate { OpenEditor(); });
 
             System.Windows.Forms.Timer t = new System.Windows.Forms.Timer();
             t.Interval = 2000;
@@ -188,7 +190,7 @@ static partial class IntermixTV
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
-            ClientSize = new Size(560, 716);
+            ClientSize = new Size(560, 732);
 
             // Kop
             Panel head = new Panel { BackColor = Petrol, Location = new Point(0, 0), Size = new Size(560, 92) };
@@ -231,10 +233,12 @@ static partial class IntermixTV
             };
             Controls.Add(media);
             y += 38;
-            Hint("Marketing zet nieuwe presentaties in de map; ze verschijnen hier vanzelf.", ref y);
-            LinkLabel folder = Link("Map met presentaties openen", 28, y);
+            Hint("Of kies hier één bestand uit de map om alleen dat af te spelen.", ref y);
+            Button edit = Btn("Dia's bewerken", true, 28, y + 4, 150);
+            edit.Click += delegate { OpenEditor(); };
+            LinkLabel folder = Link("Map met presentaties openen", 196, y + 12);
             folder.LinkClicked += delegate { string src = Get("Bron", ""); if (src.Length > 0) OpenPath(src); };
-            y += 40;
+            y += 56;
 
             // Bezoeker
             Section("Welkom heten", ref y);
@@ -296,7 +300,7 @@ static partial class IntermixTV
             mediaKey = key;
             loading = true;
             media.Items.Clear();
-            media.Items.Add("Alles uit de map, op volgorde");
+            media.Items.Add("Alle dia's, op volgorde");
             foreach (string f in files) media.Items.Add(f);
             int idx = only.Length > 0 ? Array.FindIndex(files, f => f.Equals(only, StringComparison.OrdinalIgnoreCase)) : -1;
             media.SelectedIndex = idx >= 0 ? idx + 1 : 0;

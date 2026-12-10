@@ -29,7 +29,7 @@ static partial class IntermixTV
     static volatile Dictionary<string, string> Cfg = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
     // Gedeelde toestand tussen het instellingenvenster en de achtergrondtaak
-    static volatile bool PlayNowRequested, ReloadRequested, StopRequested, Playing;
+    static volatile bool PlayNowRequested, ReloadRequested, StopRequested, Playing, SyncNow;
 
     static string Get(string key, string def) { string v; return Cfg.TryGetValue(key, out v) && v.Length > 0 ? v : def; }
     static int GetInt(string key, int def) { int v; return int.TryParse(Get(key, ""), out v) ? v : def; }
@@ -86,6 +86,13 @@ static partial class IntermixTV
             File.WriteAllLines(p, lines, new UTF8Encoding(false));
         }
         LoadConfig();
+    }
+
+    static int CountOccurrences(string s, string what)
+    {
+        int n = 0, i = 0;
+        while ((i = s.IndexOf(what, i, StringComparison.Ordinal)) >= 0) { n++; i += what.Length; }
+        return n;
     }
 
     static string JsString(string s)
@@ -151,6 +158,9 @@ static partial class IntermixTV
         return !n.StartsWith("~") && !n.StartsWith(".") && (VideoExt.Contains(e) || ImageExt.Contains(e));
     }
 
+    const string SlidesFile = "dias.json";
+    static bool IsSyncFile(string f) { return IsMedia(f) || Path.GetFileName(f).Equals(SlidesFile, StringComparison.OrdinalIgnoreCase); }
+
     // ---------- PowerPoint -> MP4 ----------
     static void ConvertPresentations(string src)
     {
@@ -213,7 +223,7 @@ static partial class IntermixTV
     {
         Directory.CreateDirectory(MediaDir);
         string[] files;
-        try { files = Directory.GetFiles(src).Where(IsMedia).ToArray(); }
+        try { files = Directory.GetFiles(src).Where(IsSyncFile).ToArray(); }
         catch (Exception ex) { Log("Bronmap niet bereikbaar, de laatst gekopieerde presentatie blijft staan: " + ex.Message); return; }
         HashSet<string> keep = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (string f in files)
@@ -244,9 +254,9 @@ static partial class IntermixTV
     {
         try
         {
-            string[] files = Directory.GetFiles(src).Where(IsMedia).ToArray();
+            string[] files = Directory.GetFiles(src).Where(IsSyncFile).ToArray();
             if (files.Length == 0) return false;
-            string[] cached = Directory.Exists(MediaDir) ? Directory.GetFiles(MediaDir).Where(IsMedia).ToArray() : new string[0];
+            string[] cached = Directory.Exists(MediaDir) ? Directory.GetFiles(MediaDir).Where(IsSyncFile).ToArray() : new string[0];
             if (cached.Length != files.Length) return true;
             foreach (string f in files)
             {
@@ -264,10 +274,11 @@ static partial class IntermixTV
         string[] files = Directory.GetFiles(MediaDir).Where(IsMedia).OrderBy(f => Path.GetFileName(f), StringComparer.OrdinalIgnoreCase).ToArray();
         // Gekozen in de instellingen: alleen dit ene bestand afspelen
         string only = Get("Afspelen", "");
+        bool onlyFile = false;
         if (only.Length > 0)
         {
             string[] pick = files.Where(f => Path.GetFileName(f).Equals(only, StringComparison.OrdinalIgnoreCase)).ToArray();
-            if (pick.Length > 0) files = pick;
+            if (pick.Length > 0) { files = pick; onlyFile = true; }
         }
         StringBuilder sb = new StringBuilder("window.PLAYLIST = [");
         foreach (string f in files)
@@ -280,8 +291,24 @@ static partial class IntermixTV
         sb.Append("window.SOUND = " + (GetBool("Geluid", false) ? "true" : "false") + ";\n");
         sb.Append("window.VISITOR = " + JsString(Get("Bezoeker", "")) + ";\n");
         sb.Append("window.WELCOME_SECONDS = " + GetInt("WelkomSeconden", 12) + ";\n");
+        sb.Append("window.ONLY_FILE = " + (onlyFile ? "true" : "false") + ";\n");
         File.WriteAllText(Path.Combine(Dir, "playlist.js"), sb.ToString(), Encoding.UTF8);
-        return files.Length;
+
+        // Dia's uit de editor
+        int slides = 0;
+        string dj = Path.Combine(MediaDir, SlidesFile), json = "null";
+        try
+        {
+            if (File.Exists(dj))
+            {
+                string t = File.ReadAllText(dj, Encoding.UTF8).Trim();
+                if (t.StartsWith("{") && t.EndsWith("}")) { json = t; slides = CountOccurrences(t, "\"type\""); }
+            }
+        }
+        catch (Exception ex) { Log("dias.json lezen mislukt: " + ex.Message); }
+        File.WriteAllText(Path.Combine(Dir, "dias.js"), "window.DIAS = " + json + ";\n", Encoding.UTF8);
+        if (!File.Exists(Path.Combine(Dir, "weer.js"))) File.WriteAllText(Path.Combine(Dir, "weer.js"), "window.WEATHER = null;\n", Encoding.UTF8);
+        return onlyFile ? files.Length : Math.Max(files.Length, slides);
     }
 
     // ---------- Edge kiosk ----------
@@ -400,12 +427,15 @@ static partial class IntermixTV
         if (!created)
         {
             // Draait al: open daar het instellingenvenster (of start de presentatie)
-            try { EventWaitHandle.OpenExisting(startNow ? @"Local\IntermixTV-nu" : @"Local\IntermixTV-open").Set(); } catch { }
+            bool editor = args.Any(x => x.Equals("/editor", StringComparison.OrdinalIgnoreCase));
+            try { EventWaitHandle.OpenExisting(startNow ? @"Local\IntermixTV-nu" : editor ? @"Local\IntermixTV-editor" : @"Local\IntermixTV-open").Set(); } catch { }
             return 0;
         }
         Log("IntermixTV gestart vanuit " + Dir);
         if (Get("Bron", "").Length == 0) Log("Let op: geen Bron ingesteld in IntermixTV.ini");
 
+        StartServer();
+        if (args.Any(x => x.Equals("/editor", StringComparison.OrdinalIgnoreCase))) OpenEditor();
         Thread worker = new Thread(delegate () { Worker(startNow); });
         worker.IsBackground = true; worker.Start();
         RunTray(openSettings);
@@ -438,7 +468,7 @@ static partial class IntermixTV
     // ---------- Achtergrondtaak ----------
     static void Worker(bool startNow)
     {
-        DateTime nextSync = DateTime.MinValue, retryAfter = DateTime.MinValue, nextWindowCheck = DateTime.MinValue;
+        DateTime nextSync = DateTime.MinValue, retryAfter = DateTime.MinValue, nextWindowCheck = DateTime.MinValue, nextWeather = DateTime.MinValue;
         uint inputAtStart = 0;
         while (true)
         {
@@ -464,6 +494,12 @@ static partial class IntermixTV
                     ReloadRequested = false; LoadConfig();
                     if (Playing) inputAtStart = RestartShow();
                     else WritePlaylist();
+                }
+
+                if (SyncNow) { SyncNow = false; nextSync = DateTime.MinValue; }
+                if (DateTime.Now >= nextWeather)
+                {
+                    nextWeather = DateTime.Now.AddMinutes(FetchWeather() ? 30 : 5);
                 }
 
                 if (DateTime.Now >= nextSync && src.Length > 0)
