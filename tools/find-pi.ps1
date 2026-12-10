@@ -1,6 +1,7 @@
 # Prints the address of the first device on the direct Ethernet link that has SSH open.
-# Fed to "powershell -Command -" by connect-pi.sh, so the execution policy does not apply.
+# Passed to "powershell -EncodedCommand" by connect-pi.sh, so the execution policy does not apply.
 $ErrorActionPreference = 'SilentlyContinue'
+$ProgressPreference = 'SilentlyContinue'
 $adapter = Get-NetAdapter -Physical | Where-Object { $_.MediaType -eq '802.3' -and $_.Status -eq 'Up' } | Select-Object -First 1
 if (-not $adapter) { Write-Output 'NOLINK'; return }
 $if = $adapter.ifIndex

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Run in Git Bash on this PC while the stand is cabled DIRECTLY to this PC's network port.
+# Run in Git Bash on this PC while the stand is cabled DIRECTLY to this PC's network port,
+# or pass the Pi's address (connect-pi.sh 192.168.5.x) when the stand is on the office network.
 # This PC has no internet during that time; that is expected.
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -18,6 +19,10 @@ if [ -n "$SSID" ]; then
   read -r -s -p "Wifi-wachtwoord (je ziet niets tijdens het typen): " WPASS; echo
 fi
 echo
+FOUND="${1:-}"
+if [ -n "$FOUND" ]; then
+  echo "De Pi zit op het kantoornetwerk: $FOUND"
+else
 echo "Nu de kabel:"
 echo "  1. Haal de netwerkkabel van de kantoor-aansluiting uit deze pc."
 echo "  2. Steek de kabel van de standaard (poort LAN) in deze pc."
@@ -27,8 +32,10 @@ read -r -p "Druk op Enter als dat gedaan is... " _
 echo
 echo "Zoeken naar de Pi (maximaal 5 minuten)..."
 FOUND=""
+# Als geheel doorgeven: regel voor regel via stdin stopt PowerShell stil bij de eerste functie
+FINDPI="$(tr -d '\r' < "$HERE/find-pi.ps1" | iconv -f utf-8 -t utf-16le | base64 -w0)"
 for i in $(seq 1 30); do
-  RES="$(powershell.exe -NoProfile -NonInteractive -Command - < "$HERE/find-pi.ps1" 2>/dev/null | tr -d '\r' | tail -1)"
+  RES="$(powershell.exe -NoProfile -NonInteractive -EncodedCommand "$FINDPI" 2>/dev/null | tr -d '\r' | grep -v '^$' | tail -1)"
   case "$RES" in
     NOLINK*) echo "  [$i] Nog geen kabelverbinding op deze pc...";;
     OFFICE*) echo "  [$i] Deze pc zit nog op het kantoornetwerk (${RES#OFFICE }). Wissel de kabel om.";;
@@ -38,6 +45,8 @@ for i in $(seq 1 30); do
   esac
   sleep 10
 done
+
+fi
 
 if [ -z "$FOUND" ]; then
   echo
@@ -64,5 +73,5 @@ ssh -t -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/dev/null -o Co
 
 echo
 echo "Klaar. Het verslag staat in: $LOG"
-echo "Steek nu de kantoorkabel terug in deze pc en zeg het tegen Claude."
+if [ -n "${1:-}" ]; then echo "Zeg het tegen Claude."; else echo "Steek nu de kantoorkabel terug in deze pc en zeg het tegen Claude."; fi
 read -r -p "Druk op Enter om af te sluiten... " _
