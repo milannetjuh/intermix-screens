@@ -96,6 +96,7 @@ static partial class IntermixTV
             IntPtr force = invoker.Handle; // maak het venster op deze (UI-)thread aan
             if (CoverAtStart) ThreadPool.QueueUserWorkItem(_ => { StartCoverThread(); ShowCover(CoverStartIdle, false); });
             InstallKeyHook();
+            StartRemoteListener();
 
             ContextMenuStrip menu = new ContextMenuStrip();
             if (EditorOnly)

@@ -155,8 +155,10 @@ static partial class IntermixTV
     static HookProc keyHook; // vasthouden, anders ruimt .NET hem op
     static volatile uint lastNavKey;
 
-    static readonly HashSet<uint> NavKeys = new HashSet<uint> { 0x21, 0x22, 0x25, 0x26, 0x27, 0x28, 0x20, 0x0D, 0x08, 0x24, 0x23, 0xBE, 0x42, 0x74 };
-    // PageUp, PageDown, links, omhoog, rechts, omlaag, spatie, Enter, Backspace, Home, End, punt, B, F5 (knoppen op presenters)
+    static readonly HashSet<uint> NavKeys = new HashSet<uint> { 0x21, 0x22, 0x25, 0x26, 0x27, 0x28, 0x20, 0x0D, 0x08, 0x24, 0x23, 0xBE, 0x42, 0x74,
+        0xAD, 0xAE, 0xAF, 0xB0, 0xB1, 0xB2, 0xB3 };
+    // PageUp, PageDown, links, omhoog, rechts, omlaag, spatie, Enter, Backspace, Home, End, punt, B, F5 (knoppen op presenters),
+    // en volume en mediatoetsen (zoals op de afstandsbediening van een vergadercamera): die stoppen de presentatie niet
 
     static void InstallKeyHook()
     {
@@ -166,6 +168,7 @@ static partial class IntermixTV
             {
                 KBDLLHOOKSTRUCT k = (KBDLLHOOKSTRUCT)Marshal.PtrToStructure(lParam, typeof(KBDLLHOOKSTRUCT));
                 if (NavKeys.Contains(k.vkCode)) lastNavKey = k.time;
+                if (k.vkCode >= 0xA6 && k.vkCode <= 0xB7 && ((int)wParam == WM_KEYDOWN || (int)wParam == WM_SYSKEYDOWN)) Log("Mediatoets ontvangen: 0x" + k.vkCode.ToString("X2"));
                 else if (k.vkCode == 0x1B && ((int)wParam == WM_KEYDOWN || (int)wParam == WM_SYSKEYDOWN))
                 {
                     if (Presenting) StopPresenting(); else StopRequested = true;
