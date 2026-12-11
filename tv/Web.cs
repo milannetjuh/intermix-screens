@@ -1,7 +1,8 @@
 // Webpagina's en vergrendelen.
 // - Webpagina's "live" staan als frame in de dia. Websites weigeren dat meestal (X-Frame-Options of
 //   Content-Security-Policy frame-ancestors). Daarom start de speler met een debugpoort en haalt FrameGuard
-//   die weigering uit het antwoord van de site, alleen voor pagina's binnen een frame van de speler.
+//   die weigering uit het antwoord van de site, alleen voor pagina's binnen een frame van de speler. Ook zet
+//   FrameGuard bovenin die pagina's een script dat cookiemeldingen verbergt (zonder iets te accepteren).
 // - Webpagina's met weergave "beeld" draaien in een onzichtbare Edge (zonder venster, eigen profiel dat cookies en inlogs bewaart).
 //   Elke seconde maakt dit programma een beeld van de pagina (web-beeld.jpg naast player.html) en de dia
 //   toont dat beeld. Zo kan er geen venster voor of achter de speler raken en blijven pijltjes en een
@@ -269,6 +270,37 @@ static partial class IntermixTV
     // ---------- Live webpagina's: weigering om in een frame te staan weghalen ----------
     static volatile int PlayerPort;
 
+    // Komt bovenin elke pagina die in een dia laadt: verbergt cookiemeldingen (zonder iets te accepteren).
+    // Bekende meldingen op naam, en verder elk vastgezet blok over cookies, met de donkere laag erachter.
+    // Ook de schuifbalk en het reCAPTCHA-merkje, die horen niet op een tv.
+    const string HideCookiesJs = @"<script>(function(){try{
+var css='#CybotCookiebotDialog,#CybotCookiebotDialogBodyUnderlay,#onetrust-consent-sdk,.cc-window,.cc-banner,#cookie-law-info-bar,.cky-consent-container,.cky-overlay,#cmplz-cookiebanner-container,.cmplz-cookiebanner,#cookie-notice,#BorlabsCookieBox,.qc-cmp2-container,#didomi-host,#usercentrics-root,#iubenda-cs-banner,#truste-consent-track,.osano-cm-window,.klaro,#moove_gdpr_cookie_info_bar,#cookiescript_injected,#cookie-banner,.cookie-banner,#cookieConsent,.cookie-consent,.cookie_notification,.grecaptcha-badge{display:none!important}html{scrollbar-width:none!important}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important}';
+var st=document.createElement('style');st.textContent=css;(document.head||document.documentElement).appendChild(st);
+var re=/cookie/i,t0=Date.now();
+function hide(e){e.style.setProperty('display','none','important');}
+function sweep(){if(!document.body)return;var all=document.body.querySelectorAll('*'),vw=innerWidth,vh=innerHeight;
+for(var i=0;i<all.length;i++){var e=all[i];if(e.offsetParent===null&&getComputedStyle(e).position!=='fixed')continue;var cs=getComputedStyle(e);if(cs.position!=='fixed'&&cs.position!=='sticky')continue;
+var r=e.getBoundingClientRect();if(r.height<30||r.width<120)continue;var tx=(e.innerText||'').slice(0,3000);
+if(re.test(tx)&&tx.length<3000){hide(e);continue;}
+if(!tx.trim()&&r.width>=vw*0.9&&r.height>=vh*0.9&&cs.pointerEvents!=='none'){var bg=cs.backgroundColor;if(/rgba\(.+,\s*0?\.\d+\)/.test(bg))hide(e);}}
+if(Date.now()-t0<20000)setTimeout(sweep,1000);}
+document.addEventListener('DOMContentLoaded',function(){setTimeout(sweep,300);});
+}catch(e){}})();</script>";
+
+    static byte[] InjectAfterHead(byte[] html, string add)
+    {
+        byte[] a = Encoding.ASCII.GetBytes(add);
+        int at = 0;
+        for (int i = 0; i + 5 < html.Length && i < 200000; i++)
+        {
+            if (html[i] == '<' && (html[i + 1] | 32) == 'h' && (html[i + 2] | 32) == 'e' && (html[i + 3] | 32) == 'a' && (html[i + 4] | 32) == 'd' && (html[i + 5] == '>' || html[i + 5] == ' '))
+            { int j = Array.IndexOf(html, (byte)'>', i); if (j > 0) at = j + 1; break; }
+        }
+        byte[] r = new byte[html.Length + a.Length];
+        Buffer.BlockCopy(html, 0, r, 0, at); Buffer.BlockCopy(a, 0, r, at, a.Length); Buffer.BlockCopy(html, at, r, at + a.Length, html.Length - at);
+        return r;
+    }
+
     static void FrameGuardStart(int port)
     {
         Thread t = new Thread(() => { while (PlayerPort == port) { try { FrameGuard(port); } catch (Exception ex) { if (PlayerPort == port) Log("Live webpagina's: " + ex.GetBaseException().Message); } Thread.Sleep(1000); } }) { IsBackground = true };
@@ -334,9 +366,8 @@ static partial class IntermixTV
                 string rid = (string)p["requestId"];
                 object st; int status = p.TryGetValue("responseStatusCode", out st) && st != null ? Convert.ToInt32(st) : 0;
                 object hs; var headers = p.TryGetValue("responseHeaders", out hs) && hs != null ? ((object[])hs).Cast<Dictionary<string, object>>().ToList() : new List<Dictionary<string, object>>();
-                bool blocks = headers.Any(h => ((string)h["name"]).Equals("X-Frame-Options", StringComparison.OrdinalIgnoreCase) ||
-                                               (((string)h["name"]).Equals("Content-Security-Policy", StringComparison.OrdinalIgnoreCase) && ((string)h["value"]).IndexOf("frame-ancestors", StringComparison.OrdinalIgnoreCase) >= 0));
-                if (status < 200 || status >= 300 || !blocks)
+                bool html = headers.Any(h => ((string)h["name"]).Equals("Content-Type", StringComparison.OrdinalIgnoreCase) && ((string)h["value"]).IndexOf("html", StringComparison.OrdinalIgnoreCase) >= 0);
+                if (status < 200 || status >= 300 || !html)
                 {
                     WsSend(c, "{\"id\":" + (++id) + ",\"method\":\"Fetch.continueRequest\",\"params\":{\"requestId\":" + JsString(rid) + "}}");
                     continue;
@@ -360,17 +391,14 @@ static partial class IntermixTV
                     WsSend(c, "{\"id\":" + (++id) + ",\"method\":\"Fetch.continueRequest\",\"params\":{\"requestId\":" + JsString(rid) + "}}");
                     continue;
                 }
-                string data = (bool)body["base64Encoded"] ? (string)body["body"] : Convert.ToBase64String(Encoding.UTF8.GetBytes((string)body["body"]));
+                byte[] raw = (bool)body["base64Encoded"] ? Convert.FromBase64String((string)body["body"]) : Encoding.UTF8.GetBytes((string)body["body"]);
+                string data = Convert.ToBase64String(InjectAfterHead(raw, HideCookiesJs));
                 var keep = new List<object>();
                 foreach (var h in headers)
                 {
                     string n = (string)h["name"], v = (string)h["value"];
-                    if (Regex.IsMatch(n, "^(x-frame-options|content-encoding|content-length)$", RegexOptions.IgnoreCase)) continue;
-                    if (n.Equals("Content-Security-Policy", StringComparison.OrdinalIgnoreCase))
-                    {
-                        v = string.Join(";", v.Split(';').Where(d => !Regex.IsMatch(d, "^\\s*frame-ancestors", RegexOptions.IgnoreCase)));
-                        if (v.Trim().Length == 0) continue;
-                    }
+                    // Weigering om in een frame te staan eruit, en de CSP helemaal (anders mag het script hierboven niet draaien)
+                    if (Regex.IsMatch(n, "^(x-frame-options|content-encoding|content-length|content-security-policy)$", RegexOptions.IgnoreCase)) continue;
                     keep.Add(new Dictionary<string, object> { { "name", n }, { "value", v } });
                 }
                 WsSend(c, json.Serialize(new Dictionary<string, object> {
