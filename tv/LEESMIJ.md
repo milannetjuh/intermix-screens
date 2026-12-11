@@ -27,18 +27,38 @@ IntermixTV staat als Intermix-icoon in het systeemvak, rechtsonder naast de klok
 
 ### Dia's maken in de editor
 
-Klik op het Intermix-icoon naast de klok en kies **Dia's bewerken**. Er opent een venster met links de dia's, in het midden een voorbeeld en rechts de velden.
+Klik op het Intermix-icoon naast de klok en kies **Dia's bewerken**. Er opent een venster met:
+
+- links de **afspeellijst**: per map de dia's met een plaatje en in gewone woorden wat ze doen (*Nu te zien*, *Gepland vanaf 15 dec*, *Uit*). Slepen verandert de volgorde, ook naar een andere map;
+- onderaan de knop **Nieuwe dia**, die alle soorten laat zien in drie groepen: *Zelf invullen*, *Vult zichzelf* en *Foto's en presentaties*;
+- in het midden het **voorbeeld**, dat meteen verandert terwijl je typt, met pijltjes om door de dia's te bladeren;
+- rechts drie tabbladen: **Inhoud** (de tekst en bestanden), **Stijl** (merk en uitvoering) en **Wanneer en waar** (periode, tv's, map, aan of uit).
+
+Bovenaan zet **Op de tv zetten** (of Ctrl+S) alles binnen een minuut op de tv's. Ernaast staat of er nog wijzigingen zijn die nog niet op de tv staan.
+
+**Oude editor.** De editor zoals hij was staat nog bovenaan rechts onder **Oude editor** (`editor-oud.html`). Hij werkt met dezelfde dia's en laat de nieuwe stijlen staan. In git is de laatste versie ervan gemarkeerd als `editor-v1`.
+
+### Kleuren per merk
+
+Onder **Stijl** kies je per dia het merk: **Intermix**, **Pimmix**, **EZ-Mix** of **IJzersterk** (EZ-Pim heet nu Pimmix), met de kleuren, letters en het logo uit het huisstijlhandboek. Daaronder de uitvoering:
+
+- *Zoals het sjabloon*: elke soort dia houdt zijn eigen ondergrond (nieuws donker, vacature licht, verjaardag in de merkkleur), in de kleuren van het merk;
+- *Donker*, *Licht* of *Kleur*: de hele dia op die ondergrond.
+
+Klik op een map om één stijl voor de hele map te kiezen, of gebruik bij een dia **Deze stijl voor de hele map**. Een dia zonder eigen keuze volgt zijn map. Bij foto's, video's en PowerPoints verandert alleen de rand.
+
+De lettertypes staan in `fonts` (Code Pro, Museo, Noto Sans; niet in git, wel op de NAS). Montserrat (EZ-Mix) zit er nog niet bij: zet `Montserrat.ttf` in `fonts` en hij wordt vanzelf gebruikt, tot die tijd valt EZ-Mix terug op Segoe UI. De logo's per merk staan als `logo-<merk>-wit.png` en `logo-<merk>-kleur.png` naast het programma.
 
 Soorten dia's, allemaal in de huisstijl en met vloeiende animaties:
 
 - **Nieuws**: kopje, titel, korte tekst, eventueel een foto en een QR-code.
 - **Evenement**: naam, datum, tijd, plaats, tekst, een foto of video en een QR-code (bijvoorbeeld om je aan te melden). Toont "Vandaag", "Morgen" of "Over 5 dagen" en verdwijnt vanzelf na de dag zelf.
 - **Verjaardag**: naam en verjaardag. Komt alleen op de dag zelf in beeld, standaard elk jaar. Zet alle verjaardagen in één map, dan regelt het zich vanzelf.
-- **Welkom**: voor bezoek, met het logo van de bezoeker en een achtergrondfoto. Zet bij *Tonen vanaf* en *tot en met* de dag van het bezoek.
+- **Welkom**: voor bezoek, met het logo van de bezoeker en een achtergrondfoto. Zet onder **Wanneer en waar** de dag van het bezoek.
 - **Vacature**: functie, tot vijf punten en een QR-code naar de vacature.
 - **Cijfers**: drie getallen die in beeld optellen, zoals 1.250 of 98%.
 - **Agenda**: vult zichzelf met de eerstvolgende vier evenementen. Niets gepland? Dan slaat de tv hem over.
-- **Tekst**: één korte boodschap op petrol, blauw, oranje of wit, met eventueel een QR-code.
+- **Tekst**: één korte boodschap, met eventueel een QR-code. De kleur kies je onder **Stijl**.
 - **Referentie**: quote van een klant met naam, functie, bedrijf en eventueel een foto of logo.
 - **Weer**: het actuele weer in Sliedrecht en de komende drie dagen.
 - **Aftellen**: telt live af naar een datum en tijd, in dagen, uren, minuten en seconden. Verdwijnt de dag erna vanzelf.
@@ -54,13 +74,13 @@ Soorten dia's, allemaal in de huisstijl en met vloeiende animaties:
 - **Wist je dat**: typ een paar weetjes, één per regel; elke ronde komt het volgende in beeld.
 - **Afbeelding of video**: een bestand uit de map.
 
-**Mappen.** Met **Nieuwe map** maak je groepen, zoals Evenementen, Verjaardagen, Concepten of Over Pimmix. De tv speelt de mappen van boven naar beneden. Klik op een map om hem een naam te geven, uit te zetten (alle dia's erin gaan dan in één keer van de tv) of alleen op bepaalde tv's te tonen. Met de pijltjes verschuif je dia's; bovenaan of onderaan een map schuift een dia naar de map ernaast.
+**Mappen.** Met **Nieuwe map** maak je groepen, zoals Evenementen, Verjaardagen, Concepten of Over Pimmix. De tv speelt de mappen van boven naar beneden. Klik op een map om hem een naam en een stijl te geven, uit te zetten (alle dia's erin gaan dan in één keer van de tv) of alleen op bepaalde tv's te tonen. Sleep dia's of gebruik de pijltjes; bovenaan of onderaan een map schuift een dia met de pijltjes naar de map ernaast.
 
-**Tonen op.** Per dia en per map kies je *Alle tv's* of alleen bepaalde tv's. Een tv verschijnt in die lijst na zijn eerste start.
+**Op welke tv's.** Per dia en per map kies je *Alle tv's* of *Alleen de tv's die ik kies*. Een tv verschijnt in die lijst na zijn eerste start.
 
-**Wanneer.** Per dia stel je in hoe lang hij in beeld blijft, vanaf en tot welke datum en tijd hij getoond wordt, en of hij aan staat. Leeg laten betekent altijd. De tv bekijkt dit elke ronde opnieuw, dus een dia "vanaf 14.00 uur" verschijnt ook echt om 14.00 uur.
+**Wanneer.** Per dia kies je *Altijd* of *Alleen in een bepaalde periode* (van en tot en met, eventueel met een tijd). Onderaan staat in één zin wat er gebeurt, bijvoorbeeld "Deze dia komt van 15 dec tot en met 19 dec in beeld, op alle tv's." Hoe lang een dia in beeld blijft, staat onder **Inhoud**. De tv bekijkt dit elke ronde opnieuw, dus een dia "vanaf 14.00 uur" verschijnt ook echt om 14.00 uur.
 
-Met **Uploaden** zet je een foto, logo of video direct in de map. Klik **Opslaan** (of Ctrl+S); binnen een minuut staat het op de tv's. Onder in beeld staan altijd het logo, de temperatuur en de tijd.
+Met **Uploaden** zet je een foto, logo of video direct in de map. Klik **Op de tv zetten** (of Ctrl+S); binnen een minuut staat het op de tv's. Onder in beeld staan altijd het logo, de temperatuur en de tijd.
 
 De vorige versie wordt bij elk opslaan bewaard als `~dias-vorige.json` in de map.
 
@@ -70,8 +90,8 @@ Elke tv maakt bij de eerste start zelf een map aan: `Per tv\<pc-naam>` in de map
 
 - Staat er niets in die map, dan speelt de tv de gedeelde dia's (de map zelf).
 - Staan er dia's, foto's of video's in, dan speelt de tv alleen die.
-- In de editor kies je bovenaan **Dia's voor**: *Alle tv's* of één tv. Opslaan gaat dan naar die map.
-- Haal je alle dia's van een tv weg en sla je op, dan speelt die tv weer de gedeelde dia's.
+- In de editor kies je bovenaan **Dia's voor**: *Alle tv's* of één tv. **Op de tv zetten** gaat dan naar die map.
+- Haal je alle dia's van een tv weg en zet je dat op de tv, dan speelt die tv weer de gedeelde dia's.
 
 ### Twee mappen gelijk houden
 
@@ -81,7 +101,7 @@ Met `PubliceerNaar=` publiceert `publiceer.cmd` het programma naar meerdere mapp
 
 ### PowerPoint
 
-Klik in de editor op **PowerPoint** en daarna op **PowerPoint uploaden**. De pc met PowerPoint (`Converteren=ja`) maakt van elke dia een afbeelding (`<naam>.dia-01.png`, `-02`, …), meestal binnen een paar minuten. Daarna:
+Kies in de editor **Nieuwe dia**, dan **PowerPoint** en daarna **PowerPoint uploaden**. De pc met PowerPoint (`Converteren=ja`) maakt van elke dia een afbeelding (`<naam>.dia-01.png`, `-02`, …), meestal binnen een paar minuten. Daarna:
 
 - speelt hij mee in de diavoorstelling, dia voor dia;
 - kun je hem per tv als schermbeveiliging kiezen (instellingen, **Wat speelt er**);

@@ -15,7 +15,7 @@ static partial class IntermixTV
     static Action ExitApp = delegate { };
 
     // Alleen deze bestanden worden overgenomen. Instellingen (ini), logboek en gegenereerde bestanden blijven van de pc zelf.
-    static readonly string[] UpdateFiles = { "IntermixTV.exe", "player.html", "editor.html", "instellingen.html", "slides.js" };
+    static readonly string[] UpdateFiles = { "IntermixTV.exe", "player.html", "editor.html", "editor-oud.html", "instellingen.html", "slides.js" };
     static bool IsUpdateFile(string rel)
     {
         string name = Path.GetFileName(rel), ext = Path.GetExtension(rel).ToLowerInvariant();

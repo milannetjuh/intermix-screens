@@ -8,12 +8,49 @@
   const css = `
   @font-face { font-family: "Intermix Kop"; font-weight: 700; src: local("Code Pro Bold LC"), url("fonts/CodeProBoldLC.otf"); }
   @font-face { font-family: "Intermix Kop"; font-weight: 800; src: local("Code Pro Black LC"), url("fonts/CodeProBlackLC.otf"); }
+  @font-face { font-family: "Museo"; font-weight: 300; src: local("Museo 300"), local("Museo300-Regular"), url("fonts/Museo300.otf"); }
+  @font-face { font-family: "Museo"; font-weight: 700; src: local("Museo 700"), local("Museo700-Regular"), url("fonts/Museo700.otf"); }
+  @font-face { font-family: "Museo"; font-weight: 800 900; src: local("Museo 900"), url("fonts/Museo900.otf"); }
+  @font-face { font-family: "Noto Sans"; font-weight: 100 900; src: url("fonts/NotoSans.ttf"); }
+  @font-face { font-family: "Montserrat"; font-weight: 100 900; src: local("Montserrat"), url("fonts/Montserrat.ttf"); }
   .ix-stage { position: relative; overflow: hidden; container-type: size; background: #06272E; }
+
+  /* Kleuren per merk (rollen). Intermix is de standaard; .ix-p-<merk> zet een ander merk. */
+  .ix-slide { --dark: #06272E; --ondark: #fff; --labdark: #00AEC7;
+              --mid: #265566; --onmid: #fff; --labmid: #00AEC7;
+              --paper: #fff; --paper2: #F6F6F6; --ink: #06272E; --lablight: #00AEC7;
+              --brand: #00AEC7; --onbrand: #06272E; --labbrand: #06272E; --barbrand: #FE931F; --namebrand: #fff; --chipbrand: #FE931F; --onchipbrand: #06272E;
+              --hl: #FE931F; --onhl: #06272E; --barhl: #fff;
+              --kop: "Intermix Kop", "Segoe UI", Arial, sans-serif; --kopw: 700; --body: "Work Sans", "Segoe UI", Arial, sans-serif; --bodyw: 300; }
+  .ix-p-pimmix { --dark: #160C3B; --labdark: #34D2DB; --mid: #38246D; --labmid: #34D2DB;
+                 --paper: #fff; --paper2: #E6EBEF; --ink: #0F0829; --lablight: #522AC1;
+                 --brand: #522AC1; --onbrand: #fff; --labbrand: #ECC858; --barbrand: #ECC858; --namebrand: #fff; --chipbrand: #EF3E7B; --onchipbrand: #fff;
+                 --hl: #EF3E7B; --onhl: #fff; --barhl: #fff;
+                 --kop: "Noto Sans", "Segoe UI", Arial, sans-serif; --kopw: 900; --body: "Noto Sans", "Segoe UI", Arial, sans-serif; --bodyw: 300; }
+  .ix-p-ezmix { --dark: #000; --labdark: #00A9C6; --mid: #2A2A2A; --labmid: #00A9C6;
+                --paper: #fff; --paper2: #F4F4F4; --ink: #000; --lablight: #D43A1E;
+                --brand: #00A9C6; --onbrand: #000; --labbrand: #000; --barbrand: #D43A1E; --namebrand: #fff; --chipbrand: #D43A1E; --onchipbrand: #fff;
+                --hl: #D43A1E; --onhl: #fff; --barhl: #fff;
+                --kop: "Montserrat", "Segoe UI", Arial, sans-serif; --kopw: 900; --body: "Montserrat", "Segoe UI", Arial, sans-serif; --bodyw: 300; }
+  .ix-p-ijzersterk { --dark: #282961; --labdark: #ED722C; --mid: #1D1D1B; --labmid: #ED722C;
+                     --paper: #fff; --paper2: #F6F6F6; --ink: #282961; --lablight: #ED722C;
+                     --brand: #ED722C; --onbrand: #1D1D1B; --labbrand: #282961; --barbrand: #282961; --namebrand: #fff; --chipbrand: #282961; --onchipbrand: #fff;
+                     --hl: #ED722C; --onhl: #1D1D1B; --barhl: #282961;
+                     --kop: "Museo", "Segoe UI", Arial, sans-serif; --kopw: 900; --body: "Museo", "Segoe UI", Arial, sans-serif; --bodyw: 300; }
+
+  /* Ondergrond van een dia (uitvoering): donker, midden, licht, merkkleur of accent.
+     g = ondergrond, gfg = tekst, glab = kopjes, gbar = streepje, card = kaartjes erop, chip = datumblok en accenten. */
+  .ix-gd { --g: var(--dark); --gfg: var(--ondark); --glab: var(--labdark); --gbar: var(--hl); --card: var(--mid); --cardfg: var(--onmid); --cardlab: var(--labmid); --chip: var(--hl); --onchip: var(--onhl); --gname: var(--gfg); }
+  .ix-gm { --g: var(--mid); --gfg: var(--onmid); --glab: var(--labmid); --gbar: var(--hl); --card: var(--dark); --cardfg: var(--ondark); --cardlab: var(--labdark); --chip: var(--hl); --onchip: var(--onhl); --gname: var(--gfg); }
+  .ix-gl { --g: var(--paper); --gfg: var(--ink); --glab: var(--lablight); --gbar: var(--hl); --card: var(--dark); --cardfg: var(--ondark); --cardlab: var(--labdark); --chip: var(--hl); --onchip: var(--onhl); --gname: var(--gfg); }
+  .ix-gb { --g: var(--brand); --gfg: var(--onbrand); --glab: var(--labbrand); --gbar: var(--barbrand); --card: var(--dark); --cardfg: var(--ondark); --cardlab: var(--labdark); --chip: var(--chipbrand); --onchip: var(--onchipbrand); --gname: var(--namebrand); }
+  .ix-gh { --g: var(--hl); --gfg: var(--onhl); --glab: var(--onhl); --gbar: var(--barhl); --card: var(--dark); --cardfg: var(--ondark); --cardlab: var(--labdark); --chip: var(--dark); --onchip: var(--ondark); --gname: var(--gfg); }
+
   .ix-slide { position: absolute; inset: 0; opacity: 0; transition: opacity .9s cubic-bezier(.2,.7,.2,1);
-              font-family: "Work Sans", "Segoe UI", Arial, sans-serif; font-weight: 300; color: #fff; overflow: hidden; }
+              font-family: var(--body); font-weight: var(--bodyw); color: var(--gfg, #fff); background: var(--g, #06272E); overflow: hidden; }
   .ix-slide.on { opacity: 1; }
   .ix-slide.out { opacity: 0; transition-delay: .25s; }
-  .ix-kop { font-family: "Intermix Kop", "Montserrat", "Segoe UI", Arial, sans-serif; font-weight: 700; line-height: 1; }
+  .ix-kop { font-family: var(--kop); font-weight: var(--kopw); line-height: 1; }
 
   /* Binnenkomst: elementen schuiven na elkaar omhoog in beeld */
   .ix-a { opacity: 0; transform: translateY(4cqh); }
@@ -21,54 +58,52 @@
   .ix-slide.out .ix-a { animation: ixOut .5s ease-in forwards; animation-delay: 0s; }
   @keyframes ixUp { to { opacity: 1; transform: none; } }
   @keyframes ixOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-2cqh); } }
-  .ix-bar { height: .9cqh; width: 9cqw; border-radius: 1cqh; background: #FE931F; transform: scaleX(0); transform-origin: left; }
+  .ix-bar { height: .9cqh; width: 9cqw; border-radius: 1cqh; background: var(--gbar); transform: scaleX(0); transform-origin: left; }
   .ix-slide.on .ix-bar { animation: ixGrow .9s cubic-bezier(.2,.7,.2,1) forwards; animation-delay: calc(var(--d, 0) * .14s + .5s); }
   @keyframes ixGrow { to { transform: scaleX(1); } }
   .ix-kb { animation: ixKb var(--dur, 12s) linear forwards; transform-origin: 60% 50%; }
   @keyframes ixKb { from { transform: scale(1.03); } to { transform: scale(1.14); } }
-  .ix-progress { position: absolute; left: 0; bottom: 0; height: .5cqh; width: 100%; background: #00AEC7; transform: scaleX(0); transform-origin: left; opacity: .9; }
+  .ix-progress { position: absolute; left: 0; bottom: 0; height: .5cqh; width: 100%; background: var(--glab); transform: scaleX(0); transform-origin: left; opacity: .9; }
   .ix-slide.on .ix-progress { animation: ixGrowLin var(--dur, 12s) linear forwards; }
   @keyframes ixGrowLin { to { transform: scaleX(1); } }
 
   /* Balk onderin met logo, klok en weer */
   .ix-foot { position: absolute; left: 6cqw; right: 6cqw; bottom: 5cqh; display: flex; align-items: center; justify-content: space-between; }
   .ix-foot img { height: 4.6cqh; }
-  .ix-foot .ix-now { display: flex; align-items: center; gap: 1.6cqw; font-size: 2.2cqw; font-weight: 400; }
+  .ix-foot .ix-now { display: flex; align-items: center; gap: 1.6cqw; font-size: 2.2cqw; font-weight: 400; color: var(--gfg); }
   .ix-foot .ix-now svg { width: 3.2cqw; height: 3.2cqw; }
-  .ix-light .ix-foot .ix-now { color: #06272E; }
-  .ix-light .ix-foot .ix-now svg [fill="#fff"] { fill: #B9C7CA; }
+  .ix-light .ix-foot .ix-now svg [fill="#fff"], .ix-light .ix-cur svg [fill="#fff"], .ix-light .ix-wx svg [fill="#fff"] { fill: #B9C7CA; }
+  .ix-p-ijzersterk .ix-foot img { height: 8cqh; margin-bottom: -1.6cqh; }
+  .ix-p-ezmix .ix-foot img { height: 5.6cqh; }
 
   /* Nieuws */
-  .ix-nieuws { background: #06272E; }
   .ix-nieuws .ix-photo { position: absolute; top: 0; bottom: 0; right: 0; width: 46%; overflow: hidden; }
   .ix-nieuws .ix-photo img { width: 100%; height: 100%; object-fit: cover; }
-  .ix-nieuws .ix-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #06272E 0%, rgba(6,39,46,0) 22%); }
+  .ix-nieuws .ix-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--g) 0%, transparent 22%); }
   .ix-nieuws .ix-body { position: absolute; left: 6cqw; top: 15cqh; width: 46cqw; }
   .ix-nieuws.ix-noimg .ix-body { width: 74cqw; }
-  .ix-label { font-size: 2.3cqw; color: #00AEC7; }
+  .ix-label { font-size: 2.3cqw; color: var(--glab); }
   .ix-title { font-size: 5.6cqw; margin-top: 3cqh; }
   .ix-noimg .ix-title { font-size: 6.6cqw; }
-  .ix-text { font-size: 2.2cqw; line-height: 1.45; margin-top: 4.5cqh; color: rgba(255,255,255,.88); white-space: pre-line; }
+  .ix-text { font-size: 2.2cqw; line-height: 1.45; margin-top: 4.5cqh; color: color-mix(in srgb, var(--gfg) 88%, transparent); white-space: pre-line; }
   .ix-nieuws .ix-bar { margin-top: 4.5cqh; }
   .ix-mark { position: absolute; right: -5cqw; bottom: -16cqh; height: 88cqh; opacity: .1; }
 
   /* Referentie */
-  .ix-referentie { background: #fff; color: #06272E; }
   .ix-referentie .ix-body { position: absolute; left: 6cqw; top: 13cqh; width: 58cqw; }
   .ix-referentie.ix-noimg .ix-body { width: 80cqw; }
-  .ix-quote-mark { font-size: 16cqw; line-height: .7; color: #00AEC7; height: 9cqw; }
-  .ix-quote { font-size: 3.7cqw; line-height: 1.12; margin-top: 2cqh; color: #06272E; }
-  .ix-who { margin-top: 5cqh; font-size: 2.2cqw; color: #333; }
-  .ix-who b { font-weight: 600; color: #06272E; }
-  .ix-who .ix-firm { color: #00AEC7; font-weight: 600; }
+  .ix-quote-mark { font-size: 16cqw; line-height: .7; color: var(--glab); height: 9cqw; }
+  .ix-quote { font-size: 3.7cqw; line-height: 1.12; margin-top: 2cqh; color: var(--gfg); }
+  .ix-who { margin-top: 5cqh; font-size: 2.2cqw; color: color-mix(in srgb, var(--gfg) 80%, transparent); }
+  .ix-who b { font-weight: 600; color: var(--gfg); }
+  .ix-who .ix-firm { color: var(--glab); font-weight: 600; }
   .ix-referentie .ix-circle { position: absolute; right: 7cqw; top: 50%; width: 26cqw; height: 26cqw; margin-top: -15cqw; border-radius: 50%;
-                               background: #F6F6F6; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+                               background: var(--paper2); overflow: hidden; display: flex; align-items: center; justify-content: center; }
   .ix-referentie .ix-circle img { width: 100%; height: 100%; object-fit: cover; }
   .ix-referentie .ix-circle.ix-logo img { width: 70%; height: 70%; object-fit: contain; }
-  .ix-referentie .ix-ring { position: absolute; right: 5cqw; top: 50%; width: 30cqw; height: 30cqw; margin-top: -17cqw; border-radius: 50%; border: .5cqw solid #00AEC7; opacity: .35; }
+  .ix-referentie .ix-ring { position: absolute; right: 5cqw; top: 50%; width: 30cqw; height: 30cqw; margin-top: -17cqw; border-radius: 50%; border: .5cqw solid var(--glab); opacity: .35; }
 
   /* Weer */
-  .ix-weer { background: #265566; }
   .ix-weer .ix-body { position: absolute; left: 6cqw; top: 13cqh; right: 6cqw; }
   .ix-weer .ix-cur { display: flex; align-items: center; gap: 3cqw; margin-top: 5cqh; }
   .ix-weer .ix-cur svg { width: 15cqw; height: 15cqw; }
@@ -76,7 +111,7 @@
   .ix-weer .ix-desc { font-size: 3cqw; font-weight: 400; }
   .ix-weer .ix-wind { font-size: 2cqw; opacity: .8; margin-top: 1.5cqh; }
   .ix-weer .ix-days { display: flex; gap: 2cqw; margin-top: 6cqh; }
-  .ix-weer .ix-day { background: #06272E; border-radius: 2cqw; padding: 2.4cqh 2cqw; width: 17cqw; display: flex; align-items: center; gap: 1.4cqw; }
+  .ix-weer .ix-day { background: var(--card); color: var(--cardfg); border-radius: 2cqw; padding: 2.4cqh 2cqw; width: 17cqw; display: flex; align-items: center; gap: 1.4cqw; }
   .ix-weer .ix-day svg { width: 5.4cqw; height: 5.4cqw; flex: none; }
   .ix-weer .ix-dn { font-size: 1.9cqw; font-weight: 600; }
   .ix-weer .ix-mm { font-size: 1.9cqw; margin-top: .6cqh; }
@@ -84,55 +119,51 @@
   .ix-weer .ix-credit { position: absolute; right: 6cqw; top: 6cqh; font-size: 1.1cqw; opacity: .55; }
 
   /* Afbeelding / video */
-  .ix-media { background: #06272E; }
   .ix-media img, .ix-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   .ix-media.ix-cover img, .ix-media.ix-cover video { object-fit: cover; }
 
   /* Welkom */
-  .ix-welkom { background: #06272E; }
   .ix-welkom .ix-body { position: absolute; left: 8cqw; top: 50%; transform: translateY(-50%); width: 76cqw; }
-  .ix-welkom .ix-hi { font-size: 4.4cqw; color: #00AEC7; }
+  .ix-welkom .ix-hi { font-size: 4.4cqw; color: var(--glab); }
   .ix-welkom .ix-name { font-size: 7.6cqw; font-weight: 800; margin-top: 2cqh; }
   .ix-welkom .ix-bar { margin-top: 5cqh; }
   .ix-welkom .ix-sub { font-size: 2.6cqw; margin-top: 4cqh; font-weight: 400; }
   .ix-welkom .ix-toplogo { position: absolute; left: 8cqw; top: 7cqh; height: 6.5cqh; z-index: 1; }
   .ix-welkom .ix-bg { position: absolute; inset: 0; }
   .ix-welkom .ix-bg img { width: 100%; height: 100%; object-fit: cover; }
-  .ix-welkom .ix-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(6,39,46,.94) 0%, rgba(6,39,46,.78) 48%, rgba(6,39,46,.35) 100%); }
+  .ix-welkom .ix-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--g) 94%, transparent) 0%, color-mix(in srgb, var(--g) 78%, transparent) 48%, color-mix(in srgb, var(--g) 35%, transparent) 100%); }
   .ix-welkom.ix-haslogo .ix-body { width: 50cqw; }
   .ix-guestlogo { position: absolute; right: 8cqw; top: 50%; width: 27cqw; height: 27cqw; margin-top: -13.5cqw; background: #fff; border-radius: 2cqw;
                   display: flex; align-items: center; justify-content: center; padding: 3.4cqw; box-sizing: border-box; }
   .ix-guestlogo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .ix-light .ix-guestlogo { box-shadow: 0 0 0 .15cqw rgba(0,0,0,.1); }
 
   /* Gedeeld: foto opzij, QR-code, datumblok */
   .ix-side { position: absolute; top: 0; bottom: 0; right: 0; width: 46%; overflow: hidden; }
   .ix-side img, .ix-side video { width: 100%; height: 100%; object-fit: cover; }
-  .ix-side::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--bgc, #06272E) 0%, rgba(0,0,0,0) 22%); }
+  .ix-side::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--g) 0%, transparent 22%); }
   .ix-qr { position: absolute; right: 6cqw; bottom: 15cqh; width: 15cqw; background: #fff; border-radius: 1.4cqw; padding: 1cqw 1cqw 1.4cqh;
            display: flex; flex-direction: column; align-items: center; gap: .6cqh; box-shadow: 0 1cqh 3cqh rgba(0,0,0,.18); }
   .ix-qr svg { width: 100%; height: auto; display: block; }
-  .ix-qr span { font-size: 1.25cqw; color: #06272E; font-weight: 500; text-align: center; line-height: 1.2; }
-  .ix-date { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; background: #FE931F; color: #06272E;
+  .ix-qr span { font-size: 1.25cqw; color: var(--ink); font-weight: 500; text-align: center; line-height: 1.2; }
+  .ix-date { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; background: var(--chip); color: var(--onchip);
              border-radius: 1.4cqw; padding: 1.4cqh 1.4cqw; min-width: 9cqw; box-sizing: border-box; }
-  .ix-date b { font-family: "Intermix Kop", "Segoe UI", Arial, sans-serif; font-size: 5cqw; line-height: 1; }
+  .ix-date b { font-family: var(--kop); font-size: 5cqw; line-height: 1; }
   .ix-date span { font-size: 1.7cqw; font-weight: 600; margin-top: .4cqh; }
   .ix-when { display: flex; align-items: center; gap: 2cqw; }
-  .ix-pill { font-size: 1.8cqw; padding: .8cqh 1.4cqw; border: .2cqw solid #00AEC7; color: #00AEC7; border-radius: 99px; font-weight: 500; }
-  .ix-meta { font-size: 2.2cqw; margin-top: 3cqh; color: #00AEC7; font-weight: 500; }
+  .ix-pill { font-size: 1.8cqw; padding: .8cqh 1.4cqw; border: .2cqw solid var(--glab); color: var(--glab); border-radius: 99px; font-weight: 500; }
+  .ix-meta { font-size: 2.2cqw; margin-top: 3cqh; color: var(--glab); font-weight: 500; }
 
   /* Evenement */
-  .ix-evenement { background: #06272E; }
   .ix-evenement .ix-body { position: absolute; left: 6cqw; top: 11cqh; width: 46cqw; }
   .ix-evenement.ix-wide .ix-body { width: 62cqw; }
   .ix-evenement .ix-title { margin-top: 4cqh; }
 
   /* Verjaardag */
-  .ix-verjaardag { background: #00AEC7; color: #06272E; }
   .ix-verjaardag .ix-body { position: absolute; left: 6cqw; top: 50%; transform: translateY(-58%); width: 56cqw; }
   .ix-verjaardag.ix-noimg .ix-body { width: 80cqw; }
-  .ix-verjaardag .ix-label { color: #06272E; }
-  .ix-verjaardag .ix-name { font-size: 8cqw; font-weight: 800; margin-top: 2.4cqh; color: #fff; }
-  .ix-verjaardag .ix-text { color: #06272E; }
+  .ix-verjaardag .ix-name { font-size: 8cqw; font-weight: 800; margin-top: 2.4cqh; color: var(--gname); }
+  .ix-verjaardag .ix-text { color: var(--gfg); }
   .ix-verjaardag .ix-bar { margin-top: 4cqh; }
   .ix-portrait { position: absolute; right: 8cqw; top: 50%; width: 28cqw; height: 28cqw; margin-top: -16cqw; border-radius: 50%; overflow: hidden;
                  border: .7cqw solid #fff; box-sizing: border-box; background: #fff; }
@@ -141,70 +172,63 @@
   @keyframes ixFall { from { transform: translateY(0) rotate(0); } to { transform: translateY(116cqh) rotate(600deg); } }
 
   /* Vacature */
-  .ix-vacature { background: #fff; color: #06272E; --bgc: #fff; }
   .ix-vacature .ix-body { position: absolute; left: 6cqw; top: 12cqh; width: 46cqw; }
   .ix-vacature.ix-wide .ix-body { width: 62cqw; }
-  .ix-vacature .ix-title { color: #06272E; }
   .ix-vacature .ix-bar { margin-top: 4cqh; }
   .ix-tekst .ix-bar { margin-top: 4.5cqh; }
   .ix-list { list-style: none; margin: 4cqh 0 0; padding: 0; }
   .ix-list li { font-size: 2.3cqw; margin-top: 1.6cqh; padding-left: 2.8cqw; position: relative; font-weight: 400; line-height: 1.3; }
-  .ix-list li::before { content: ""; position: absolute; left: 0; top: .45em; width: 1cqw; height: 1cqw; border-radius: 50%; background: #00AEC7; }
+  .ix-list li::before { content: ""; position: absolute; left: 0; top: .45em; width: 1cqw; height: 1cqw; border-radius: 50%; background: var(--glab); }
   .ix-light .ix-qr { box-shadow: 0 0 0 .15cqw rgba(6,39,46,.12); }
 
   /* Cijfers */
-  .ix-cijfers { background: #06272E; }
   .ix-cijfers .ix-body { position: absolute; left: 6cqw; right: 6cqw; top: 13cqh; }
   .ix-figs { display: flex; margin-top: 9cqh; }
-  .ix-fig { flex: 1; padding: 0 3cqw; border-left: .25cqw solid rgba(255,255,255,.14); min-width: 0; }
+  .ix-fig { flex: 1; padding: 0 3cqw; border-left: .25cqw solid color-mix(in srgb, var(--gfg) 14%, transparent); min-width: 0; }
   .ix-fig:first-child { padding-left: 0; border-left: 0; }
-  .ix-fig b { display: block; font-family: "Intermix Kop", "Segoe UI", Arial, sans-serif; font-weight: 700; font-size: 8.4cqw; line-height: 1; color: #00AEC7;
+  .ix-fig b { display: block; font-family: var(--kop); font-weight: var(--kopw); font-size: 8.4cqw; line-height: 1; color: var(--glab);
               font-variant-numeric: tabular-nums; white-space: nowrap; }
   .ix-fig span { display: block; font-size: 2.2cqw; margin-top: 2.4cqh; line-height: 1.3; }
 
   /* Agenda */
-  .ix-agenda { background: #265566; }
   .ix-agenda .ix-body { position: absolute; left: 6cqw; right: 6cqw; top: 10cqh; }
   .ix-rows { margin-top: 4.5cqh; display: flex; flex-direction: column; gap: 2cqh; }
-  .ix-row { display: flex; align-items: center; gap: 2.4cqw; background: #06272E; border-radius: 1.6cqw; padding: 1.6cqh 1.8cqw; }
+  .ix-row { display: flex; align-items: center; gap: 2.4cqw; background: var(--card); color: var(--cardfg); border-radius: 1.6cqw; padding: 1.6cqh 1.8cqw; }
   .ix-row .ix-date { min-width: 7.4cqw; padding: .9cqh 1cqw; }
   .ix-row .ix-date b { font-size: 3.2cqw; }
   .ix-row .ix-date span { font-size: 1.3cqw; }
-  .ix-row .ix-rt { font-family: "Intermix Kop", "Segoe UI", Arial, sans-serif; font-weight: 700; font-size: 2.6cqw; line-height: 1.1; }
-  .ix-row .ix-rm { font-size: 1.8cqw; color: #00AEC7; margin-top: .8cqh; font-weight: 500; }
-  .ix-row .ix-pill { margin-left: auto; font-size: 1.5cqw; }
+  .ix-row .ix-rt { font-family: var(--kop); font-weight: var(--kopw); font-size: 2.6cqw; line-height: 1.1; }
+  .ix-row .ix-rm { font-size: 1.8cqw; color: var(--cardlab); margin-top: .8cqh; font-weight: 500; }
+  .ix-row .ix-pill { margin-left: auto; font-size: 1.5cqw; border-color: var(--cardlab); color: var(--cardlab); }
 
   /* Aftellen */
-  .ix-aftellen { background: #06272E; }
   .ix-aftellen .ix-body { position: absolute; left: 6cqw; right: 6cqw; top: 12cqh; }
   .ix-count { display: flex; gap: 2cqw; margin-top: 7cqh; }
-  .ix-count > div { background: #265566; border-radius: 1.8cqw; width: 17cqw; padding: 3cqh 0 2.6cqh; text-align: center; }
-  .ix-count b { display: block; font-family: "Intermix Kop", "Segoe UI", Arial, sans-serif; font-weight: 700; font-size: 9cqw; line-height: 1; font-variant-numeric: tabular-nums; }
-  .ix-count span { display: block; font-size: 1.9cqw; margin-top: 1.4cqh; color: #00AEC7; font-weight: 500; }
-  .ix-count > div:first-child { background: #FE931F; color: #06272E; }
-  .ix-count > div:first-child span { color: #06272E; }
-  .ix-aftellen .ix-done { font-size: 7cqw; margin-top: 6cqh; color: #FE931F; }
+  .ix-count > div { background: var(--card); color: var(--cardfg); border-radius: 1.8cqw; width: 17cqw; padding: 3cqh 0 2.6cqh; text-align: center; }
+  .ix-count b { display: block; font-family: var(--kop); font-weight: var(--kopw); font-size: 9cqw; line-height: 1; font-variant-numeric: tabular-nums; }
+  .ix-count span { display: block; font-size: 1.9cqw; margin-top: 1.4cqh; color: var(--cardlab); font-weight: 500; }
+  .ix-count > div:first-child { background: var(--chip); color: var(--onchip); }
+  .ix-count > div:first-child span { color: var(--onchip); }
+  .ix-aftellen .ix-done { font-size: 7cqw; margin-top: 6cqh; color: var(--gbar); }
 
   /* Klok */
-  .ix-klok { background: #06272E; }
   .ix-klok .ix-body { position: absolute; left: 6cqw; top: 50%; transform: translateY(-58%); }
-  .ix-klok .ix-greet { font-size: 3cqw; color: #00AEC7; }
-  .ix-klok .ix-time { font-family: "Intermix Kop", "Segoe UI", Arial, sans-serif; font-weight: 800; font-size: 19cqw; line-height: .95; margin-top: 2cqh; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+  .ix-klok .ix-greet { font-size: 3cqw; color: var(--glab); }
+  .ix-klok .ix-time { font-family: var(--kop); font-weight: 800; font-size: 19cqw; line-height: .95; margin-top: 2cqh; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
   .ix-klok .ix-time i { font-style: normal; animation: ixBlink 2s steps(1) infinite; }
   @keyframes ixBlink { 50% { opacity: .25; } }
   .ix-klok .ix-day { font-size: 3cqw; margin-top: 2cqh; font-weight: 400; }
-  .ix-klok .ix-secs { height: .5cqh; width: 48cqw; background: rgba(255,255,255,.12); border-radius: 1cqh; margin-top: 4cqh; overflow: hidden; }
-  .ix-klok .ix-secs div { height: 100%; background: #FE931F; width: 0; transition: width .9s linear; }
+  .ix-klok .ix-secs { height: .5cqh; width: 48cqw; background: color-mix(in srgb, var(--gfg) 12%, transparent); border-radius: 1cqh; margin-top: 4cqh; overflow: hidden; }
+  .ix-klok .ix-secs div { height: 100%; background: var(--gbar); width: 0; transition: width .9s linear; }
   .ix-klok .ix-wx { position: absolute; right: 7cqw; top: 50%; transform: translateY(-50%); text-align: center; }
   .ix-klok .ix-wx svg { width: 17cqw; height: 17cqw; }
-  .ix-klok .ix-wx b { display: block; font-family: "Intermix Kop", "Segoe UI", Arial, sans-serif; font-size: 7cqw; }
+  .ix-klok .ix-wx b { display: block; font-family: var(--kop); font-size: 7cqw; }
   .ix-klok .ix-wx span { font-size: 2.2cqw; opacity: .8; }
 
   /* Fotomuur */
-  .ix-fotomuur { background: #06272E; }
   .ix-wall { position: absolute; left: 2cqw; right: 2cqw; top: 3.5cqh; bottom: 15cqh; display: grid; gap: 1cqw;
              grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 1fr 1fr; }
-  .ix-wall .ix-tile { position: relative; overflow: hidden; border-radius: 1.2cqw; background: #265566; }
+  .ix-wall .ix-tile { position: relative; overflow: hidden; border-radius: 1.2cqw; background: var(--card); }
   .ix-wall .ix-tile:first-child { grid-row: span 2; }
   .ix-wall .ix-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 1.2s ease; }
   .ix-wall.ix-n1 { grid-template-columns: 1fr; grid-template-rows: 1fr; }
@@ -216,107 +240,94 @@
   .ix-fotomuur .ix-foot img { display: none; }
 
   /* Vandaag */
-  .ix-vandaag { background: #265566; }
   .ix-vandaag .ix-body { position: absolute; left: 6cqw; right: 6cqw; top: 10cqh; }
   .ix-cards { display: flex; gap: 2cqw; margin-top: 6cqh; align-items: stretch; }
-  .ix-card { flex: 0 1 30cqw; background: #06272E; border-radius: 1.8cqw; padding: 3cqh 2cqw; min-width: 0; }
-  .ix-card h4 { margin: 0; font-size: 1.8cqw; font-weight: 500; color: #00AEC7; }
-  .ix-card .ix-big2 { font-family: "Intermix Kop", "Segoe UI", Arial, sans-serif; font-weight: 700; font-size: 2.7cqw; line-height: 1.12; margin-top: 2cqh; overflow-wrap: break-word; hyphens: auto;
+  .ix-card { flex: 0 1 30cqw; background: var(--card); color: var(--cardfg); border-radius: 1.8cqw; padding: 3cqh 2cqw; min-width: 0; }
+  .ix-card h4 { margin: 0; font-size: 1.8cqw; font-weight: 500; color: var(--cardlab); }
+  .ix-card .ix-big2 { font-family: var(--kop); font-weight: var(--kopw); font-size: 2.7cqw; line-height: 1.12; margin-top: 2cqh; overflow-wrap: break-word; hyphens: auto;
                      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .ix-card .ix-sm { font-size: 1.8cqw; margin-top: 1cqh; opacity: .85; }
   .ix-card svg { width: 8cqw; height: 8cqw; margin-top: 1cqh; }
-  .ix-card.ix-accent { background: #FE931F; color: #06272E; }
-  .ix-card.ix-accent h4 { color: #06272E; }
+  .ix-card.ix-accent { background: var(--chip); color: var(--onchip); }
+  .ix-card.ix-accent h4 { color: var(--onchip); }
 
   /* Live nieuws */
-  .ix-livenieuws { background: #06272E; }
-  .ix-livenieuws .ix-body { position: absolute; left: 6cqw; top: 11cqh; width: 46cqw; }
+  .ix-livenieuws .ix-body { position: absolute; left: 6cqw; top: 11cqh; bottom: 15cqh; width: 46cqw; overflow: hidden; }
+  .ix-livenieuws .ix-text { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
   .ix-livenieuws .ix-title { font-size: 4.2cqw; line-height: 1.08; }
   .ix-livenieuws.ix-wide .ix-body { width: 80cqw; }
-  .ix-livenieuws .ix-more { margin-top: 5cqh; border-top: .2cqw solid rgba(255,255,255,.14); padding-top: 2.4cqh; }
-  .ix-livenieuws .ix-more div { font-size: 1.9cqw; margin-top: 1.2cqh; padding-left: 2cqw; position: relative; color: rgba(255,255,255,.85); }
-  .ix-livenieuws .ix-more div::before { content: ""; position: absolute; left: 0; top: .5em; width: .8cqw; height: .8cqw; border-radius: 50%; background: #FE931F; }
+  .ix-livenieuws .ix-more { margin-top: 5cqh; border-top: .2cqw solid color-mix(in srgb, var(--gfg) 14%, transparent); padding-top: 2.4cqh; }
+  .ix-livenieuws .ix-more div { font-size: 1.9cqw; margin-top: 1.2cqh; padding-left: 2cqw; position: relative; color: color-mix(in srgb, var(--gfg) 85%, transparent); }
+  .ix-livenieuws .ix-more div::before { content: ""; position: absolute; left: 0; top: .5em; width: .8cqw; height: .8cqw; border-radius: 50%; background: var(--gbar); }
   .ix-livenieuws .ix-credit { position: absolute; left: 6cqw; top: 5cqh; font-size: 1.4cqw; opacity: .6; }
   .ix-counter { font-family: "Segoe UI", Arial, sans-serif; position: absolute; right: 2cqw; bottom: 2cqh; font-size: 1.4cqw; color: rgba(255,255,255,.75); background: rgba(6,39,46,.6); padding: .6cqh 1cqw; border-radius: 99px; z-index: 5; }
 
   /* Kalender */
-  .ix-kalender { background: #06272E; }
   .ix-kalender .ix-body { position: absolute; left: 6cqw; top: 13cqh; width: 44cqw; }
-  .ix-kalender .ix-week { font-family: "Intermix Kop", "Segoe UI", Arial, sans-serif; font-weight: 800; font-size: 17cqw; line-height: .9; margin-top: 1cqh; font-variant-numeric: tabular-nums; }
+  .ix-kalender .ix-week { font-family: var(--kop); font-weight: 800; font-size: 17cqw; line-height: .9; margin-top: 1cqh; font-variant-numeric: tabular-nums; }
   .ix-kalender .ix-day { font-size: 2.6cqw; margin-top: 3cqh; }
-  .ix-kalender .ix-sm { font-size: 1.9cqw; color: rgba(255,255,255,.7); margin-top: 1cqh; }
-  .ix-kalender .ix-pill2 { display: inline-block; margin-top: 4cqh; background: #FE931F; color: #06272E; font-weight: 600; font-size: 2cqw; padding: 1cqh 1.8cqw; border-radius: 99px; }
-  .ix-month { position: absolute; right: 6cqw; top: 13cqh; width: 38cqw; background: #265566; border-radius: 1.8cqw; padding: 3cqh 2cqw 2.6cqh; }
+  .ix-kalender .ix-sm { font-size: 1.9cqw; color: color-mix(in srgb, var(--gfg) 70%, transparent); margin-top: 1cqh; }
+  .ix-kalender .ix-pill2 { display: inline-block; margin-top: 4cqh; background: var(--chip); color: var(--onchip); font-weight: 600; font-size: 2cqw; padding: 1cqh 1.8cqw; border-radius: 99px; }
+  .ix-month { position: absolute; right: 6cqw; top: 13cqh; width: 38cqw; background: var(--card); color: var(--cardfg); border-radius: 1.8cqw; padding: 3cqh 2cqw 2.6cqh; }
   .ix-month h4 { margin: 0 0 2cqh; font-size: 2.2cqw; font-weight: 600; }
   .ix-month .ix-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: .6cqh .4cqw; text-align: center; font-size: 1.7cqw; font-variant-numeric: tabular-nums; }
-  .ix-month .ix-grid .h { color: #00AEC7; font-weight: 600; font-size: 1.4cqw; }
+  .ix-month .ix-grid .h { color: var(--cardlab); font-weight: 600; font-size: 1.4cqw; }
   .ix-month .ix-grid span { padding: .7cqh 0; border-radius: 99px; }
-  .ix-month .ix-grid .we { color: rgba(255,255,255,.45); }
-  .ix-month .ix-grid .hol { color: #FE931F; font-weight: 600; }
-  .ix-month .ix-grid .now { background: #FE931F; color: #06272E; font-weight: 700; }
-  .ix-month .ix-next { margin-top: 2.4cqh; padding-top: 2cqh; border-top: .15cqw solid rgba(255,255,255,.14); font-size: 1.7cqw; color: rgba(255,255,255,.85); }
+  .ix-month .ix-grid .we { color: color-mix(in srgb, var(--cardfg) 45%, transparent); }
+  .ix-month .ix-grid .hol { color: var(--hl); font-weight: 600; }
+  .ix-month .ix-grid .now { background: var(--hl); color: var(--onhl); font-weight: 700; }
+  .ix-month .ix-next { margin-top: 2.4cqh; padding-top: 2cqh; border-top: .15cqw solid color-mix(in srgb, var(--cardfg) 14%, transparent); font-size: 1.7cqw; color: color-mix(in srgb, var(--cardfg) 85%, transparent); }
 
   /* Daglicht */
-  .ix-daglicht { background: #265566; }
   .ix-daglicht .ix-body { position: absolute; left: 6cqw; top: 11cqh; right: 6cqw; }
   .ix-arc { position: absolute; left: 10cqw; right: 10cqw; top: 30cqh; height: 34cqh; }
   .ix-arc svg { width: 100%; height: 100%; overflow: visible; }
   .ix-sunfigs { position: absolute; left: 6cqw; right: 6cqw; bottom: 15cqh; display: flex; justify-content: space-between; }
   .ix-sunfigs div { text-align: center; min-width: 20cqw; }
-  .ix-sunfigs b { display: block; font-family: "Intermix Kop", "Segoe UI", Arial, sans-serif; font-size: 5cqw; line-height: 1; font-variant-numeric: tabular-nums; }
-  .ix-sunfigs span { display: block; font-size: 1.8cqw; color: #00AEC7; margin-top: 1cqh; }
-  .ix-sunfigs .mid b { color: #FE931F; }
-  .ix-sunfigs .mid em { display: block; font-style: normal; font-size: 1.6cqw; color: rgba(255,255,255,.75); margin-top: .6cqh; }
+  .ix-sunfigs b { display: block; font-family: var(--kop); font-size: 5cqw; line-height: 1; font-variant-numeric: tabular-nums; }
+  .ix-sunfigs span { display: block; font-size: 1.8cqw; color: var(--glab); margin-top: 1cqh; }
+  .ix-sunfigs .mid b { color: var(--gbar); }
+  .ix-sunfigs .mid em { display: block; font-style: normal; font-size: 1.6cqw; color: color-mix(in srgb, var(--gfg) 75%, transparent); margin-top: .6cqh; }
 
   /* Feestdag */
-  .ix-feestdag { background: #00AEC7; color: #06272E; }
   .ix-feestdag .ix-body { position: absolute; left: 6cqw; top: 50%; transform: translateY(-58%); width: 62cqw; }
-  .ix-feestdag .ix-label { color: #06272E; font-weight: 600; }
+  .ix-feestdag .ix-label { font-weight: 600; }
   .ix-feestdag .ix-big { font-size: 7.4cqw; line-height: 1.02; margin-top: 2.6cqh; }
-  .ix-feestdag .ix-text { color: #06272E; font-size: 2.6cqw; }
+  .ix-feestdag .ix-text { color: var(--gfg); font-size: 2.6cqw; }
   .ix-feestdag .ix-date { position: absolute; right: 8cqw; top: 50%; transform: translateY(-60%) rotate(-4deg); padding: 3cqh 3cqw; border-radius: 2cqw; min-width: 18cqw; }
   .ix-feestdag .ix-date b { font-size: 10cqw; }
   .ix-feestdag .ix-date span { font-size: 2.6cqw; }
   .ix-feestdag .ix-also { margin-top: 3cqh; font-size: 1.9cqw; }
 
   /* Weekend */
-  .ix-weekend { background: #FE931F; color: #06272E; }
   .ix-weekend .ix-body { position: absolute; left: 6cqw; top: 14cqh; }
-  .ix-weekend .ix-label { color: #06272E; font-weight: 600; }
+  .ix-weekend .ix-label { font-weight: 600; }
   .ix-weekend .ix-big { font-size: 9cqw; line-height: 1; margin-top: 2cqh; }
-  .ix-weekend .ix-text { color: #06272E; font-size: 2.4cqw; margin-top: 3cqh; }
+  .ix-weekend .ix-text { color: var(--gfg); font-size: 2.4cqw; margin-top: 3cqh; }
   .ix-wkdays { position: absolute; right: 6cqw; bottom: 16cqh; display: flex; gap: 1.6cqw; }
-  .ix-wkdays > div { background: #06272E; color: #fff; border-radius: 1.8cqw; padding: 2.4cqh 2cqw; width: 17cqw; text-align: center; }
-  .ix-wkdays h4 { margin: 0; font-size: 2cqw; font-weight: 600; color: #00AEC7; }
+  .ix-wkdays > div { background: var(--card); color: var(--cardfg); border-radius: 1.8cqw; padding: 2.4cqh 2cqw; width: 17cqw; text-align: center; }
+  .ix-wkdays h4 { margin: 0; font-size: 2cqw; font-weight: 600; color: var(--cardlab); }
   .ix-wkdays svg { width: 9cqw; height: 9cqw; margin: 1cqh auto 0; display: block; }
-  .ix-wkdays b { font-family: "Intermix Kop", "Segoe UI", Arial, sans-serif; font-size: 3.4cqw; }
+  .ix-wkdays b { font-family: var(--kop); font-size: 3.4cqw; }
   .ix-wkdays span { display: block; font-size: 1.5cqw; opacity: .8; margin-top: .4cqh; }
 
   /* Wist je dat */
-  .ix-weetje { background: #fff; color: #06272E; }
   .ix-weetje .ix-body { position: absolute; left: 6cqw; top: 50%; transform: translateY(-58%); width: 80cqw; }
   .ix-weetje.ix-hasimg .ix-body { width: 44cqw; }
-  .ix-weetje .ix-label { color: #FE931F; font-weight: 600; font-size: 2.8cqw; }
+  .ix-weetje .ix-label { color: var(--gbar); font-weight: 600; font-size: 2.8cqw; }
   .ix-weetje .ix-big { font-size: 4.6cqw; line-height: 1.12; margin-top: 3cqh; }
   .ix-weetje.ix-hasimg .ix-big { font-size: 3.8cqw; }
-  .ix-weetje .ix-side { --bgc: #fff; }
   .ix-dots { display: flex; gap: .8cqw; margin-top: 4cqh; }
-  .ix-dots i { width: 1cqw; height: 1cqw; border-radius: 50%; background: rgba(6,39,46,.15); }
-  .ix-dots i.on { background: #00AEC7; }
+  .ix-dots i { width: 1cqw; height: 1cqw; border-radius: 50%; background: color-mix(in srgb, var(--gfg) 15%, transparent); }
+  .ix-dots i.on { background: var(--glab); }
 
   /* Tekst */
-  .ix-tekst { background: #06272E; }
-  .ix-tekst.ix-blauw { background: #00AEC7; color: #06272E; }
-  .ix-tekst.ix-oranje { background: #FE931F; color: #06272E; }
-  .ix-tekst.ix-wit { background: #fff; color: #06272E; }
   .ix-tekst .ix-body { position: absolute; left: 6cqw; top: 50%; transform: translateY(-58%); width: 80cqw; }
   .ix-tekst.ix-hasqr .ix-body { width: 62cqw; }
   .ix-tekst .ix-big { font-size: 6.4cqw; margin-top: 3cqh; line-height: 1.05; }
-  .ix-tekst.ix-blauw .ix-label, .ix-tekst.ix-oranje .ix-label { color: #fff; }
-  .ix-tekst.ix-oranje .ix-bar { background: #fff; }
   .ix-tekst .ix-text { color: inherit; opacity: .9; }
-  .ix-tekst.ix-blauw .ix-mark, .ix-tekst.ix-oranje .ix-mark { opacity: .16; }
-  `;
+  .ix-gb .ix-mark, .ix-gh .ix-mark { opacity: .16; }
+`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   // ---------- Hulpjes ----------
@@ -561,7 +572,7 @@
   // ---------- Balk onderin ----------
   function foot(light) {
     const f = h('div', 'ix-foot');
-    f.appendChild(img(IX.asset + (light ? 'logo-kleur.png' : 'logo-wit.png')));
+    f.appendChild(img(IX.asset + (light ? 'logo-kleur.png' : 'logo-wit.png'), 'ix-logo'));
     const now = h('div', 'ix-now');
     const w = IX.weather(window.WEATHER);
     const clock = h('span');
@@ -655,7 +666,7 @@
     const el = h('div', 'ix-slide ix-welkom' + (s.logo ? ' ix-haslogo' : ''));
     if (s.foto) { const bg = h('div', 'ix-bg'); bg.appendChild(img(IX.file(s.foto), 'ix-kb')); el.appendChild(bg); }
     else el.appendChild(img(IX.asset + 'icoon-wit.png', 'ix-mark'));
-    el.appendChild(img(IX.asset + 'logo-wit.png', 'ix-toplogo'));
+    el.appendChild(img(IX.asset + 'logo-wit.png', 'ix-toplogo ix-logo'));
     const b = h('div', 'ix-body');
     b.appendChild(anim(txt('div', 'ix-kop ix-hi', s.kop || 'Welkom,'), 0));
     const n = anim(txt('div', 'ix-kop ix-name', s.naam || 'Naam van de bezoeker'), 1); b.appendChild(n);
@@ -687,7 +698,7 @@
 
   T.verjaardag = function (s) {
     const el = h('div', 'ix-slide ix-verjaardag' + (s.afbeelding ? '' : ' ix-noimg'));
-    const conf = h('div', 'ix-confetti'), colors = ['#FE931F', '#fff', '#06272E', '#265566'];
+    const conf = h('div', 'ix-confetti'), colors = ['var(--hl)', 'var(--paper)', 'var(--dark)', 'var(--mid)'];
     for (let i = 0; i < 26; i++) {
       const c = h('i'); c.style.left = (Math.random() * 100) + '%'; c.style.background = colors[i % 4];
       c.style.animationDuration = (5 + Math.random() * 5) + 's'; c.style.animationDelay = (-Math.random() * 8) + 's'; conf.appendChild(c);
@@ -1021,10 +1032,10 @@
     // boog met de zon op de plek van nu
     const f = Math.max(0, Math.min(1, (now - t.op) / (t.onder - t.op))), a = Math.PI * (1 - f);
     const cx = 500 + 460 * Math.cos(a), cy = 300 - 260 * Math.sin(a), up = now > t.op && now < t.onder;
-    const arc = h('div', 'ix-arc', '<svg viewBox="0 0 1000 320" preserveAspectRatio="none"><path d="M40 300 A460 260 0 0 1 960 300" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="3" stroke-dasharray="10 12"/>' +
-      '<path d="M40 300 A460 260 0 0 1 ' + cx.toFixed(1) + ' ' + cy.toFixed(1) + '" fill="none" stroke="#FE931F" stroke-width="5"/>' +
-      '<line x1="0" y1="300" x2="1000" y2="300" stroke="rgba(255,255,255,.35)" stroke-width="2"/>' +
-      '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="22" fill="' + (up ? '#FE931F' : 'rgba(255,255,255,.4)') + '"/></svg>');
+    const arc = h('div', 'ix-arc', '<svg viewBox="0 0 1000 320" preserveAspectRatio="none"><path d="M40 300 A460 260 0 0 1 960 300" fill="none" style="stroke:color-mix(in srgb, var(--gfg) 25%, transparent)" stroke-width="3" stroke-dasharray="10 12"/>' +
+      '<path d="M40 300 A460 260 0 0 1 ' + cx.toFixed(1) + ' ' + cy.toFixed(1) + '" fill="none" style="stroke:var(--gbar)" stroke-width="5"/>' +
+      '<line x1="0" y1="300" x2="1000" y2="300" style="stroke:color-mix(in srgb, var(--gfg) 35%, transparent)" stroke-width="2"/>' +
+      '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="22" style="fill:' + (up ? 'var(--gbar)' : 'color-mix(in srgb, var(--gfg) 40%, transparent)') + '"/></svg>');
     el.appendChild(anim(arc, 2));
     const figs = h('div', 'ix-sunfigs');
     const fig = (v, l, cls, extra) => { const d = h('div', cls || ''); d.appendChild(txt('b', '', v)); d.appendChild(txt('span', '', l)); if (extra) d.appendChild(txt('em', '', extra)); return d; };
@@ -1109,6 +1120,45 @@
   // Losse PowerPoint-dia in een lijst (bijv. in het voorbeeld): de eerste dia tonen
   T.powerpoint = function (s) { const x = IX.expandPP(s)[0]; return x ? T.media(x) : null; };
 
+  // ---------- Kleurpaletten ----------
+  // Per dia (of per map) een merk en een uitvoering. De kleuren staan als rollen in de CSS (.ix-p-<merk>),
+  // de uitvoering kiest de ondergrond (.ix-g<d|m|l|b|h>). Zonder keuze: Intermix en de ondergrond van het sjabloon.
+  IX.palettes = {
+    intermix: { naam: 'Intermix', mark: true, kleuren: ['#06272E', '#265566', '#00AEC7', '#FE931F', '#F6F6F6'],
+                logo: { d: 'logo-wit.png', m: 'logo-wit.png', l: 'logo-kleur.png', b: 'logo-wit.png', h: 'logo-wit.png' } },
+    pimmix: { naam: 'Pimmix', kleuren: ['#160C3B', '#522AC1', '#34D2DB', '#EF3E7B', '#ECC858'],
+              logo: { d: 'logo-pimmix-wit.png', m: 'logo-pimmix-wit.png', l: 'logo-pimmix-kleur.png', b: 'logo-pimmix-wit.png', h: 'logo-pimmix-wit.png' } },
+    ezmix: { naam: 'EZ-Mix', kleuren: ['#000000', '#00A9C6', '#D43A1E', '#F4F4F4'],
+             logo: { d: 'logo-ezmix-wit.png', m: 'logo-ezmix-wit.png', l: 'logo-ezmix-kleur.png', b: 'logo-ezmix-kleur.png', h: 'logo-ezmix-helewit.png' } },
+    ijzersterk: { naam: 'IJzersterk', kleuren: ['#282961', '#ED722C', '#1D1D1B', '#F6F6F6'],
+                  logo: { d: 'logo-ijzersterk-oranje.png', m: 'logo-ijzersterk-oranje.png', l: 'logo-ijzersterk-kleur.png', b: 'logo-ijzersterk-wit.png', h: 'logo-ijzersterk-wit.png' } }
+  };
+  // Uitvoeringen die je kunt kiezen. Leeg = zoals het sjabloon.
+  IX.variants = { donker: 'd', licht: 'l', kleur: 'b' };
+  const KIND = { weer: 'm', agenda: 'm', vandaag: 'm', daglicht: 'm', referentie: 'l', vacature: 'l', weetje: 'l', verjaardag: 'b', feestdag: 'b', weekend: 'h' };
+  IX.baseKind = s => s.type === 'tekst' ? ({ blauw: 'b', oranje: 'h', wit: 'l' }[s.kleur] || 'd') : (KIND[s.type] || 'd');
+  // Stijl van de map, ingevuld door IX.arrange (of IX.inherit in de editor)
+  IX.folderStyle = new WeakMap();
+  IX.inherit = function (doc) {
+    const ms = (doc && doc.mappen) || [], ids = ms.map(m => m.id);
+    ((doc && doc.dias) || []).forEach(s => { const m = ms[Math.max(0, ids.indexOf(s.map))]; if (m) IX.folderStyle.set(s, m); });
+  };
+  IX.styleOf = function (s) {
+    const f = IX.folderStyle.get(s._pp || s) || {};
+    const palet = IX.palettes[s.palet] ? s.palet : IX.palettes[f.palet] ? f.palet : 'intermix';
+    const v = s.uitvoering || f.uitvoering;
+    return { palet, kind: IX.variants[v] || IX.baseKind(s) };
+  };
+  IX.applyStyle = function (el, s) {
+    const st = IX.styleOf(s), P = IX.palettes[st.palet];
+    el.classList.remove('ix-light');
+    el.classList.add('ix-g' + st.kind);
+    if (st.kind === 'l') el.classList.add('ix-light');
+    if (st.palet !== 'intermix') el.classList.add('ix-p-' + st.palet);
+    el.querySelectorAll('img.ix-logo').forEach(i => { i.src = IX.asset + P.logo[st.kind]; });
+    el.querySelectorAll('img.ix-mark').forEach(i => { if (!P.mark) i.remove(); else i.src = IX.asset + (st.kind === 'l' ? 'icoon.png' : 'icoon-wit.png'); });
+  };
+
   IX.types = {
     nieuws: 'Nieuws', evenement: 'Evenement', verjaardag: 'Verjaardag', welkom: 'Welkom', vacature: 'Vacature',
     cijfers: 'Cijfers', agenda: 'Agenda', tekst: 'Tekst', aftellen: 'Aftellen', klok: 'Klok', fotomuur: 'Fotomuur', vandaag: 'Vandaag',
@@ -1138,6 +1188,7 @@
     const dias = (doc && doc.dias) || [];
     const mappen = doc && doc.mappen && doc.mappen.length ? doc.mappen : [{ id: '', naam: '' }];
     const ids = mappen.map(m => m.id), out = [];
+    IX.inherit(doc);
     mappen.forEach(m => {
       if (m.aan === false || !IX.forTv(m.tvs, tv)) return;
       if (onlyFolders && onlyFolders.length && onlyFolders.indexOf(m.id) < 0) return;
@@ -1184,6 +1235,7 @@
       if (!r) { if (++skips > slides.length) { skips = 0; timer = setTimeout(next, 30000); } else timer = setTimeout(() => next(dir), 0); return; }
       skips = 0;
       const el = r.el;
+      IX.applyStyle(el, s);
       el.style.setProperty('--dur', (r.seconds || 12) + 's');
       if (r.seconds) el.appendChild(h('div', 'ix-progress'));
       stage.appendChild(el);

@@ -67,7 +67,7 @@ static partial class IntermixTV
         Log("Editor geopend: " + url);
         if (edge == null) { OpenPath(url); return; }
         string profile = Path.Combine(Dir, "edge-editor");
-        Process.Start(new ProcessStartInfo(edge, "--app=\"" + url + "\" --window-size=1500,960 --no-first-run --user-data-dir=\"" + profile + "\"") { UseShellExecute = false, WorkingDirectory = Dir });
+        Process.Start(new ProcessStartInfo(edge, "--app=\"" + url + "\" --window-size=1600,1000 --no-first-run --user-data-dir=\"" + profile + "\"") { UseShellExecute = false, WorkingDirectory = Dir });
     }
 
     static readonly Dictionary<string, string> Mime = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -121,7 +121,7 @@ static partial class IntermixTV
                     Api(s, method, path, qs, len);
                     return;
                 }
-                if ((path == "/editor.html" || path == "/instellingen.html") && !authed) { Send(s, 403, "text/plain", "Open dit via het Intermix TV-icoon."); return; }
+                if ((path == "/editor.html" || path == "/editor-oud.html" || path == "/instellingen.html") && !authed) { Send(s, 403, "text/plain", "Open dit via het Intermix TV-icoon."); return; }
 
                 string file = null;
                 if (path.StartsWith("/fotofeed/"))

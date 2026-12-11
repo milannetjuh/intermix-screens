@@ -15,6 +15,7 @@ copy /y IntermixTV.exe "%DOEL%\" >nul
 copy /y player.html "%DOEL%\" >nul
 copy /y slides.js "%DOEL%\" >nul
 copy /y editor.html "%DOEL%\" >nul
+copy /y editor-oud.html "%DOEL%\" >nul
 copy /y instellingen.html "%DOEL%\" >nul
 copy /y logo-kleur.png "%DOEL%\" >nul
 copy /y icoon.png "%DOEL%\" >nul
