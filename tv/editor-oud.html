@@ -676,7 +676,7 @@ document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
 });
 async function save() {
   try {
-    await api('/api/dias', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ versie: 2, mappen: doc.mappen, dias: doc.dias }, null, 2) });
+    await api('/api/dias', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ versie: 2 }, doc.volgorde ? { volgorde: doc.volgorde } : {}, { mappen: doc.mappen, dias: doc.dias }), null, 2) });
     setDirty(false); toast(TV ? 'Opgeslagen. Binnen een minuut op ' + TV + '.' : 'Opgeslagen. Binnen een minuut op de tv\'s.');
     loadTvs();
   } catch (e) { toast('Opslaan mislukt: ' + e.message, true); }

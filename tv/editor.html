@@ -317,7 +317,9 @@ function setDirty(d) { dirty = d; if (d) noteChange(); $('save').disabled = !d; 
 // ---------- Ongedaan maken ----------
 // Vlak voor elke reeks wijzigingen wordt de toestand bewaard (maximaal 60 stappen terug)
 let undoStack = [], lastSnap = null, snapTimer = null, restoring = false, savedSnap = null;
-const snap = () => JSON.stringify({ mappen: doc.mappen, dias: doc.dias });
+const snap = () => JSON.stringify({ mappen: doc.mappen, dias: doc.dias, volgorde: doc.volgorde || '' });
+// Instellingen van de hele afspeellijst die mee moeten bij opslaan, ongedaan maken en geschiedenis
+const setOrder = (o) => { if (o && o.volgorde) doc.volgorde = o.volgorde; else delete doc.volgorde; };
 function resetUndo() { undoStack = []; clearTimeout(snapTimer); snapTimer = null; lastSnap = snap(); savedSnap = dirty ? null : lastSnap; $('undo').disabled = true; }
 function noteChange() {
   if (restoring || lastSnap === null) return;
@@ -328,7 +330,7 @@ function undo() {
   if (!undoStack.length) return;
   clearTimeout(snapTimer); snapTimer = null;
   const prev = undoStack.pop(), o = JSON.parse(prev);
-  restoring = true; doc.mappen = o.mappen; doc.dias = o.dias; lastSnap = prev; setDirty(prev !== savedSnap); restoring = false;
+  restoring = true; doc.mappen = o.mappen; doc.dias = o.dias; setOrder(o); lastSnap = prev; setDirty(prev !== savedSnap); restoring = false;
   $('undo').disabled = !undoStack.length;
   if (selFolder && !folder(selFolder)) selFolder = null;
   sel = Math.max(0, Math.min(sel, doc.dias.length - 1));
@@ -1117,7 +1119,7 @@ function clean(o) { const c = Object.assign({}, o); delete c._periode; delete c.
 async function save(force) {
   try {
     const q = '/api/dias?versie=' + encodeURIComponent(ver ? ver.versie : '') + (force ? '&forceer=1' : '');
-    const r = await fetch(withTv(q), { method: 'POST', cache: 'no-store', headers: { 'X-Token': TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify({ versie: 2, mappen: doc.mappen.map(clean), dias: doc.dias.map(clean) }, null, 2) });
+    const r = await fetch(withTv(q), { method: 'POST', cache: 'no-store', headers: { 'X-Token': TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ versie: 2 }, doc.volgorde ? { volgorde: doc.volgorde } : {}, { mappen: doc.mappen.map(clean), dias: doc.dias.map(clean) }), null, 2) });
     if (r.status === 409) { conflict(await r.json()); return; }
     if (!r.ok) throw new Error(await r.text() || r.statusText);
     ver = await r.json(); otherSaved = false; savedSnap = snap();
@@ -1186,7 +1188,7 @@ async function openHistory() {
         if (dirty && !confirm('Je wijzigingen staan nog niet op de tv. Toch deze versie terugzetten?')) return;
         try {
           const d = await (await api('/api/geschiedenis?bestand=' + encodeURIComponent(h.bestand))).json();
-          const o = normalize(d); doc.mappen = o.mappen; doc.dias = o.dias;
+          const o = normalize(d); doc.mappen = o.mappen; doc.dias = o.dias; setOrder(o);
           sel = 0; selFolder = null; setDirty(true); $('history').classList.add('hidden');
           renderList(); renderPanel(); preview();
           toast('De versie van ' + whenText(h.tijd) + ' staat klaar. Klik Op de tv zetten om hem terug te zetten.');
