@@ -1,6 +1,7 @@
 @echo off
 rem Installeert IntermixTV voor de ingelogde gebruiker. Geen beheerdersrechten nodig.
-rem   installeer.cmd          -> tv-pc: diavoorstelling als screensaver (plus instellingen en editor)
+rem   installeer.cmd          -> vraagt: tv-scherm of dia's maken (zo start de snelkoppeling "Intermix TV installeren")
+rem   installeer.cmd tv       -> tv-pc: diavoorstelling als screensaver (plus instellingen en editor)
 rem   installeer.cmd editor   -> pc van marketing: alleen de editor, geen diavoorstelling
 rem - Kopieert de bestanden naar %USERPROFILE%\IntermixTV
 rem - Zet een snelkoppeling in Opstarten, zodat het na het inloggen vanzelf start
@@ -9,6 +10,24 @@ setlocal
 set "DOEL=%USERPROFILE%\IntermixTV"
 set "ROL=tv"
 if /i "%~1"=="editor" set "ROL=editor"
+if /i "%~1"=="tv" goto gekozen
+if /i "%~1"=="editor" goto gekozen
+rem Zonder keuze (via de snelkoppeling "Intermix TV installeren"): vragen wat deze pc doet
+title Intermix TV installeren
+echo.
+echo   Intermix TV installeren
+echo   -----------------------
+echo.
+echo   Wat doet deze pc?
+echo.
+echo     1   Tv-scherm     deze pc laat de dia's zien op een tv
+echo     2   Dia's maken   alleen de editor, hier speelt niets af
+echo.
+choice /c 12 /n /m "  Typ 1 of 2: "
+if errorlevel 2 set "ROL=editor"
+echo.
+echo   Bezig met installeren...
+:gekozen
 rem pushd werkt ook vanaf een netwerkmap (\\server\map)
 pushd "%~dp0"
 if not exist IntermixTV.exe (echo IntermixTV.exe ontbreekt. Draai eerst bouw.cmd. & pause & exit /b 1)

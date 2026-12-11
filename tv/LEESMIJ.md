@@ -43,7 +43,7 @@ Bovenaan zet **Op de tv zetten** (of Ctrl+S) alles binnen een minuut op de tv's.
 
 ### De editor op een pc van marketing
 
-Op pc's waar alleen dia's gemaakt worden: dubbelklik in `IntermixTV-programma` op de NAS op **`installeer-editor.cmd`**. Dat zet het icoon naast de klok en **Intermix TV dia's bewerken** op het bureaublad en in het Startmenu. Er speelt geen diavoorstelling en de pc vergrendelt niet (`Rol=editor` in de ini). Updates komen net als op de tv's vanzelf binnen.
+Op pc's waar alleen dia's gemaakt worden: dubbelklik op de NAS op **Intermix TV installeren** en kies **2** (of dubbelklik `installeer-editor.cmd` in `IntermixTV-programma`). Dat zet het icoon naast de klok en **Intermix TV dia's bewerken** op het bureaublad en in het Startmenu. Er speelt geen diavoorstelling en de pc vergrendelt niet (`Rol=editor` in de ini). Updates komen net als op de tv's vanzelf binnen.
 
 **Oude editor.** De editor zoals hij was staat nog bovenaan rechts onder **Oude editor** (`editor-oud.html`). Hij werkt met dezelfde dia's en laat de nieuwe stijlen staan. In git is de laatste versie ervan gemarkeerd als `editor-v1`.
 
@@ -200,16 +200,20 @@ Gebruikt de C#-compiler die standaard in Windows zit en maakt `IntermixTV.exe`.
 ## Installeren op een tv-pc
 
 1. Log op de tv-pc in met het account dat er altijd op ingelogd blijft.
-2. Open `\\intermix-nas\Marketing\001-Intermix\Content Flow\Intermix TV\IntermixTV-programma` in de Verkenner.
-3. Dubbelklik `installeer.cmd`. Het programma komt in `%USERPROFILE%\IntermixTV`, start voortaan automatisch na het inloggen en speelt de dia's uit de NAS-map. Beheerdersrechten zijn niet nodig.
+2. Open `\\intermix-nas\Kapstok\Intermix TV` in de Verkenner.
+3. Dubbelklik **Intermix TV installeren** (het Intermix-icoon). Er opent een zwart venster dat vraagt wat de pc doet: typ **1** voor een tv-scherm of **2** voor een pc waarop alleen dia's gemaakt worden. Het programma komt in `%USERPROFILE%\IntermixTV`, start voortaan automatisch na het inloggen en speelt de dia's uit de NAS-map. Beheerdersrechten zijn niet nodig.
 
 De instellingen in die map zijn al goed voor een tv-pc (NAS als bron, PowerPoint niet omzetten, 5 minuten wachttijd). `publiceer.cmd` zet ze daar neer.
 
-Weghalen: `verwijder.cmd`.
+De snelkoppeling start `installeer.cmd` in `IntermixTV-programma`; `publiceer.cmd` maakt hem opnieuw aan. Opnieuw installeren is niet nodig voor updates: die komen vanzelf binnen.
+
+Weghalen: `verwijder.cmd` in `IntermixTV-programma`.
+
+> Een installatieprogramma met een eigen venster (branch `html-installer`) werkt, maar Bitdefender stopt en verwijdert het zodra het zichzelf installeert. Pas te gebruiken met een uitzondering in GravityZone of een ondertekend programma.
 
 ### Checklist nieuwe tv
 
-1. `installeer.cmd` (zie hierboven). In de instellingen staat bovenaan de naam van de pc; die gebruik je onder **Wanneer en waar** om dia's alleen op deze tv te zetten.
+1. **Intermix TV installeren**, keuze 1 (zie hierboven). In de instellingen staat bovenaan de naam van de pc; die gebruik je onder **Wanneer en waar** om dia's alleen op deze tv te zetten.
 2. **Automatisch aanmelden** instellen (zie hieronder), zodat de tv na een stroomstoring of update vanzelf weer speelt.
 3. **Wachtwoord bij stoppen**: aan als er mensen aan de pc komen, uit als de tv alleen dia's toont.
 4. **Schermtijden** kiezen en op de tv zelf de aan/uit-timer op dezelfde tijden zetten.
