@@ -47,7 +47,7 @@ Onder **Stijl** kies je per dia het merk: **Intermix**, **Pimmix**, **EZ-Mix** o
 
 Klik op een map om één stijl voor de hele map te kiezen, of gebruik bij een dia **Deze stijl voor de hele map**. Een dia zonder eigen keuze volgt zijn map. Bij foto's, video's en PowerPoints verandert alleen de rand.
 
-De lettertypes staan in `fonts` (Code Pro, Museo, Noto Sans; niet in git, wel op de NAS). Montserrat (EZ-Mix) zit er nog niet bij: zet `Montserrat.ttf` in `fonts` en hij wordt vanzelf gebruikt, tot die tijd valt EZ-Mix terug op Segoe UI. De logo's per merk staan als `logo-<merk>-wit.png` en `logo-<merk>-kleur.png` naast het programma.
+De lettertypes staan in `fonts`: Code Pro (Intermix), Museo (IJzersterk), Noto Sans (Pimmix) en Montserrat (EZ-Mix, de variabele versie als `Montserrat.ttf`). Ze staan niet in git, wel op de NAS. De logo's per merk staan als `logo-<merk>-wit.png` en `logo-<merk>-kleur.png` naast het programma.
 
 Soorten dia's, allemaal in de huisstijl en met vloeiende animaties:
 
