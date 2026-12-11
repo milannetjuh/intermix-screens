@@ -51,31 +51,52 @@ static partial class IntermixTV
         Application.SetCompatibleTextRenderingDefault(false);
     }
 
-    static void ShowCover(bool idle, bool lockOnInput)
+    // Rustig in- en uitfaden. Tonen wacht tot het scherm helemaal dekt, zodat er daarna veilig iets achter kan sluiten.
+    static void ShowCover(bool idle, bool lockOnInput, int fadeMs = 450)
     {
         if (UiInvoker == null) StartCoverThread();
         if (UiInvoker == null || !UiInvoker.IsHandleCreated) { Log("Afdekscherm: nog geen venster beschikbaar"); return; }
         CoverIdle = idle; CoverLocks = lockOnInput; CoverInput = LastInput();
         if (CoverShown) return;
         CoverShown = true;
-        try
+        using (ManualResetEvent covered = new ManualResetEvent(false))
         {
-            UiInvoker.Invoke((Action)delegate
+            try
             {
-                if (Cover == null || Cover.IsDisposed) Cover = new CoverForm();
-                Cover.Bounds = Screen.PrimaryScreen.Bounds;
-                Cover.Show();
-                ForceFront(Cover.Handle);
-            });
+                UiInvoker.Invoke((Action)delegate
+                {
+                    if (Cover == null || Cover.IsDisposed) Cover = new CoverForm();
+                    if (!Cover.Visible)
+                    {
+                        Cover.Opacity = 0;
+                        Cover.Bounds = Screen.PrimaryScreen.Bounds;
+                        Cover.Show();
+                        ForceFront(Cover.Handle);
+                    }
+                    ManualResetEvent ev = covered;
+                    Cover.FadeTo(1, fadeMs, delegate { try { ev.Set(); } catch { } });
+                });
+                covered.WaitOne(fadeMs + 1000);
+            }
+            catch (Exception ex) { CoverShown = false; Log("Afdekscherm tonen mislukt: " + ex.Message); }
         }
-        catch (Exception ex) { CoverShown = false; Log("Afdekscherm tonen mislukt: " + ex.Message); }
     }
 
-    static void HideCover()
+    static void HideCover(int fadeMs = 700)
     {
         if (!CoverShown) return;
         CoverShown = false; CoverIdle = false;
-        try { UiInvoker.BeginInvoke((Action)delegate { if (Cover != null && !Cover.IsDisposed) Cover.Hide(); }); } catch { }
+        try
+        {
+            UiInvoker.BeginInvoke((Action)delegate
+            {
+                if (Cover == null || Cover.IsDisposed) return;
+                // Boven de speler blijven tijdens het uitfaden (de speler is net naar voren gehaald)
+                SetWindowPos(Cover.Handle, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | 0x10);
+                Cover.FadeTo(0, fadeMs, delegate { if (!CoverShown) Cover.Hide(); });
+            });
+        }
+        catch { }
     }
 
     // Bij een rustscherm: iemand gebruikt de pc. Eerst vergrendelen (als dat aan staat), dan pas het scherm weghalen.
@@ -84,7 +105,7 @@ static partial class IntermixTV
         if (!CoverShown || !CoverIdle || LastInput() == CoverInput) return;
         ScreenOffByUs = false;
         if (CoverLocks && LockFirst()) { }
-        HideCover();
+        HideCover(250);
     }
 
     static void ForceFront(IntPtr h)
@@ -140,6 +161,27 @@ static partial class IntermixTV
             using (Brush acc = new SolidBrush(Color.FromArgb(0x00, 0xAE, 0xC7)))
                 g.FillRectangle(acc, (w - w * 0.04f) / 2, h * 0.44f + h * 0.035f, w * 0.04f, Math.Max(2, h * 0.004f));
         }
+
+        // Opacity van nu naar het doel in ms milliseconden (zacht begin en eind)
+        readonly System.Windows.Forms.Timer fade = new System.Windows.Forms.Timer { Interval = 15 };
+        double from, to; DateTime fadeStart; int fadeLen; Action fadeDone;
+        public void FadeTo(double target, int ms, Action done)
+        {
+            fade.Stop();
+            Action prev = fadeDone; fadeDone = null;
+            if (prev != null && target > 0) { try { prev(); } catch { } }   // een lopende inval is hiermee ook klaar
+            from = Opacity; to = target; fadeLen = Math.Max(1, ms); fadeStart = DateTime.Now; fadeDone = done;
+            if (Math.Abs(from - to) < 0.01) { Opacity = to; Finish(); return; }
+            fade.Tick -= OnFade; fade.Tick += OnFade; fade.Start();
+        }
+        void OnFade(object s, EventArgs e)
+        {
+            double t = Math.Min(1, (DateTime.Now - fadeStart).TotalMilliseconds / fadeLen);
+            double k = t * t * (3 - 2 * t);
+            Opacity = from + (to - from) * k;
+            if (t >= 1) { fade.Stop(); Finish(); }
+        }
+        void Finish() { Action d = fadeDone; fadeDone = null; if (d != null) d(); }
 
         protected override bool ShowWithoutActivation { get { return false; } }
         protected override void OnFormClosing(FormClosingEventArgs e) { if (e.CloseReason == CloseReason.UserClosing) { e.Cancel = true; Hide(); } else base.OnFormClosing(e); }

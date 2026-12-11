@@ -459,7 +459,8 @@ static partial class IntermixTV
         MarkEdgeCleanExit(EdgeProfile);
         // Webvenster eerst, zodat de speler erboven komt te staan
         if (ShowHasWebPages()) { WebStart(); Thread.Sleep(800); }
-        string url = new Uri(Path.Combine(Dir, "player.html")).AbsoluteUri;
+        // ?intro: de speler begint met hetzelfde beeld als het afdekscherm en gaat pas daarna naar de eerste dia
+        string url = new Uri(Path.Combine(Dir, "player.html")).AbsoluteUri + "?intro";
         string args = "--kiosk \"" + url + "\" --edge-kiosk-type=fullscreen --no-first-run --disable-features=Translate,CalculateNativeWinOcclusion" +
                       " --disable-backgrounding-occluded-windows --disable-renderer-backgrounding" +
                       " --autoplay-policy=no-user-gesture-required" + EdgeQuietArgs + " --user-data-dir=\"" + EdgeProfile + "\"";
@@ -591,7 +592,7 @@ static partial class IntermixTV
         bool afterUpdate = args.Any(x => x.Equals("/na-update", StringComparison.OrdinalIgnoreCase));
         InitUi();
         // Na een update tijdens het afspelen: zo snel mogelijk afdekken, de vorige speler staat nog in beeld
-        if (afterUpdate && startNow && !EditorOnly) { StartCoverThread(); ShowCover(false, false); }
+        if (afterUpdate && startNow && !EditorOnly) { StartCoverThread(); ShowCover(false, false, 150); }
         Log((afterUpdate ? "Nieuwe versie gestart" : "IntermixTV gestart") + " vanuit " + Dir + " (versie " + File.GetLastWriteTime(Path.Combine(Dir, "IntermixTV.exe")).ToString("yyyy-MM-dd HH:mm") + ")");
         if (Get("Presenteren", "").Length > 0) SetIni("Presenteren", "");
         if (GetBool("Afgesloten", false)) SetIni("Afgesloten", "");

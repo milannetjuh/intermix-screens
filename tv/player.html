@@ -6,6 +6,14 @@
 <style>
   html, body { margin: 0; height: 100%; background: #06272E; overflow: hidden; cursor: none; }
   #stage { position: fixed; inset: 0; }
+  /* Intro: hetzelfde beeld als het Intermix-scherm van het programma, daarna rustig naar de eerste dia */
+  #intro { position: fixed; inset: 0; z-index: 50; background: #06272E; transition: opacity .8s ease; }
+  #intro.out { opacity: 0; }
+  #intro img { position: absolute; left: 39vw; width: 22vw; bottom: 56vh; }
+  #intro i { position: absolute; left: 48vw; width: 4vw; top: 47.6vh; height: max(2px, .4vh); background: #00AEC7; }
+  #intro b, #intro span { position: absolute; left: 0; right: 0; text-align: center; font-family: "Segoe UI Light", "Segoe UI", sans-serif; font-weight: 300; }
+  #intro b { top: 52.06vh; font-size: 4.26vh; line-height: 1; color: rgba(255,255,255,.92); font-family: "Segoe UI Light", "Segoe UI", sans-serif; }
+  #intro span { top: 58.91vh; font-size: 1.8vh; line-height: 1; color: rgba(255,255,255,.55); font-family: "Segoe UI", sans-serif; font-weight: 400; }
 </style>
 <script src="playlist.js"></script>
 <script src="weer.js" onerror=""></script>
@@ -48,9 +56,24 @@
   // Webpagina: de titel vertelt het programma welke pagina het in een eigen venster moet tonen
   const before = opts.onSlide;
   opts.onSlide = (i, s) => { if (before) before(i, s); document.title = s.type === 'webpagina' && IX.webUrl(s.url) ? 'IXWEB|' + IX.webUrl(s.url) + '|' : 'Intermix TV'; };
-  const show = IX.play(stage, slides, opts);
+  let show = null;
+  const go = () => { show = IX.play(stage, slides, opts); };
+  if (/[?&]intro\b/.test(location.search)) {
+    // Eerst het Intermix-beeld (het programma laat zijn afdekscherm daar overheen wegfaden), dan de eerste dia met zijn eigen entree
+    const intro = document.createElement('div'); intro.id = 'intro';
+    intro.innerHTML = '<img src="logo-wit.png" alt=""><i></i><b></b><span></span>';
+    document.body.appendChild(intro);
+    const clock = () => {
+      const d = new Date();
+      intro.querySelector('b').textContent = d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+      intro.querySelector('span').textContent = d.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
+    };
+    clock(); const ct = setInterval(clock, 1000);
+    setTimeout(() => { go(); intro.classList.add('out'); setTimeout(() => { clearInterval(ct); intro.remove(); }, 1000); }, 3200);
+  } else go();
   // Pijltjes, PageUp/PageDown, spatie (presenters sturen deze toetsen)
   document.addEventListener('keydown', e => {
+    if (!show) return;
     const fwd = ['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter', 'n', 'N'], back = ['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace', 'p', 'P'];
     if (fwd.includes(e.key)) { e.preventDefault(); show.step(1); }
     else if (back.includes(e.key)) { e.preventDefault(); show.step(-1); }
