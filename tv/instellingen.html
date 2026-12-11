@@ -285,7 +285,8 @@ function screenSlides(s) {
   if (set.Schermbeveiliging === 'powerpoint') { const p = s.powerpoints.find(x => x.naam === set.SchermPowerPoint); if (p) return IX.expandPP({ bestand: p.naam, aantal: p.aantal }); }
   if (set.Schermbeveiliging === 'bestand' && set.Afspelen) return [{ type: 'media', src: set.Afspelen, seconden: 10 }];
   const only = set.Schermbeveiliging === 'mappen' ? (set.SchermMappen || '').split(',').filter(Boolean) : null;
-  let list = IX.arrange(doc, s.tv, only).filter(x => IX.visible(x));
+  // Mappen door elkaar (editor): hier ook, zodat het voorbeeld klopt met de tv
+  let list = (IX.shuffles(doc) ? IX.shuffled(doc, s.tv, only) : IX.arrange(doc, s.tv, only)).filter(x => IX.visible(x));
   if (s.bezoeker) list = [{ type: 'welkom', naam: s.bezoeker, seconden: 8 }].concat(list);
   return list;
 }

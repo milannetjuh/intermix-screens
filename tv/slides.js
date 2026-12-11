@@ -1484,10 +1484,11 @@
     return out;
   };
 
-  IX.arrange = function (doc, tv, onlyFolders) {
+  // Per map de dia's die op deze tv spelen: [{ id, dias: [...] }, ...] in de volgorde van de mappen
+  IX.arrangeGroups = function (doc, tv, onlyFolders) {
     const dias = (doc && doc.dias) || [];
     const mappen = doc && doc.mappen && doc.mappen.length ? doc.mappen : [{ id: '', naam: '' }];
-    const ids = mappen.map(m => m.id), out = [];
+    const ids = mappen.map(m => m.id), groups = [];
     IX.inherit(doc);
     mappen.forEach(m => {
       if (m.aan === false || !IX.forTv(m.tvs, tv)) return;
@@ -1495,13 +1496,25 @@
       if (asked && onlyFolders.indexOf(m.id) < 0) return;
       // Een presentatie speelt alleen als je hem presenteert of hem bij "Alleen bepaalde mappen" kiest
       if (m.presentatie && !asked) return;
+      const out = [];
       dias.forEach(s => {
         const mid = ids.indexOf(s.map) >= 0 ? s.map : ids[0];
         if (mid !== m.id || !IX.forTv(s.tvs, tv)) return;
         if (s.type === 'powerpoint') IX.expandPP(s).forEach(x => out.push(x)); else out.push(s);
       });
+      if (out.length) groups.push({ id: m.id, dias: out });
     });
-    return out;
+    return groups;
+  };
+  IX.arrange = (doc, tv, onlyFolders) => [].concat(...IX.arrangeGroups(doc, tv, onlyFolders).map(g => g.dias));
+  // Mappen door elkaar (volgorde: 'willekeurig'): elke ronde een nieuwe volgorde van de mappen; binnen een map blijft de volgorde.
+  // Na het einde van een ronde begint de volgende niet met dezelfde map.
+  IX.shuffles = doc => !!(doc && doc.volgorde === 'willekeurig');
+  IX.shuffled = function (doc, tv, onlyFolders, lastMap) {
+    const g = IX.arrangeGroups(doc, tv, onlyFolders);
+    for (let k = g.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [g[k], g[j]] = [g[j], g[k]]; }
+    if (g.length > 1 && lastMap !== undefined && g[0].id === lastMap) g.push(g.shift());
+    return [].concat(...g.map(x => x.dias));
   };
 
   // ---------- Afspelen ----------
@@ -1523,6 +1536,11 @@
       if (stopped || !slides.length) return;
       dir = dir === -1 ? -1 : 1;
       clearTimeout(timer);
+      // Einde van de ronde en de mappen spelen door elkaar: nieuwe volgorde
+      if (dir === 1 && opts.reshuffle && i >= 0 && !slides.slice(i + 1).some(vis)) {
+        const fresh = opts.reshuffle(slides[i]);
+        if (fresh && fresh.length) { slides = fresh; i = -1; }
+      }
       // volgende (of vorige) dia die nu zichtbaar is
       let k = i < 0 && dir < 0 ? 0 : i, found = -1;
       for (let n = 0; n < slides.length; n++) { k = (k + dir + slides.length) % slides.length; if (vis(slides[k])) { found = k; break; } }

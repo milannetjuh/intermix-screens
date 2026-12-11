@@ -136,6 +136,10 @@ Staat aan (`Vergrendelen=ja`). Stopt de presentatie omdat iemand de muis of het 
 - Edge laat in de speler geen balk "Pagina's herstellen" of vertaalbalk zien.
 - `automatisch-aanmelden.cmd` stelt ook in dat Windows-updates de pc alleen buiten 06:00-20:00 herstarten, als de tv uit staat. Al eerder uitgevoerd op een tv-pc? Voer het nog een keer uit.
 
+### Mappen door elkaar
+
+In de editor staat boven de afspeellijst **Mappen spelen: op volgorde / door elkaar**. Bij *door elkaar* speelt de tv elke ronde de mappen in een andere volgorde (dezelfde map nooit twee keer achter elkaar); de dia's binnen een map blijven in hun eigen volgorde. Handig voor mappen per concept, zoals op de tv in de Jachtzaal: Intermix, Pimmix, EZ-Mix en IJzersterk, elk in hun eigen kleuren. *Alles afspelen* in de editor en het voorbeeld in de instellingen spelen dan ook door elkaar.
+
 ### Schermtijden
 
 Buiten de schermtijden (standaard maandag tot en met vrijdag, 07:30 tot 18:00) start de tv niet en zet de pc het scherm uit zodra hij de wachttijd niet gebruikt is. Een presentatie die nog speelt stopt aan het eind van de schermtijd; presenteren en **Nu afspelen** gaan gewoon door. 's Ochtends gaat het scherm weer aan en start de diavoorstelling na de wachttijd.

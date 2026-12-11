@@ -50,7 +50,13 @@
     slides = IX.expandPP({ bestand: S.powerpoint, aantal: S.aantal, seconden: window.SLIDE_SECONDS || 8 });
   } else {
     slides = (window.ONLY_FILE || !dias.length) ? files : dias;
-    if (window.VISITOR) slides = [{ type: 'welkom', naam: window.VISITOR, seconden: window.WELCOME_SECONDS }].concat(slides);
+    const welcome = l => window.VISITOR ? [{ type: 'welkom', naam: window.VISITOR, seconden: window.WELCOME_SECONDS }].concat(l) : l;
+    // Mappen door elkaar (ingesteld in de editor): elke ronde een nieuwe volgorde
+    if (slides === dias && IX.shuffles(window.DIAS)) {
+      const only = S.mode === 'mappen' ? S.mappen : null;
+      opts.reshuffle = last => welcome(IX.shuffled(window.DIAS, window.TV_NAME, only, last && (last._pp || last).map));
+      slides = opts.reshuffle(null);
+    } else slides = welcome(slides);
     if (slides !== files) { opts.visible = s => IX.visible(s); opts.fallback = files.length ? files : [{ type: 'weer' }]; }
   }
   // Webpagina: de titel vertelt het programma welke pagina het in een eigen venster moet tonen

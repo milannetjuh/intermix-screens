@@ -37,6 +37,10 @@
   aside .head b { font-weight: 600; font-size: 15px; }
   aside .head span { color: var(--muted); font-size: 12px; flex: 1; }
   aside .head button { font-size: 12px; padding: 3px 10px; }
+  aside .order { display: flex; align-items: center; gap: 4px; padding: 2px 16px 8px 20px; font-size: 12px; color: var(--muted); }
+  aside .order span { margin-right: 4px; }
+  aside .order button { font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line2, rgba(6,39,46,.18)); background: #fff; }
+  aside .order button[aria-pressed="true"] { background: var(--tint, #E6F7FA); border-color: var(--blauw, #00AEC7); color: var(--petrol, #06272E); }
   #list { list-style: none; margin: 0; padding: 4px 10px 12px; overflow: auto; flex: 1; }
   #list li { border-radius: 10px; border: 1px solid transparent; cursor: pointer; }
   #list li.folder { display: flex; align-items: center; gap: 6px; padding: 14px 6px 6px 8px; font-size: 12px; color: var(--muted); }
@@ -191,6 +195,7 @@
 
 <aside>
   <div class="head"><b>Afspeellijst</b><span id="count"></span><button id="newfolder" type="button">Nieuwe map</button></div>
+  <div class="order" role="group" aria-label="Volgorde van de mappen"><span>Mappen spelen</span><button type="button" data-volgorde="" title="De mappen na elkaar, zoals in de lijst">op volgorde</button><button type="button" data-volgorde="willekeurig" title="Elke ronde de mappen in een andere volgorde; binnen een map blijft de volgorde">door elkaar</button></div>
   <ul id="list"></ul>
   <div class="addwrap"><button id="addbtn" type="button"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="#00AEC7" stroke-width="2"/></svg>Nieuwe dia</button><button id="newpres" type="button" class="quiet">Nieuwe presentatie maken</button></div>
 </aside>
@@ -437,7 +442,16 @@ $('newfolder').onclick = () => {
 
 // ---------- Afspeellijst ----------
 let dragIdx = -1;
+function renderOrder() {
+  const v = IX.shuffles(doc) ? 'willekeurig' : '';
+  document.querySelectorAll('aside .order button').forEach(b => b.setAttribute('aria-pressed', b.dataset.volgorde === v ? 'true' : 'false'));
+}
+document.querySelectorAll('aside .order button').forEach(b => b.onclick = () => {
+  if (b.dataset.volgorde) doc.volgorde = b.dataset.volgorde; else delete doc.volgorde;
+  changed(); if (all) preview();
+});
 function renderList() {
+  renderOrder();
   IX.inherit(doc);
   const ul = $('list'); ul.innerHTML = '';
   const playing = IX.arrange(doc, '').filter(x => IX.visible(x));
@@ -1047,16 +1061,17 @@ function preview() {
   let list;
   IX.all = doc.dias;
   IX.inherit(doc);
-  if (all) list = IX.arrange(doc, '').filter(x => IX.visible(x));
+  const shuffle = all && IX.shuffles(doc);
+  if (all) list = (shuffle ? IX.shuffled(doc, '') : IX.arrange(doc, '')).filter(x => IX.visible(x));
   else if (selFolder) list = IX.arrange({ mappen: doc.mappen.filter(m => m.id === selFolder).map(m => Object.assign({}, m, { aan: true, tvs: [], presentatie: false })), dias: doc.dias.filter(x => folderOf(x) === selFolder) }, '').filter(x => IX.visible(x));
   else list = doc.dias[sel] ? (doc.dias[sel].type === 'powerpoint' ? IX.expandPP(doc.dias[sel]) : [doc.dias[sel]]) : [];
   if (selFolder) IX.inherit(doc);   // de kopie van de map hierboven mag de echte stijl niet overschrijven
   const fm = selFolder && folder(selFolder);
   if (fm && fm.presentatie) list = IX.presentation(doc, selFolder);
-  $('mode').textContent = all ? 'Zo ziet het er nu op de tv uit (' + list.length + ' dia\'s)' : fm && fm.presentatie ? 'De presentatie, zoals hij bij het presenteren speelt (' + list.length + ' dia\'s)' : selFolder ? 'Alle dia\'s in deze map die nu in beeld zijn (' + list.length + ')' : 'Zo staat deze dia op de tv';
+  $('mode').textContent = all ? 'Zo ziet het er nu op de tv uit (' + list.length + ' dia\'s' + (shuffle ? ', mappen door elkaar' : '') + ')' : fm && fm.presentatie ? 'De presentatie, zoals hij bij het presenteren speelt (' + list.length + ' dia\'s)' : selFolder ? 'Alle dia\'s in deze map die nu in beeld zijn (' + list.length + ')' : 'Zo staat deze dia op de tv';
   $('playall').textContent = all ? 'Alleen deze dia' : 'Alles afspelen';
   if (!list.length) { player = null; return; }
-  player = IX.play(stage, list, { loopSingle: true, onSlide: all ? (i, s) => { const k = doc.dias.indexOf(s._pp || s); if (k >= 0 && k !== sel) { sel = k; selFolder = null; renderList(); renderPanel(); } } : null });
+  player = IX.play(stage, list, { loopSingle: true, reshuffle: shuffle ? last => IX.shuffled(doc, '', null, last && (last._pp || last).map).filter(x => IX.visible(x)) : null, onSlide: all ? (i, s) => { const k = doc.dias.indexOf(s._pp || s); if (k >= 0 && k !== sel) { sel = k; selFolder = null; renderList(); renderPanel(); } } : null });
 }
 $('replay').onclick = preview;
 $('playall').onclick = () => { all = !all; preview(); };
