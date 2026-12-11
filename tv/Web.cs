@@ -195,27 +195,39 @@ static partial class IntermixTV
         return null;
     }
 
-    // Het hoofdvenster van het webprogramma (na het sluiten van extra tabbladen is er nog één)
+    // Het hoofdvenster van het webprogramma: het grootste (schermvullende) venster met een titel.
+    // Edge heeft daarnaast vaak verborgen hulpvensters met een titel; die mogen het niet worden.
     static IntPtr FindWebMain(List<int> pids)
     {
-        IntPtr found = IntPtr.Zero;
+        IntPtr found = IntPtr.Zero; long best = 0;
         EnumWindows(delegate (IntPtr h, IntPtr p)
         {
             uint pid; GetWindowThreadProcessId(h, out pid);
             if (!pids.Contains((int)pid) || GetWindow(h, GW_OWNER) != IntPtr.Zero || GetWindowTextLength(h) == 0) return true;
             StringBuilder cls = new StringBuilder(64); GetClassName(h, cls, 64);
-            if (cls.ToString() == "Chrome_WidgetWin_1") { found = h; return false; }
+            if (cls.ToString() != "Chrome_WidgetWin_1") return true;
+            RECT r; if (!GetWindowRect(h, out r)) return true;
+            long area = (long)(r.Right - r.Left) * (r.Bottom - r.Top);
+            if (area > best) { best = area; found = h; }
             return true;
         }, IntPtr.Zero);
         return found;
+    }
+
+    static string WindowInfo(IntPtr h)
+    {
+        StringBuilder t = new StringBuilder(200); GetWindowText(h, t, t.Capacity);
+        RECT r; GetWindowRect(h, out r);
+        return "\"" + t + "\" " + (r.Right - r.Left) + "x" + (r.Bottom - r.Top);
     }
 
     // Webvenster voor de speler
     static void KeepWebOnTop()
     {
         if (WebMain == IntPtr.Zero || !IsWindow(WebMain)) WebMain = FindWebMain(WebProcesses());
-        if (WebMain != IntPtr.Zero && !IsWindowVisible(WebMain)) ShowWindow(WebMain, SW_SHOW);
-        if (WebPids.Count > 0) KeepInFront(WebPids);
+        if (WebMain == IntPtr.Zero) { if (WebPids.Count > 0) KeepInFront(WebPids); return; }
+        if (!IsWindowVisible(WebMain)) ShowWindow(WebMain, SW_SHOW);
+        KeepWindowInFront(WebMain);
     }
 
     // Een bladertoets terwijl een webpagina in beeld is: speler weer voor en de toets daar doorgeven
@@ -319,6 +331,10 @@ static partial class IntermixTV
             WebSocketUrl(WebPort, false);          // extra tabbladen sluiten voordat het venster in beeld komt
             WebMain = FindWebMain(WebPids);
             KeepWebOnTop();
+            Thread.Sleep(300);
+            IntPtr fg = GetForegroundWindow();
+            if (WebMain == IntPtr.Zero) Log("Webvenster niet gevonden");
+            else if (fg != WebMain) Log("Webvenster " + WindowInfo(WebMain) + " kwam niet voor; voor staat " + (fg == IntPtr.Zero ? "niets" : WindowInfo(fg)));
         }
     }
 

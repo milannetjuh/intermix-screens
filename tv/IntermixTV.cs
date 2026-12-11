@@ -526,9 +526,10 @@ static partial class IntermixTV
         return found;
     }
 
-    static void KeepInFront(List<int> pids)
+    static void KeepInFront(List<int> pids) { KeepWindowInFront(FindShowWindow(pids)); }
+
+    static void KeepWindowInFront(IntPtr h)
     {
-        IntPtr h = FindShowWindow(pids);
         if (h == IntPtr.Zero) return;
         if (IsIconic(h)) { ShowWindow(h, SW_RESTORE); Log("Presentatievenster was geminimaliseerd, hersteld"); }
         if (GetForegroundWindow() == h) return;
