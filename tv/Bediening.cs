@@ -165,7 +165,20 @@ static partial class IntermixTV
             if (code >= 0 && Playing)
             {
                 KBDLLHOOKSTRUCT k = (KBDLLHOOKSTRUCT)Marshal.PtrToStructure(lParam, typeof(KBDLLHOOKSTRUCT));
-                if (NavKeys.Contains(k.vkCode)) lastNavKey = k.time;
+                if (NavKeys.Contains(k.vkCode))
+                {
+                    lastNavKey = k.time;
+                    // Webpagina in beeld: de toets hoort bij de speler, niet bij de website
+                    if (WebFront && k.extra != WebKeyMark)   // niet de toets die dit programma zelf doorgeeft
+                    {
+                        if ((int)wParam == WM_KEYDOWN || (int)wParam == WM_SYSKEYDOWN)
+                        {
+                            uint vk = k.vkCode; bool ext = (k.flags & 1) != 0;
+                            ThreadPool.QueueUserWorkItem(_ => WebKeyToPlayer(vk, ext));
+                        }
+                        return new IntPtr(1);
+                    }
+                }
                 else if (k.vkCode == 0x1B && ((int)wParam == WM_KEYDOWN || (int)wParam == WM_SYSKEYDOWN))
                 {
                     if (Presenting) StopPresenting(); else StopRequested = true;

@@ -50,7 +50,7 @@ rem Icoon uit Windows zelf: Windows laat geen iconen van een netwerkmap zien bij
 powershell -NoProfile -Command "$s = (New-Object -ComObject WScript.Shell).CreateShortcut($env:BRONMAP + '\Intermix TV installeren.lnk'); $s.TargetPath = $env:DOEL + '\installeer.cmd'; $s.WorkingDirectory = $env:DOEL; $s.IconLocation = '%SystemRoot%\System32\imageres.dll,104'; $s.Description = 'Intermix TV op deze pc zetten'; $s.Save()"
 powershell -NoProfile -Command "$t = Get-Content -Raw 'IntermixTV.ini'; $t = $t -replace '(?m)^Bron=.*$', ('Bron=' + $env:BRONMAP) -replace '(?m)^Converteren=.*$', 'Converteren=nee' -replace '(?m)^WachtMinuten=.*$', 'WachtMinuten=5' -replace '(?m)^(Bezoeker|BezoekerDatum|PauzeTot|Afspelen|OvergeslagenUpdate|Afgesloten|Rol|WindowsStilGezet|PubliceerNaar|SpiegelNaar|Presenteren|Schermbeveiliging|SchermMappen|SchermPowerPoint)=.*$', '$1='; [IO.File]::WriteAllText($env:DOEL + '\IntermixTV.ini', $t)"
 rem Het programma als laatste, eerst onder een tijdelijke naam zodat een tv nooit een half bestand ziet
-copy /y IntermixTV.exe "%DOEL%\~IntermixTV.exe" >nul
+copy /y bin\IntermixTV.exe "%DOEL%\~IntermixTV.exe" >nul
 move /y "%DOEL%\~IntermixTV.exe" "%DOEL%\IntermixTV.exe" >nul || (echo MISLUKT voor %DOEL%: IntermixTV.exe is daar in gebruik. & exit /b 1)
 
 echo Gepubliceerd naar %DOEL%

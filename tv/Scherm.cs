@@ -250,5 +250,21 @@ static partial class IntermixTV
         catch { }
     }
 
+    // Geen vertaalbalk in het webvenster: die komt over de pagina en neemt de toetsen over
+    static void TurnOffEdgeTranslate(string profile)
+    {
+        try
+        {
+            string dir = Path.Combine(profile, "Default"), pref = Path.Combine(dir, "Preferences");
+            if (!File.Exists(pref)) { Directory.CreateDirectory(dir); File.WriteAllText(pref, "{\"translate\":{\"enabled\":false}}"); return; }
+            string t = File.ReadAllText(pref);
+            if (t.Contains("\"translate\":{\"enabled\":false")) return;
+            string n = t.Replace("\"translate\":{\"enabled\":true", "\"translate\":{\"enabled\":false");
+            if (n == t) n = t.Contains("\"translate\":{") ? t.Replace("\"translate\":{", "\"translate\":{\"enabled\":false,") : (t.StartsWith("{") ? "{\"translate\":{\"enabled\":false}," + t.Substring(1) : t);
+            if (n != t) File.WriteAllText(pref, n);
+        }
+        catch { }
+    }
+
     const string EdgeQuietArgs = " --hide-crash-restore-bubble --noerrdialogs --disable-session-crashed-bubble --no-default-browser-check";
 }

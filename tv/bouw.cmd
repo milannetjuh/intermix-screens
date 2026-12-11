@@ -1,6 +1,8 @@
 @echo off
 rem Bouwt IntermixTV.exe met de C#-compiler die standaard in Windows zit.
 cd /d "%~dp0"
-"%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /optimize+ /out:IntermixTV.exe /r:System.Management.dll /r:Microsoft.CSharp.dll /r:System.Core.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll IntermixTV.cs Instellingen.cs Editor.cs Update.cs Bediening.cs Web.cs Beheer.cs Scherm.cs
+rem Het programma komt in bin\ (het oude pad tv\IntermixTV.exe kan door de virusscanner geblokkeerd zijn)
+if not exist bin mkdir bin
+"%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /optimize+ /out:bin\IntermixTV.exe /r:System.Management.dll /r:Microsoft.CSharp.dll /r:System.Core.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll IntermixTV.cs Instellingen.cs Editor.cs Update.cs Bediening.cs Web.cs Beheer.cs Scherm.cs
 if errorlevel 1 (echo Bouwen mislukt & exit /b 1)
-echo IntermixTV.exe gebouwd.
+echo bin\IntermixTV.exe gebouwd.
