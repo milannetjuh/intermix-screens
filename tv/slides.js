@@ -334,6 +334,8 @@
   .ix-webpagina .ix-url { font-size: 2.4cqw; margin-top: 3cqh; opacity: .75; overflow-wrap: anywhere; }
   .ix-webpagina .ix-load { display: flex; gap: 1cqw; margin-top: 5cqh; }
   .ix-webpagina .ix-load i { width: 1.4cqw; height: 1.4cqw; border-radius: 50%; background: var(--gbar); animation: ixDot 1.2s ease-in-out infinite; }
+  .ix-webpagina .ix-live { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s ease; z-index: 5; background: #fff; }
+  .ix-webpagina .ix-live.on { opacity: 1; }
   .ix-webpagina .ix-load i:nth-child(2) { animation-delay: .2s; } .ix-webpagina .ix-load i:nth-child(3) { animation-delay: .4s; }
   @keyframes ixDot { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: none; } }
   /* ---------- Extra sjablonen om zelf in te vullen ---------- */
@@ -1386,7 +1388,8 @@
     return { el, seconds: s.seconden || 12 };
   };
 
-  // Webpagina: op de tv toont het programma de echte pagina in een eigen venster over deze dia heen
+  // Webpagina: op de tv laadt het programma de pagina in een onzichtbare Edge en zet elke seconde een beeld
+  // ervan in web-beeld.jpg naast de speler. Deze dia toont dat beeld zodra het er is; tot dan de laadpagina.
   IX.webUrl = u => { u = (u || '').trim(); if (!u) return ''; if (!/^[a-z]+:\/\//i.test(u)) u = 'https://' + u; return /^https?:\/\/[^\s|]+$/i.test(u) ? u : ''; };
   T.webpagina = function (s) {
     const url = IX.webUrl(s.url);
@@ -1400,6 +1403,18 @@
     b.appendChild(anim(txt('div', 'ix-url', IX.editing ? (url ? 'Op de tv staat hier de pagina ' + url : 'Vul een webadres in') : url), 2));
     if (!IX.editing) { const l = h('div', 'ix-load'); l.append(h('i'), h('i'), h('i')); b.appendChild(anim(l, 3)); }
     el.appendChild(b); el.appendChild(foot(false));
+    if (!IX.editing && url && location.protocol === 'file:') {
+      const live = h('img', 'ix-live'); live.alt = ''; el.appendChild(live);
+      let seen = false;
+      const pull = () => {
+        if (el.isConnected) seen = true; else if (seen) return;   // dia weer weg: stoppen
+        const n = new Image();
+        n.onload = () => { if (!el.isConnected) { if (!seen) setTimeout(pull, 700); return; } live.src = n.src; live.classList.add('on'); setTimeout(pull, 1000); };
+        n.onerror = () => setTimeout(pull, 700);
+        n.src = 'web-beeld.jpg?' + Date.now();
+      };
+      setTimeout(pull, 1200);   // het programma ruimt eerst het beeld van een vorige pagina op
+    }
     return { el, seconds: s.seconden || 30 };
   };
 

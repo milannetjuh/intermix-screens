@@ -1,4 +1,4 @@
-# IntermixTV: de presentatie op de tv's
+﻿# IntermixTV: de presentatie op de tv's
 
 Speelt de TV-presentatie van marketing af op de pc achter elke tv, als een soort screensaver.
 
@@ -92,7 +92,7 @@ Soorten dia's, allemaal in de huisstijl en met vloeiende animaties:
 - **Programma**: tijden met wat er dan gebeurt, zoals `09.30 Opening`. Tot zeven regels.
 - **Quiz**: een vraag met eventueel drie keuzes. Na ruim de helft van de tijd komt het antwoord in beeld (typ A, B, C of het antwoord zelf).
 - **Logo's**: tot acht logo's van klanten of partners, elk op een wit vlak.
-- **Webpagina**: een website, live over het hele scherm. Kies onder **Wanneer en waar** op welke tv's hij komt; zo krijgt elke tv zijn eigen pagina's. Zie *Webpagina's* hieronder.
+- **Webpagina**: een website, live over het hele scherm (elke seconde ververst). Kies onder **Wanneer en waar** op welke tv's hij komt; zo krijgt elke tv zijn eigen pagina's. Zie *Webpagina's* hieronder.
 
 **Mappen.** Met **Nieuwe map** maak je groepen, zoals Evenementen, Verjaardagen, Concepten of Over Pimmix. De tv speelt de mappen van boven naar beneden. Klik op een map om hem een naam en een stijl te geven, uit te zetten (alle dia's erin gaan dan in één keer van de tv) of alleen op bepaalde tv's te tonen. Sleep dia's of gebruik de pijltjes; bovenaan of onderaan een map schuift een dia met de pijltjes naar de map ernaast.
 
@@ -115,12 +115,12 @@ Elke tv maakt bij de eerste start zelf een map aan: `Per tv\<pc-naam>` in de map
 
 ### Webpagina's
 
-Bijna elke website weigert zich in een andere pagina te laten tonen (intermix.nl, NOS, Buienradar, Power BI). Daarom opent de tv de pagina in een eigen Edge-venster over de diavoorstelling heen, zolang de dia duurt.
+Bijna elke website weigert zich in een andere pagina te laten tonen (intermix.nl, NOS, Buienradar, Power BI). Daarom laadt de tv de pagina in een onzichtbare Edge (zonder venster) en maakt er elke seconde een beeld van (`web-beeld.jpg` in de programmamap). De dia toont dat beeld, zolang de dia duurt.
 
-- Het venster start bij het begin van de presentatie verborgen achter de speler en wisselt daarna alleen van pagina. Zo komt de melding *Esc om volledig scherm te sluiten* niet in beeld.
-- Het heeft een eigen profiel (`edge-web` in de programmamap) dat cookies en inlogs bewaart. Moet er een cookiemelding weg of moet je inloggen: open op die tv de instellingen en klik onderaan **Webpagina's voorbereiden**. Er opent een gewoon Edge-venster met de eerste webpagina; accepteer of log in en sluit het venster.
-- Zonder internet slaat de tv de dia over. De muisaanwijzer is verborgen; bewegen stopt de presentatie zoals altijd.
-- Bladeren met de pijltjes werkt niet zolang een webpagina in beeld is (de toetsen gaan naar de pagina).
+- Er komt dus geen extra venster in beeld dat voor of achter de dia's kan raken, en bladeren met de pijltjes of een presenter werkt gewoon.
+- Wat beweegt op de pagina (cijfers, een carrousel) ververst elke seconde; video loopt daardoor schokkerig. Klikken of scrollen op de pagina kan niet.
+- De onzichtbare Edge heeft een eigen profiel (`edge-web` in de programmamap) dat cookies en inlogs bewaart. Moet er een cookiemelding weg of moet je inloggen: open op die tv de instellingen en klik onderaan **Webpagina's voorbereiden**. Er opent een gewoon Edge-venster met de eerste webpagina; accepteer of log in en sluit het venster.
+- Zonder internet slaat de tv de dia over. Tot het eerste beeld er is, staat de laadpagina met de titel in beeld.
 
 ### Wachtwoord bij stoppen
 

@@ -797,9 +797,8 @@ static partial class IntermixTV
                     {
                         nextWindowCheck = DateTime.Now.AddSeconds(2);
                         List<int> pids = ShowProcesses(); ShowPids = pids;
-                        if (!WebFront && PlayerHung(pids)) { hungChecks = 0; Log("De speler reageert niet meer, opnieuw starten"); inputAtStart = RestartShow(); continue; }
-                        if (WebFront) { WebPids = WebProcesses(); if (WebPids.Count > 0) KeepWebOnTop(); else WebHide(); }
-                        else if (pids.Count > 0) KeepInFront(pids);
+                        if (PlayerHung(pids)) { hungChecks = 0; Log("De speler reageert niet meer, opnieuw starten"); inputAtStart = RestartShow(); continue; }
+                        if (pids.Count > 0) KeepInFront(pids);
                         else
                         {
                             Log("Edge is afgesloten, opnieuw proberen over 30 seconden");
