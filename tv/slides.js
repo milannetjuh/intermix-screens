@@ -334,7 +334,7 @@
   .ix-webpagina .ix-url { font-size: 2.4cqw; margin-top: 3cqh; opacity: .75; overflow-wrap: anywhere; }
   .ix-webpagina .ix-load { display: flex; gap: 1cqw; margin-top: 5cqh; }
   .ix-webpagina .ix-load i { width: 1.4cqw; height: 1.4cqw; border-radius: 50%; background: var(--gbar); animation: ixDot 1.2s ease-in-out infinite; }
-  .ix-webpagina .ix-live { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s ease; z-index: 5; background: #fff; }
+  .ix-webpagina .ix-live { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s ease; z-index: 5; background: #fff; border: 0; pointer-events: none; }
   .ix-webpagina .ix-live.on { opacity: 1; }
   .ix-webpagina .ix-load i:nth-child(2) { animation-delay: .2s; } .ix-webpagina .ix-load i:nth-child(3) { animation-delay: .4s; }
   @keyframes ixDot { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: none; } }
@@ -1388,8 +1388,11 @@
     return { el, seconds: s.seconden || 12 };
   };
 
-  // Webpagina: op de tv laadt het programma de pagina in een onzichtbare Edge en zet elke seconde een beeld
-  // ervan in web-beeld.jpg naast de speler. Deze dia toont dat beeld zodra het er is; tot dan de laadpagina.
+  // Webpagina, live: de echte pagina in een frame. Websites weigeren dat meestal; het programma haalt die
+  // weigering op de tv uit het antwoord van de site (via de debugpoort van de speler).
+  // Webpagina, weergave "beeld": het programma laadt de pagina in een onzichtbare Edge met een bewaard profiel
+  // en zet elke seconde een beeld in web-beeld.jpg naast de speler; deze dia toont dat beeld.
+  // Tot er iets te zien is, staat de laadpagina in beeld.
   IX.webUrl = u => { u = (u || '').trim(); if (!u) return ''; if (!/^[a-z]+:\/\//i.test(u)) u = 'https://' + u; return /^https?:\/\/[^\s|]+$/i.test(u) ? u : ''; };
   T.webpagina = function (s) {
     const url = IX.webUrl(s.url);
@@ -1403,7 +1406,18 @@
     b.appendChild(anim(txt('div', 'ix-url', IX.editing ? (url ? 'Op de tv staat hier de pagina ' + url : 'Vul een webadres in') : url), 2));
     if (!IX.editing) { const l = h('div', 'ix-load'); l.append(h('i'), h('i'), h('i')); b.appendChild(anim(l, 3)); }
     el.appendChild(b); el.appendChild(foot(false));
-    if (!IX.editing && url && location.protocol === 'file:') {
+    if (!IX.editing && url && location.protocol === 'file:' && s.weergave !== 'beeld') {
+      const fr = h('iframe', 'ix-live');
+      fr.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms');   // geen allow-top-navigation: de site kan de speler niet wegsturen
+      fr.setAttribute('allow', 'autoplay; fullscreen; encrypted-media');
+      fr.tabIndex = -1; fr.setAttribute('aria-hidden', 'true'); fr.setAttribute('scrolling', 'no');
+      fr.onload = () => setTimeout(() => fr.classList.add('on'), 400);
+      fr.src = url; el.appendChild(fr);
+      // Pakt de pagina de focus, dan teruggeven: pijltjes en een presenter horen bij de dia's
+      const keep = () => setTimeout(() => { if (el.isConnected && document.activeElement === fr) { fr.blur(); window.focus(); } }, 0);
+      window.addEventListener('blur', keep);
+      const stop = setInterval(() => { if (!el.isConnected && fr.dataset.seen) { window.removeEventListener('blur', keep); clearInterval(stop); fr.src = 'about:blank'; } if (el.isConnected) fr.dataset.seen = 1; }, 1000);
+    } else if (!IX.editing && url && location.protocol === 'file:') {
       const live = h('img', 'ix-live'); live.alt = ''; el.appendChild(live);
       let seen = false;
       const pull = () => {

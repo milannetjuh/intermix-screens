@@ -1,5 +1,8 @@
 // Webpagina's en vergrendelen.
-// - Webpagina's draaien in een onzichtbare Edge (zonder venster, eigen profiel dat cookies en inlogs bewaart).
+// - Webpagina's "live" staan als frame in de dia. Websites weigeren dat meestal (X-Frame-Options of
+//   Content-Security-Policy frame-ancestors). Daarom start de speler met een debugpoort en haalt FrameGuard
+//   die weigering uit het antwoord van de site, alleen voor pagina's binnen een frame van de speler.
+// - Webpagina's met weergave "beeld" draaien in een onzichtbare Edge (zonder venster, eigen profiel dat cookies en inlogs bewaart).
 //   Elke seconde maakt dit programma een beeld van de pagina (web-beeld.jpg naast player.html) en de dia
 //   toont dat beeld. Zo kan er geen venster voor of achter de speler raken en blijven pijltjes en een
 //   presenter gewoon de dia's bedienen. De speler meldt welke pagina hij wil via zijn titel "IXWEB|<adres>|".
@@ -260,6 +263,120 @@ static partial class IntermixTV
         if (want != WebShown)
         {
             if (want.Length > 0) WebShow(want); else WebHide();
+        }
+    }
+
+    // ---------- Live webpagina's: weigering om in een frame te staan weghalen ----------
+    static volatile int PlayerPort;
+
+    static void FrameGuardStart(int port)
+    {
+        Thread t = new Thread(() => { while (PlayerPort == port) { try { FrameGuard(port); } catch (Exception ex) { if (PlayerPort == port) Log("Live webpagina's: " + ex.GetBaseException().Message); } Thread.Sleep(1000); } }) { IsBackground = true };
+        t.Start();
+    }
+
+    // Leest hele berichten; een lezing die nog loopt blijft bewaard voor de volgende aanroep
+    class WsReader
+    {
+        readonly ClientWebSocket c; readonly byte[] buf = new byte[65536]; readonly MemoryStream all = new MemoryStream();
+        System.Threading.Tasks.Task<WebSocketReceiveResult> pending;
+        public WsReader(ClientWebSocket c) { this.c = c; }
+        public string Next(int timeoutMs)
+        {
+            DateTime end = DateTime.Now.AddMilliseconds(timeoutMs);
+            while (true)
+            {
+                if (pending == null) pending = c.ReceiveAsync(new ArraySegment<byte>(buf), CancellationToken.None);
+                int left = (int)(end - DateTime.Now).TotalMilliseconds;
+                if (left <= 0 || !pending.Wait(left)) return "";   // niets binnen: later verder
+                var r = pending.Result; pending = null;
+                if (r.MessageType == WebSocketMessageType.Close) throw new Exception("verbinding met de speler gesloten");
+                all.Write(buf, 0, r.Count);
+                if (r.EndOfMessage) { string t = Encoding.UTF8.GetString(all.ToArray()); all.SetLength(0); return t; }
+            }
+        }
+    }
+
+    static void WsSend(ClientWebSocket c, string json)
+    {
+        byte[] b = Encoding.UTF8.GetBytes(json);
+        if (!c.SendAsync(new ArraySegment<byte>(b), WebSocketMessageType.Text, true, CancellationToken.None).Wait(5000)) throw new Exception("versturen naar de speler mislukt");
+    }
+
+    static void FrameGuard(int port)
+    {
+        // Het tabblad van de speler (player.html)
+        string ws = null;
+        foreach (Match m in Regex.Matches(HttpGet("http://127.0.0.1:" + port + "/json/list", 1500), "\\{[^{}]*\\}"))
+        {
+            if (!Regex.IsMatch(m.Value, "\"type\"\\s*:\\s*\"page\"") || m.Value.IndexOf("player.html", StringComparison.OrdinalIgnoreCase) < 0) continue;
+            Match w = Regex.Match(m.Value, "\"webSocketDebuggerUrl\"\\s*:\\s*\"([^\"]+)\"");
+            if (w.Success) { ws = w.Groups[1].Value; break; }
+        }
+        if (ws == null) return;
+        var json = new System.Web.Script.Serialization.JavaScriptSerializer { MaxJsonLength = int.MaxValue };
+        using (ClientWebSocket c = new ClientWebSocket())
+        {
+            if (!c.ConnectAsync(new Uri(ws), CancellationToken.None).Wait(3000)) return;
+            int id = 0; WsReader rd = new WsReader(c);
+            WsSend(c, "{\"id\":" + (++id) + ",\"method\":\"Fetch.enable\",\"params\":{\"patterns\":[{\"urlPattern\":\"http*\",\"resourceType\":\"Document\",\"requestStage\":\"Response\"}]}}");
+            Queue<Dictionary<string, object>> paused = new Queue<Dictionary<string, object>>();
+            while (PlayerPort == port)
+            {
+                if (paused.Count == 0)
+                {
+                    string text = rd.Next(2000);
+                    if (text.Length == 0 || text.IndexOf("\"Fetch.requestPaused\"", StringComparison.Ordinal) < 0) continue;
+                    paused.Enqueue((Dictionary<string, object>)((Dictionary<string, object>)json.DeserializeObject(text))["params"]);
+                    continue;
+                }
+                var p = paused.Dequeue();
+                string rid = (string)p["requestId"];
+                object st; int status = p.TryGetValue("responseStatusCode", out st) && st != null ? Convert.ToInt32(st) : 0;
+                object hs; var headers = p.TryGetValue("responseHeaders", out hs) && hs != null ? ((object[])hs).Cast<Dictionary<string, object>>().ToList() : new List<Dictionary<string, object>>();
+                bool blocks = headers.Any(h => ((string)h["name"]).Equals("X-Frame-Options", StringComparison.OrdinalIgnoreCase) ||
+                                               (((string)h["name"]).Equals("Content-Security-Policy", StringComparison.OrdinalIgnoreCase) && ((string)h["value"]).IndexOf("frame-ancestors", StringComparison.OrdinalIgnoreCase) >= 0));
+                if (status < 200 || status >= 300 || !blocks)
+                {
+                    WsSend(c, "{\"id\":" + (++id) + ",\"method\":\"Fetch.continueRequest\",\"params\":{\"requestId\":" + JsString(rid) + "}}");
+                    continue;
+                }
+                // Inhoud ophalen (andere meldingen die intussen binnenkomen wachten in de rij)
+                int bodyId = ++id;
+                WsSend(c, "{\"id\":" + bodyId + ",\"method\":\"Fetch.getResponseBody\",\"params\":{\"requestId\":" + JsString(rid) + "}}");
+                Dictionary<string, object> body = null;
+                DateTime until = DateTime.Now.AddSeconds(15);
+                while (body == null && DateTime.Now < until)
+                {
+                    string text = rd.Next(2000);
+                    if (text.Length == 0) continue;
+                    var msg = (Dictionary<string, object>)json.DeserializeObject(text);
+                    object mid; object method;
+                    if (msg.TryGetValue("id", out mid) && Convert.ToInt32(mid) == bodyId) { object r; body = msg.TryGetValue("result", out r) && r != null ? (Dictionary<string, object>)r : new Dictionary<string, object>(); }
+                    else if (msg.TryGetValue("method", out method) && (string)method == "Fetch.requestPaused") paused.Enqueue((Dictionary<string, object>)msg["params"]);
+                }
+                if (body == null || !body.ContainsKey("body"))
+                {
+                    WsSend(c, "{\"id\":" + (++id) + ",\"method\":\"Fetch.continueRequest\",\"params\":{\"requestId\":" + JsString(rid) + "}}");
+                    continue;
+                }
+                string data = (bool)body["base64Encoded"] ? (string)body["body"] : Convert.ToBase64String(Encoding.UTF8.GetBytes((string)body["body"]));
+                var keep = new List<object>();
+                foreach (var h in headers)
+                {
+                    string n = (string)h["name"], v = (string)h["value"];
+                    if (Regex.IsMatch(n, "^(x-frame-options|content-encoding|content-length)$", RegexOptions.IgnoreCase)) continue;
+                    if (n.Equals("Content-Security-Policy", StringComparison.OrdinalIgnoreCase))
+                    {
+                        v = string.Join(";", v.Split(';').Where(d => !Regex.IsMatch(d, "^\\s*frame-ancestors", RegexOptions.IgnoreCase)));
+                        if (v.Trim().Length == 0) continue;
+                    }
+                    keep.Add(new Dictionary<string, object> { { "name", n }, { "value", v } });
+                }
+                WsSend(c, json.Serialize(new Dictionary<string, object> {
+                    { "id", ++id }, { "method", "Fetch.fulfillRequest" },
+                    { "params", new Dictionary<string, object> { { "requestId", rid }, { "responseCode", status }, { "responseHeaders", keep }, { "body", data } } } }));
+            }
         }
     }
 

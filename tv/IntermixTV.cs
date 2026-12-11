@@ -457,16 +457,19 @@ static partial class IntermixTV
         List<int> old = ShowProcesses();
         if (old.Count > 0) { foreach (int id in old) { try { System.Diagnostics.Process.GetProcessById(id).Kill(); } catch { } } Thread.Sleep(500); }
         MarkEdgeCleanExit(EdgeProfile);
-        // Webvenster eerst, zodat de speler erboven komt te staan
-        if (ShowHasWebPages()) { WebStart(); Thread.Sleep(800); }
+        // Live webpagina's: de speler krijgt een debugpoort, zodat FrameGuard de pagina's in een frame kan laten zien
+        PlayerPort = ShowHasWebPages() ? FreePort() : 0;
         // ?intro: de speler begint met hetzelfde beeld als het afdekscherm en gaat pas daarna naar de eerste dia
         string url = new Uri(Path.Combine(Dir, "player.html")).AbsoluteUri + "?intro";
         string args = "--kiosk \"" + url + "\" --edge-kiosk-type=fullscreen --no-first-run --disable-features=Translate,CalculateNativeWinOcclusion" +
                       " --disable-backgrounding-occluded-windows --disable-renderer-backgrounding" +
-                      " --autoplay-policy=no-user-gesture-required" + EdgeQuietArgs + " --user-data-dir=\"" + EdgeProfile + "\"";
+                      " --autoplay-policy=no-user-gesture-required" + (PlayerPort > 0 ? " --remote-debugging-port=" + PlayerPort : "") +
+                      (GetBool("Geluid", false) ? "" : " --mute-audio") +   // ook websites in een dia stil
+                      EdgeQuietArgs + " --user-data-dir=\"" + EdgeProfile + "\"";
         try { Process.Start(new ProcessStartInfo(edge, args) { UseShellExecute = false, WorkingDirectory = Dir }); }
         catch (Exception ex) { Log("Edge starten mislukt: " + ex.Message); HideCover(); return false; }
         Log("Presentatie gestart");
+        if (PlayerPort > 0) FrameGuardStart(PlayerPort);
         // Wachten tot het spelervenster er is en de eerste dia getekend is, dan pas het afdekscherm weg
         DateTime until = DateTime.Now.AddSeconds(15);
         IntPtr w = IntPtr.Zero;
@@ -546,6 +549,7 @@ static partial class IntermixTV
 
     static void StopShow()
     {
+        PlayerPort = 0;
         foreach (int id in ShowProcesses()) { try { Process.GetProcessById(id).Kill(); } catch { } }
         WebStop(); ShowPids = new List<int>();
         Log("Presentatie gestopt");

@@ -61,7 +61,7 @@
   }
   // Webpagina: de titel vertelt het programma welke pagina het in een eigen venster moet tonen
   const before = opts.onSlide;
-  opts.onSlide = (i, s) => { if (before) before(i, s); document.title = s.type === 'webpagina' && IX.webUrl(s.url) ? 'IXWEB|' + IX.webUrl(s.url) + '|' : 'Intermix TV'; };
+  opts.onSlide = (i, s) => { if (before) before(i, s); document.title = s.type === 'webpagina' && s.weergave === 'beeld' && IX.webUrl(s.url) ? 'IXWEB|' + IX.webUrl(s.url) + '|' : 'Intermix TV'; };
   let show = null;
   const go = () => { show = IX.play(stage, slides, opts); };
   if (/[?&]intro\b/.test(location.search)) {

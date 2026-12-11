@@ -92,7 +92,7 @@ Soorten dia's, allemaal in de huisstijl en met vloeiende animaties:
 - **Programma**: tijden met wat er dan gebeurt, zoals `09.30 Opening`. Tot zeven regels.
 - **Quiz**: een vraag met eventueel drie keuzes. Na ruim de helft van de tijd komt het antwoord in beeld (typ A, B, C of het antwoord zelf).
 - **Logo's**: tot acht logo's van klanten of partners, elk op een wit vlak.
-- **Webpagina**: een website, live over het hele scherm (elke seconde ververst). Kies onder **Wanneer en waar** op welke tv's hij komt; zo krijgt elke tv zijn eigen pagina's. Zie *Webpagina's* hieronder.
+- **Webpagina**: een website, live over het hele scherm. Kies onder **Wanneer en waar** op welke tv's hij komt; zo krijgt elke tv zijn eigen pagina's. Zie *Webpagina's* hieronder.
 
 **Mappen.** Met **Nieuwe map** maak je groepen, zoals Evenementen, Verjaardagen, Concepten of Over Pimmix. De tv speelt de mappen van boven naar beneden. Klik op een map om hem een naam en een stijl te geven, uit te zetten (alle dia's erin gaan dan in één keer van de tv) of alleen op bepaalde tv's te tonen. Sleep dia's of gebruik de pijltjes; bovenaan of onderaan een map schuift een dia met de pijltjes naar de map ernaast.
 
@@ -115,12 +115,15 @@ Elke tv maakt bij de eerste start zelf een map aan: `Per tv\<pc-naam>` in de map
 
 ### Webpagina's
 
-Bijna elke website weigert zich in een andere pagina te laten tonen (intermix.nl, NOS, Buienradar, Power BI). Daarom laadt de tv de pagina in een onzichtbare Edge (zonder venster) en maakt er elke seconde een beeld van (`web-beeld.jpg` in de programmamap). De dia toont dat beeld, zolang de dia duurt.
+Bijna elke website weigert zich in een andere pagina te laten tonen (intermix.nl, NOS, Buienradar, Power BI). Kies per dia een **Weergave**:
 
-- Er komt dus geen extra venster in beeld dat voor of achter de dia's kan raken, en bladeren met de pijltjes of een presenter werkt gewoon.
-- Wat beweegt op de pagina (cijfers, een carrousel) ververst elke seconde; video loopt daardoor schokkerig. Klikken of scrollen op de pagina kan niet.
-- De onzichtbare Edge heeft een eigen profiel (`edge-web` in de programmamap) dat cookies en inlogs bewaart. Moet er een cookiemelding weg of moet je inloggen: open op die tv de instellingen en klik onderaan **Webpagina's voorbereiden**. Er opent een gewoon Edge-venster met de eerste webpagina; accepteer of log in en sluit het venster.
-- Zonder internet slaat de tv de dia over. Tot het eerste beeld er is, staat de laadpagina met de titel in beeld.
+- **Live en vloeiend** (standaard): de echte pagina staat in de dia, met alles wat beweegt en video op volle snelheid. De speler start daarvoor met een debugpoort en het programma haalt de weigering uit het antwoord van de website, alleen voor pagina's binnen een dia. De speler onthoudt geen cookies of inlog (hij draait privé), dus een cookiemelding blijft in beeld.
+- **Met bewaarde inlog en cookies**: de tv laadt de pagina in een onzichtbare Edge en maakt er elke seconde een beeld van (`web-beeld.jpg` in de programmamap). Bewegend beeld en video lopen daardoor schokkerig. Kies dit voor pagina's waar je moet inloggen, zoals Power BI.
+
+In beide gevallen komt er geen extra venster in beeld, en bladeren met de pijltjes of een presenter werkt gewoon. Klikken of scrollen op de pagina kan niet.
+
+- De onzichtbare Edge (weergave met bewaarde inlog) heeft een eigen profiel (`edge-web` in de programmamap) dat cookies en inlogs bewaart. Moet er een cookiemelding weg of moet je inloggen: open op die tv de instellingen en klik onderaan **Webpagina's voorbereiden**. Er opent een gewoon Edge-venster met de eerste webpagina; accepteer of log in en sluit het venster.
+- Zonder internet slaat de tv de dia over. Tot de pagina er is, staat de laadpagina met de titel in beeld.
 
 ### Wachtwoord bij stoppen
 
