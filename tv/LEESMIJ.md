@@ -1,4 +1,4 @@
-﻿# IntermixTV: de presentatie op de tv's
+# IntermixTV: de presentatie op de tv's
 
 Speelt de TV-presentatie van marketing af op de pc achter elke tv, als een soort screensaver.
 
@@ -117,7 +117,7 @@ Elke tv maakt bij de eerste start zelf een map aan: `Per tv\<pc-naam>` in de map
 
 Bijna elke website weigert zich in een andere pagina te laten tonen (intermix.nl, NOS, Buienradar, Power BI). Kies per dia een **Weergave**:
 
-- **Live en vloeiend** (standaard): de echte pagina staat in de dia, met alles wat beweegt en video op volle snelheid. De speler start daarvoor met een debugpoort en het programma haalt de weigering uit het antwoord van de website, alleen voor pagina's binnen een dia. De speler onthoudt geen cookies of inlog (hij draait privé), dus een cookiemelding blijft in beeld.
+- **Live en vloeiend** (standaard): de echte pagina staat in de dia, met alles wat beweegt en video op volle snelheid. De speler start daarvoor met een debugpoort en het programma haalt de weigering uit het antwoord van de website, alleen voor pagina's binnen een dia. De speler onthoudt geen cookies of inlog (hij draait privé). Cookiemeldingen verbergt de tv zelf, zonder iets te accepteren: bekende meldingen op naam en verder elk vastgezet blok dat over cookies gaat. Ook de schuifbalk en het reCAPTCHA-merkje vallen weg.
 - **Met bewaarde inlog en cookies**: de tv laadt de pagina in een onzichtbare Edge en maakt er elke seconde een beeld van (`web-beeld.jpg` in de programmamap). Bewegend beeld en video lopen daardoor schokkerig. Kies dit voor pagina's waar je moet inloggen, zoals Power BI.
 
 In beide gevallen komt er geen extra venster in beeld, en bladeren met de pijltjes of een presenter werkt gewoon. Klikken of scrollen op de pagina kan niet.
