@@ -41,6 +41,7 @@ copy /y editor.html "%DOEL%\" >nul
 copy /y editor-oud.html "%DOEL%\" >nul
 copy /y instellingen.html "%DOEL%\" >nul
 copy /y *.png "%DOEL%\" >nul
+if exist IntermixTV.ico copy /y IntermixTV.ico "%DOEL%\" >nul
 if exist fonts (if not exist "%DOEL%\fonts" mkdir "%DOEL%\fonts") & copy /y fonts\*.* "%DOEL%\fonts\" >nul
 rem Bestaande instellingen houden, maar wel de bronmap van deze installatiemap overnemen (voor als de map verhuisd is)
 if exist "%DOEL%\IntermixTV.ini" powershell -NoProfile -Command "$b = (Select-String -Path 'IntermixTV.ini' -Pattern '^Bron=' | Select-Object -First 1).Line; if ($b) { $p = $env:DOEL + '\IntermixTV.ini'; $t = [IO.File]::ReadAllText($p); $t = [regex]::Replace($t, '(?m)^Bron=.*$', $b.Replace('$', '$$')); [IO.File]::WriteAllText($p, $t) }"
@@ -51,7 +52,7 @@ powershell -NoProfile -Command "$p = $env:DOEL + '\IntermixTV.ini'; $t = [IO.Fil
 
 powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Startup')+'\IntermixTV.lnk'); $s.TargetPath='%DOEL%\IntermixTV.exe'; $s.WorkingDirectory='%DOEL%'; $s.Save()"
 if "%ROL%"=="editor" (
-  powershell -NoProfile -Command "foreach ($d in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))) { $s=(New-Object -ComObject WScript.Shell).CreateShortcut($d+'\Intermix TV dia''s bewerken.lnk'); $s.TargetPath='%DOEL%\IntermixTV.exe'; $s.Arguments='/editor'; $s.WorkingDirectory='%DOEL%'; $s.IconLocation='%DOEL%\IntermixTV.exe,0'; $s.Save() }"
+  powershell -NoProfile -Command "foreach ($d in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))) { $s=(New-Object -ComObject WScript.Shell).CreateShortcut($d+'\Intermix TV dia''s bewerken.lnk'); $s.TargetPath='%DOEL%\IntermixTV.exe'; $s.Arguments='/editor'; $s.WorkingDirectory='%DOEL%'; $s.IconLocation='%DOEL%\IntermixTV.ico,0'; $s.Save() }"
   schtasks /delete /f /tn "IntermixTV wachthond" >nul 2>&1
   start "" /d "%DOEL%" "%DOEL%\IntermixTV.exe" /editor
   echo.

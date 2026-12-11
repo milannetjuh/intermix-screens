@@ -45,8 +45,9 @@ copy /y verwijder.cmd "%DOEL%\" >nul
 copy /y automatisch-aanmelden.cmd "%DOEL%\" >nul
 for %%p in ("%DOEL%\..") do set "BRONMAP=%%~fp"
 copy /y IntermixTV.ico "%DOEL%\" >nul
-rem Snelkoppeling "Intermix TV installeren" naast de dia's: start installeer.cmd, dat vraagt of het een tv-pc of een editor-pc wordt
-powershell -NoProfile -Command "$s = (New-Object -ComObject WScript.Shell).CreateShortcut($env:BRONMAP + '\Intermix TV installeren.lnk'); $s.TargetPath = $env:DOEL + '\installeer.cmd'; $s.WorkingDirectory = $env:DOEL; $s.IconLocation = $env:DOEL + '\IntermixTV.ico,0'; $s.Description = 'Intermix TV op deze pc zetten'; $s.Save()"
+rem Snelkoppeling "Intermix TV installeren" naast de dia's: start installeer.cmd, dat vraagt of het een tv-pc of een editor-pc wordt.
+rem Icoon uit Windows zelf: Windows laat geen iconen van een netwerkmap zien bij een snelkoppeling op de NAS
+powershell -NoProfile -Command "$s = (New-Object -ComObject WScript.Shell).CreateShortcut($env:BRONMAP + '\Intermix TV installeren.lnk'); $s.TargetPath = $env:DOEL + '\installeer.cmd'; $s.WorkingDirectory = $env:DOEL; $s.IconLocation = '%SystemRoot%\System32\imageres.dll,104'; $s.Description = 'Intermix TV op deze pc zetten'; $s.Save()"
 powershell -NoProfile -Command "$t = Get-Content -Raw 'IntermixTV.ini'; $t = $t -replace '(?m)^Bron=.*$', ('Bron=' + $env:BRONMAP) -replace '(?m)^Converteren=.*$', 'Converteren=nee' -replace '(?m)^WachtMinuten=.*$', 'WachtMinuten=5' -replace '(?m)^(Bezoeker|BezoekerDatum|PauzeTot|Afspelen|OvergeslagenUpdate|Afgesloten|Rol|WindowsStilGezet|PubliceerNaar|SpiegelNaar|Presenteren|Schermbeveiliging|SchermMappen|SchermPowerPoint)=.*$', '$1='; [IO.File]::WriteAllText($env:DOEL + '\IntermixTV.ini', $t)"
 rem Het programma als laatste, eerst onder een tijdelijke naam zodat een tv nooit een half bestand ziet
 copy /y IntermixTV.exe "%DOEL%\~IntermixTV.exe" >nul

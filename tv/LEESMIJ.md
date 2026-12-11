@@ -201,7 +201,7 @@ Gebruikt de C#-compiler die standaard in Windows zit en maakt `IntermixTV.exe`.
 
 1. Log op de tv-pc in met het account dat er altijd op ingelogd blijft.
 2. Open `\\intermix-nas\Kapstok\Intermix TV` in de Verkenner.
-3. Dubbelklik **Intermix TV installeren** (het Intermix-icoon). Er opent een zwart venster dat vraagt wat de pc doet: typ **1** voor een tv-scherm of **2** voor een pc waarop alleen dia's gemaakt worden. Het programma komt in `%USERPROFILE%\IntermixTV`, start voortaan automatisch na het inloggen en speelt de dia's uit de NAS-map. Beheerdersrechten zijn niet nodig.
+3. Dubbelklik **Intermix TV installeren** (het beeldscherm-icoon; Windows toont bij een snelkoppeling op de NAS geen eigen iconen). Er opent een zwart venster dat vraagt wat de pc doet: typ **1** voor een tv-scherm of **2** voor een pc waarop alleen dia's gemaakt worden. Het programma komt in `%USERPROFILE%\IntermixTV`, start voortaan automatisch na het inloggen en speelt de dia's uit de NAS-map. Beheerdersrechten zijn niet nodig.
 
 De instellingen in die map zijn al goed voor een tv-pc (NAS als bron, PowerPoint niet omzetten, 5 minuten wachttijd). `publiceer.cmd` zet ze daar neer.
 
