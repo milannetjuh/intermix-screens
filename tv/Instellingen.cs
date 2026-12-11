@@ -81,6 +81,7 @@ static partial class IntermixTV
         SetProcessDPIAware();
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
+        WatchSession();
         Application.Run(new TrayApp(openSettings));
     }
 

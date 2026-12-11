@@ -327,6 +327,15 @@
   .ix-tekst .ix-big { font-size: 6.4cqw; margin-top: 3cqh; line-height: 1.05; }
   .ix-tekst .ix-text { color: inherit; opacity: .9; }
   .ix-gb .ix-mark, .ix-gh .ix-mark { opacity: .16; }
+
+  /* Webpagina (op de tv komt de echte pagina hier overheen in een eigen venster) */
+  .ix-webpagina .ix-body { position: absolute; left: 6cqw; right: 6cqw; top: 50%; transform: translateY(-58%); }
+  .ix-webpagina .ix-title { font-size: 5.6cqw; margin-top: 2.4cqh; line-height: 1.05; overflow-wrap: anywhere; }
+  .ix-webpagina .ix-url { font-size: 2.4cqw; margin-top: 3cqh; opacity: .75; overflow-wrap: anywhere; }
+  .ix-webpagina .ix-load { display: flex; gap: 1cqw; margin-top: 5cqh; }
+  .ix-webpagina .ix-load i { width: 1.4cqw; height: 1.4cqw; border-radius: 50%; background: var(--gbar); animation: ixDot 1.2s ease-in-out infinite; }
+  .ix-webpagina .ix-load i:nth-child(2) { animation-delay: .2s; } .ix-webpagina .ix-load i:nth-child(3) { animation-delay: .4s; }
+  @keyframes ixDot { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: none; } }
   /* ---------- Extra sjablonen om zelf in te vullen ---------- */
   .ix-head { position: absolute; left: 6cqw; right: 6cqw; top: 9cqh; }
   .ix-head .ix-title { font-size: 4.6cqw; margin-top: 2cqh; line-height: 1.05; }
@@ -1373,6 +1382,23 @@
     return { el, seconds: s.seconden || 12 };
   };
 
+  // Webpagina: op de tv toont het programma de echte pagina in een eigen venster over deze dia heen
+  IX.webUrl = u => { u = (u || '').trim(); if (!u) return ''; if (!/^[a-z]+:\/\//i.test(u)) u = 'https://' + u; return /^https?:\/\/[^\s|]+$/i.test(u) ? u : ''; };
+  T.webpagina = function (s) {
+    const url = IX.webUrl(s.url);
+    if (!IX.editing && (!url || navigator.onLine === false)) return null;
+    let host = ''; try { host = new URL(url).hostname.replace(/^www\./, ''); } catch (e) {}
+    const el = h('div', 'ix-slide ix-webpagina');
+    el.appendChild(img(IX.asset + 'icoon-wit.png', 'ix-mark'));
+    const b = h('div', 'ix-body');
+    b.appendChild(anim(txt('div', 'ix-kop ix-label', s.label || 'Webpagina'), 0));
+    b.appendChild(anim(txt('div', 'ix-kop ix-title', s.titel || host || 'Nog geen adres'), 1));
+    b.appendChild(anim(txt('div', 'ix-url', IX.editing ? (url ? 'Op de tv staat hier de pagina ' + url : 'Vul een webadres in') : url), 2));
+    if (!IX.editing) { const l = h('div', 'ix-load'); l.append(h('i'), h('i'), h('i')); b.appendChild(anim(l, 3)); }
+    el.appendChild(b); el.appendChild(foot(false));
+    return { el, seconds: s.seconden || 30 };
+  };
+
   T.powerpoint = function (s) { const x = IX.expandPP(s)[0]; return x ? T.media(x) : null; };
 
   // ---------- Kleurpaletten ----------
@@ -1420,7 +1446,7 @@
     livenieuws: 'Live nieuws', powerpoint: 'PowerPoint', kalender: 'Kalender', daglicht: 'Daglicht', feestdag: 'Feestdagen',
     weekend: 'Weekend', weetje: 'Wist je dat', referentie: 'Referentie', weer: 'Weer', media: 'Afbeelding of video',
     drieluik: 'Drie foto\'s', uitgelicht: 'Grote foto', stappen: 'Stappenplan', vergelijk: 'Vergelijken', collega: 'Nieuwe collega',
-    tijdlijn: 'Tijdlijn', lijst: 'Lijst', quiz: 'Quiz', programma: 'Programma', logos: 'Logo\'s'
+    tijdlijn: 'Tijdlijn', lijst: 'Lijst', quiz: 'Quiz', programma: 'Programma', logos: 'Logo\'s', webpagina: 'Webpagina'
   };
 
   // Is een dia nu zichtbaar? (aan/uit, vanaf/tot met tijd, evenement tot en met zijn dag, verjaardag alleen op de dag)

@@ -3,7 +3,7 @@
 Speelt de TV-presentatie van marketing af op de pc achter elke tv, als een soort screensaver.
 
 - Na **5 minuten** zonder muis of toetsenbord start de presentatie op het volledige scherm, in een eindeloze lus.
-- Zodra iemand de muis of het toetsenbord aanraakt (bijv. voor een meeting), sluit de presentatie meteen.
+- Zodra iemand de muis of het toetsenbord aanraakt (bijv. voor een meeting), sluit de presentatie meteen en vergrendelt de pc: je komt op het Windows-aanmeldscherm en typt je wachtwoord. Uit te zetten per tv met **Wachtwoord bij stoppen**.
 - Start niet als er een programma op volledig scherm staat, zoals een PowerPoint-diavoorstelling, een video of een gedeeld scherm.
 - Nieuwe inhoud verschijnt binnen ongeveer een minuut, ook terwijl de presentatie loopt.
 - Valt het netwerk weg, dan speelt de laatst gekopieerde versie gewoon door.
@@ -17,8 +17,8 @@ IntermixTV staat als Intermix-icoon in het systeemvak, rechtsonder naast de klok
   - **Bezoeker welkom heten**: typ een naam en je ziet meteen het welkomstscherm. Het komt als eerste dia in beeld en verdwijnt aan het eind van de dag vanzelf.
   - **Presenteren**: de presentaties die je in de editor hebt gemaakt en de PowerPoints. Klik **Presenteren**; op de tv blader je met de pijltjes, Page Up/Page Down of een presenter (klikker). **Esc** stopt.
   - **Wat speelt deze tv**: alle dia's, alleen bepaalde mappen, één PowerPoint of één video of afbeelding.
-  - Daaronder: na hoeveel minuten de tv start, live nieuws, geluid, niet starten bij volledig scherm, automatisch bijwerken en (onder **Hoe lang dia's in beeld blijven**) de tijden.
-  - Onderaan de versie, waar de dia's vandaan komen en knoppen voor de map en het logboek.
+  - Daaronder: na hoeveel minuten de tv start, live nieuws, geluid, niet starten bij volledig scherm, wachtwoord bij stoppen, automatisch bijwerken en (onder **Hoe lang dia's in beeld blijven**) de tijden.
+  - Onderaan de versie, waar de dia's vandaan komen en knoppen voor **Webpagina's voorbereiden**, de map en het logboek.
   Zonder Edge opent het oude instellingenvenster.
 - **Rechtsklik** op het icoon voor een snelmenu met dezelfde acties, **Stoppen** en **Afsluiten**.
 - **Bladeren tijdens de presentatie.** Met de pijltjes, Page Up/Page Down of een presenter ga je naar de vorige of volgende dia zonder dat de presentatie stopt. Daarna wacht de tv 2 minuten voor hij vanzelf verdergaat. Andere toetsen en de muis stoppen de presentatie zoals altijd.
@@ -84,6 +84,7 @@ Soorten dia's, allemaal in de huisstijl en met vloeiende animaties:
 - **Programma**: tijden met wat er dan gebeurt, zoals `09.30 Opening`. Tot zeven regels.
 - **Quiz**: een vraag met eventueel drie keuzes. Na ruim de helft van de tijd komt het antwoord in beeld (typ A, B, C of het antwoord zelf).
 - **Logo's**: tot acht logo's van klanten of partners, elk op een wit vlak.
+- **Webpagina**: een website, live over het hele scherm. Kies onder **Wanneer en waar** op welke tv's hij komt; zo krijgt elke tv zijn eigen pagina's. Zie *Webpagina's* hieronder.
 
 **Mappen.** Met **Nieuwe map** maak je groepen, zoals Evenementen, Verjaardagen, Concepten of Over Pimmix. De tv speelt de mappen van boven naar beneden. Klik op een map om hem een naam en een stijl te geven, uit te zetten (alle dia's erin gaan dan in één keer van de tv) of alleen op bepaalde tv's te tonen. Sleep dia's of gebruik de pijltjes; bovenaan of onderaan een map schuift een dia met de pijltjes naar de map ernaast.
 
@@ -103,6 +104,22 @@ Elke tv maakt bij de eerste start zelf een map aan: `Per tv\<pc-naam>` in de map
 - Staan er dia's, foto's of video's in, dan speelt de tv alleen die.
 - In de editor kies je bovenaan **Dia's voor**: *Alle tv's* of één tv. **Op de tv zetten** gaat dan naar die map.
 - Haal je alle dia's van een tv weg en zet je dat op de tv, dan speelt die tv weer de gedeelde dia's.
+
+### Webpagina's
+
+Bijna elke website weigert zich in een andere pagina te laten tonen (intermix.nl, NOS, Buienradar, Power BI). Daarom opent de tv de pagina in een eigen Edge-venster over de diavoorstelling heen, zolang de dia duurt.
+
+- Het venster start bij het begin van de presentatie verborgen achter de speler en wisselt daarna alleen van pagina. Zo komt de melding *Esc om volledig scherm te sluiten* niet in beeld.
+- Het heeft een eigen profiel (`edge-web` in de programmamap) dat cookies en inlogs bewaart. Moet er een cookiemelding weg of moet je inloggen: open op die tv de instellingen en klik onderaan **Webpagina's voorbereiden**. Er opent een gewoon Edge-venster met de eerste webpagina; accepteer of log in en sluit het venster.
+- Zonder internet slaat de tv de dia over. De muisaanwijzer is verborgen; bewegen stopt de presentatie zoals altijd.
+- Bladeren met de pijltjes werkt niet zolang een webpagina in beeld is (de toetsen gaan naar de pagina).
+
+### Wachtwoord bij stoppen
+
+Staat aan (`Vergrendelen=ja`). Stopt de presentatie omdat iemand de muis of het toetsenbord gebruikt, dan vergrendelt de pc. Niet bij presenteren en niet bij **Stoppen** in de instellingen.
+
+- Een vergrendelde pc speelt niets: Windows laat op het vergrendelscherm geen programma's zien. De tv speelt weer zodra iemand inlogt en de pc daarna de wachttijd niet gebruikt.
+- Bij een tv-pc die alleen dia's toont (met automatisch aanmelden) betekent dat: na een aanraking staat het aanmeldscherm in beeld tot iemand het wachtwoord typt. Zet het daar uit als dat niet de bedoeling is.
 
 ### Twee mappen gelijk houden
 

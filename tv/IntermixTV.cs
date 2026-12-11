@@ -449,6 +449,8 @@ static partial class IntermixTV
     {
         string edge = FindEdge();
         if (edge == null) { Log("Microsoft Edge niet gevonden"); return false; }
+        // Webvenster eerst, zodat de speler erboven komt te staan
+        if (ShowHasWebPages()) { WebStart(); Thread.Sleep(800); }
         string url = new Uri(Path.Combine(Dir, "player.html")).AbsoluteUri;
         string args = "--kiosk \"" + url + "\" --edge-kiosk-type=fullscreen --no-first-run --disable-features=Translate,CalculateNativeWinOcclusion" +
                       " --disable-backgrounding-occluded-windows --disable-renderer-backgrounding" +
@@ -459,7 +461,9 @@ static partial class IntermixTV
         return true;
     }
 
-    static List<int> ShowProcesses()
+    static List<int> ShowProcesses() { return ProcessesWith(EdgeProfile); }
+
+    static List<int> ProcessesWith(string profile)
     {
         List<int> ids = new List<int>();
         try
@@ -468,7 +472,7 @@ static partial class IntermixTV
                 foreach (ManagementObject o in s.Get())
                 {
                     string cl = o["CommandLine"] as string;
-                    if (cl != null && cl.IndexOf(EdgeProfile, StringComparison.OrdinalIgnoreCase) >= 0) ids.Add(Convert.ToInt32(o["ProcessId"]));
+                    if (cl != null && cl.IndexOf(profile, StringComparison.OrdinalIgnoreCase) >= 0) ids.Add(Convert.ToInt32(o["ProcessId"]));
                 }
         }
         catch (Exception ex) { Log("Processen opvragen mislukt: " + ex.Message); }
@@ -526,6 +530,7 @@ static partial class IntermixTV
     static void StopShow()
     {
         foreach (int id in ShowProcesses()) { try { Process.GetProcessById(id).Kill(); } catch { } }
+        WebStop(); ShowPids = new List<int>();
         Log("Presentatie gestopt");
     }
 
@@ -614,7 +619,7 @@ static partial class IntermixTV
     static void Worker(bool startNow)
     {
         DateTime nextSync = DateTime.MinValue, retryAfter = DateTime.MinValue, nextWindowCheck = DateTime.MinValue, nextWeather = DateTime.MinValue, nextUpdate = DateTime.Now.AddSeconds(20), nextLogCopy = DateTime.Now.AddSeconds(10);
-        uint inputAtStart = 0; string lastSrc = null;
+        uint inputAtStart = 0; string lastSrc = null; DateTime nextWebCheck = DateTime.MinValue;
         while (true)
         {
             try
@@ -632,6 +637,10 @@ static partial class IntermixTV
                     SetIni("Bezoeker", ""); SetIni("BezoekerDatum", "");
                     Log("Bezoekersnaam gewist (nieuwe dag)"); ReloadRequested = true;
                 }
+
+                // Vergrendeld (ook door Windows zelf): niet achter het vergrendelscherm doorspelen
+                bool locked = CheckLocked();
+                if (locked && Playing) { Log("Pc is vergrendeld"); StopShow(); SetPlaying(false); }
 
                 if (StopRequested)
                 {
@@ -689,7 +698,7 @@ static partial class IntermixTV
                 {
                     bool manual = PlayNowRequested || startNow;
                     bool paused = PausedUntil() > DateTime.Now;
-                    bool due = manual || (!paused && IdleMs() >= GetInt("WachtMinuten", 5) * 60000L);
+                    bool due = manual || (!paused && !locked && IdleSinceUnlockMs() >= GetInt("WachtMinuten", 5) * 60000L);
                     if (due && (manual || DateTime.Now >= retryAfter))
                     {
                         PlayNowRequested = false; startNow = false;
@@ -719,17 +728,19 @@ static partial class IntermixTV
                 }
                 else
                 {
+                    if (DateTime.Now >= nextWebCheck) { nextWebCheck = DateTime.Now.AddMilliseconds(500); if (ShowPids.Count == 0) ShowPids = ShowProcesses(); WebTick(); }
                     if (LastInput() != inputAtStart)
                     {
                         // Bladeren met pijltjes of een presenter, of presenteren (dan stopt alleen Esc): doorgaan
                         if (Presenting || LastInputWasNavKey()) inputAtStart = LastInput();
-                        else { StopShow(); SetPlaying(false); }
+                        else { StopShow(); SetPlaying(false); LockPc(); }
                     }
                     else if (DateTime.Now >= nextWindowCheck)
                     {
                         nextWindowCheck = DateTime.Now.AddSeconds(2);
-                        List<int> pids = ShowProcesses();
-                        if (pids.Count > 0) KeepInFront(pids);
+                        List<int> pids = ShowProcesses(); ShowPids = pids;
+                        if (WebFront) { WebPids = WebProcesses(); if (WebPids.Count > 0) KeepInFront(WebPids); else WebHide(); }
+                        else if (pids.Count > 0) KeepInFront(pids);
                         else
                         {
                             Log("Edge is afgesloten, opnieuw proberen over 30 seconden");

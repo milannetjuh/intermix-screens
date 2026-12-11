@@ -384,7 +384,7 @@ static partial class IntermixTV
 
     // ---------- Instellingenpagina: status en acties ----------
     static readonly string[] SettingKeys = { "WachtMinuten", "Geluid", "NietTijdensVolledigScherm", "SecondenPerAfbeelding", "SecondenPerDia", "Converteren",
-                                             "Bijwerken", "Schermbeveiliging", "SchermMappen", "SchermPowerPoint", "Afspelen", "WelkomSeconden", "Nieuws" };
+                                             "Bijwerken", "Schermbeveiliging", "SchermMappen", "SchermPowerPoint", "Afspelen", "WelkomSeconden", "Nieuws", "Vergrendelen" };
 
     static string StatusJson()
     {
@@ -449,6 +449,7 @@ static partial class IntermixTV
             case "map": { string b = Get("Bron", ""); if (b.Length > 0) OpenPath(b); return ""; }
             case "editor": OpenEditor(); return "";
             case "omzetten": ConvertNow = true; return "";
+            case "webvoorbereiden": return PrepareWeb();
             case "fotofeed": if (Get("FotoMap", "").Length == 0 || !GetBool("Converteren", false)) return "Er is geen FotoMap ingesteld op deze pc."; PhotoFeedAsync(true); return "";
         }
         return "Onbekende actie";

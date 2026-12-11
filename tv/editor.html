@@ -263,14 +263,15 @@ const DEFAULTS = {
   lijst: { label: 'Goed om te weten', titel: '', punten: '', seconden: 14 },
   quiz: { label: 'Quiz', vraag: '', opties: '', antwoord: '', seconden: 16 },
   programma: { label: 'Programma', titel: '', regels: '', seconden: 14 },
-  logos: { label: 'Zij gingen je voor', titel: 'Onze klanten', afbeeldingen: [], seconden: 12 }
+  logos: { label: 'Zij gingen je voor', titel: 'Onze klanten', afbeeldingen: [], seconden: 12 },
+  webpagina: { url: '', label: 'Webpagina', titel: '', seconden: 30 }
 };
 // De galerij bij "Nieuwe dia": drie groepen met een korte uitleg per soort
 const KINDS = [
   ['Zelf invullen', 'je typt de tekst', [['nieuws', 'Bericht met foto'], ['evenement', 'Datum, plaats en QR-code'], ['vacature', 'Functie en punten'], ['tekst', 'Eén korte boodschap'],
     ['welkom', 'Voor bezoek, met logo'], ['weetje', 'Elke ronde een weetje'], ['cijfers', 'Drie getallen'], ['aftellen', 'Live naar een datum'], ['referentie', 'Quote van een klant'], ['verjaardag', 'Alleen op de dag zelf'],
     ['collega', 'Naam, functie en foto'], ['stappen', 'Drie of vier stappen'], ['lijst', 'Tot acht punten'], ['vergelijk', 'Twee kolommen naast elkaar'],
-    ['tijdlijn', 'Jaartallen op een lijn'], ['programma', 'Tijden en onderdelen'], ['quiz', 'Vraag, dan het antwoord']]],
+    ['tijdlijn', 'Jaartallen op een lijn'], ['programma', 'Tijden en onderdelen'], ['quiz', 'Vraag, dan het antwoord'], ['webpagina', 'Een website, live']]],
   ['Vult zichzelf', 'je hoeft niets te typen', [['klok', 'Tijd, datum en weer'], ['kalender', 'Weeknummer en maand'], ['weer', 'Nu en komende dagen'], ['daglicht', 'Zon op en onder'],
     ['vandaag', 'Jarig, bezoek en weer'], ['agenda', 'Komende evenementen'], ['livenieuws', 'NOS of Tweakers'], ['feestdag', 'Vlak voor een feestdag'], ['weekend', 'Vrijdag: fijn weekend']]],
   ['Foto\'s en presentaties', 'uit de map', [['drieluik', 'Drie foto\'s naast elkaar'], ['uitgelicht', 'Grote foto met tekst erop'], ['logos', 'Logo\'s van klanten'], ['media', 'Eén foto of video'], ['fotomuur', 'Foto\'s uit het archief'], ['powerpoint', 'Dia voor dia, met de pijltjes']]]
@@ -314,6 +315,7 @@ function title(s) {
   if (s.type === 'lijst') return s.titel || 'Lijst';
   if (s.type === 'quiz') return s.vraag || 'Quiz zonder vraag';
   if (s.type === 'programma') return s.titel || 'Programma';
+  if (s.type === 'webpagina') return s.titel || (s.url ? s.url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '') : 'Webpagina zonder adres');
   if (s.type === 'logos') return (s.titel || 'Logo\'s') + ' (' + (s.afbeeldingen || []).length + ')';
   return s.bestand || 'Kies een bestand';
 }
@@ -732,6 +734,11 @@ function renderContent(f, s) {
     f.append(input(s, 'label', { label: 'Kopje', ph: 'Zij gingen je voor', max: 30 }),
              input(s, 'titel', { label: 'Titel', ph: 'Onze klanten', max: 50 }), photoWall(s));
     hint(f, 'Kies tot 8 logo\'s. Ze staan elk op een wit vlak, dus logo\'s met een witte of doorzichtige achtergrond werken het best.');
+  } else if (s.type === 'webpagina') {
+    f.append(input(s, 'url', { label: 'Webadres', ph: 'https://www.intermix.nl' }),
+             input(s, 'titel', { label: 'Naam (optioneel)', ph: 'Staat in de lijst en kort in beeld tijdens het laden', max: 50 }));
+    hint(f, 'Op de tv komt de echte pagina over het hele scherm, live. Hier zie je alleen een voorbeeld. Kies onder Wanneer en waar op welke tv\'s hij komt; zo geef je elke tv eigen pagina\'s.');
+    hint(f, 'Moet je inloggen of cookies accepteren? Doe dat één keer op die tv: Instellingen, onderaan Webpagina\'s voorbereiden. Daarna onthoudt de tv het.');
   } else if (s.type === 'agenda') {
     f.append(input(s, 'label', { label: 'Kopje', ph: 'Agenda', max: 30 }), input(s, 'titel', { label: 'Titel', ph: 'Binnenkort bij Intermix', max: 50 }));
     hint(f, 'Vult zichzelf met de eerstvolgende 4 evenementen. Is er niets gepland, dan slaat de tv deze dia over.');

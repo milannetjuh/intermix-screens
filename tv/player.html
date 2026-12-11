@@ -45,6 +45,9 @@
     if (window.VISITOR) slides = [{ type: 'welkom', naam: window.VISITOR, seconden: window.WELCOME_SECONDS }].concat(slides);
     if (slides !== files) { opts.visible = s => IX.visible(s); opts.fallback = files.length ? files : [{ type: 'weer' }]; }
   }
+  // Webpagina: de titel vertelt het programma welke pagina het in een eigen venster moet tonen
+  const before = opts.onSlide;
+  opts.onSlide = (i, s) => { if (before) before(i, s); document.title = s.type === 'webpagina' && IX.webUrl(s.url) ? 'IXWEB|' + IX.webUrl(s.url) + '|' : 'Intermix TV'; };
   const show = IX.play(stage, slides, opts);
   // Pijltjes, PageUp/PageDown, spatie (presenters sturen deze toetsen)
   document.addEventListener('keydown', e => {
