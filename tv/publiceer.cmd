@@ -34,20 +34,21 @@ copy /y player.html "%DOEL%\" >nul
 copy /y editor.html "%DOEL%\" >nul
 copy /y editor-oud.html "%DOEL%\" >nul
 copy /y instellingen.html "%DOEL%\" >nul
+copy /y installeren.html "%DOEL%\" >nul
 copy /y slides.js "%DOEL%\" >nul
 copy /y *.png "%DOEL%\" >nul
 if exist fonts copy /y fonts\*.* "%DOEL%\fonts\" >nul
-rem Installatiebestanden voor nieuwe tv-pc's, met instellingen die naar de bovenliggende map wijzen
-copy /y installeer.cmd "%DOEL%\" >nul
-copy /y installeer-editor.cmd "%DOEL%\" >nul
+rem Hulpbestanden; installeren gaat via "Intermix TV installeren.exe" in de map erboven (de oude .cmd's zijn weg)
 copy /y verhuis.cmd "%DOEL%\" >nul
-copy /y verwijder.cmd "%DOEL%\" >nul
 copy /y automatisch-aanmelden.cmd "%DOEL%\" >nul
+for %%f in (installeer.cmd installeer-editor.cmd verwijder.cmd) do if exist "%DOEL%\%%f" del /q "%DOEL%\%%f"
 for %%p in ("%DOEL%\..") do set "BRONMAP=%%~fp"
 powershell -NoProfile -Command "$t = Get-Content -Raw 'IntermixTV.ini'; $t = $t -replace '(?m)^Bron=.*$', ('Bron=' + $env:BRONMAP) -replace '(?m)^Converteren=.*$', 'Converteren=nee' -replace '(?m)^WachtMinuten=.*$', 'WachtMinuten=5' -replace '(?m)^(Bezoeker|BezoekerDatum|PauzeTot|Afspelen|OvergeslagenUpdate|Afgesloten|Rol|WindowsStilGezet|PubliceerNaar|SpiegelNaar|Presenteren|Schermbeveiliging|SchermMappen|SchermPowerPoint)=.*$', '$1='; [IO.File]::WriteAllText($env:DOEL + '\IntermixTV.ini', $t)"
 rem Het programma als laatste, eerst onder een tijdelijke naam zodat een tv nooit een half bestand ziet
 copy /y IntermixTV.exe "%DOEL%\~IntermixTV.exe" >nul
 move /y "%DOEL%\~IntermixTV.exe" "%DOEL%\IntermixTV.exe" >nul || (echo MISLUKT voor %DOEL%: IntermixTV.exe is daar in gebruik. & exit /b 1)
+rem Het installatieprogramma, goed zichtbaar naast de dia's: hetzelfde programma, dat aan zijn naam ziet dat het moet installeren
+copy /y IntermixTV.exe "%BRONMAP%\Intermix TV installeren.exe" >nul || echo Let op: "Intermix TV installeren.exe" in %BRONMAP% is in gebruik en niet bijgewerkt.
 
 echo Gepubliceerd naar %DOEL%
 exit /b 0

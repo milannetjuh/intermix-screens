@@ -561,14 +561,8 @@ static partial class IntermixTV
         // Werkmap vastzetten: bij installeren vanaf de NAS kan de map waaruit we gestart zijn later verdwijnen
         try { Environment.CurrentDirectory = Dir; } catch { }
         LoadConfig();
-        // Niet vanuit de updatemap op de NAS draaien: dan komen cache en logboek op de NAS en kan er niet meer bijgewerkt worden
-        string upd = UpdateDir();
-        if (upd.Length > 0 && string.Equals(Path.GetFullPath(upd).TrimEnd('\\'), Dir.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
-        {
-            System.Windows.Forms.MessageBox.Show("Start Intermix TV hier niet rechtstreeks.\n\nDubbelklik in deze map op installeer.cmd. Dat zet het programma op deze pc en start het vanaf daar.",
-                "Intermix TV", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Information);
-            return 0;
-        }
+        // Vanaf de NAS of als "Intermix TV installeren.exe": niet draaien maar installeren (cache en logboek horen niet op de NAS)
+        if (IsInstallerStart(args)) return RunInstaller(args);
         if (args.Any(a => a.Equals("/wachthond", StringComparison.OrdinalIgnoreCase)) && !Watchdog()) return 0;
         bool startNow = args.Any(a => a.Equals("/nu", StringComparison.OrdinalIgnoreCase));
         bool openSettings = args.Any(a => a.Equals("/instellingen", StringComparison.OrdinalIgnoreCase));

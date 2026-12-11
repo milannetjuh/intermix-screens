@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Intermix TV installeren</title>
+<style>
+  :root { --petrol: #06272E; --blauw: #00AEC7; --bg: #F6F6F6; --line: rgba(6,39,46,.1); --line2: rgba(6,39,46,.18);
+          --text: #06272E; --muted: #5d6f73; --tint: #E6F7FA; --rood: #B3261E; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font: 14px/1.5 "Work Sans", "Segoe UI", Arial, sans-serif; color: var(--text); background: var(--bg); display: flex; flex-direction: column; }
+  button { font: inherit; cursor: pointer; color: inherit; }
+  button:focus-visible, label:focus-within { outline: 2px solid var(--blauw); outline-offset: 2px; }
+  button:disabled { opacity: .45; cursor: default; }
+
+  header { height: 64px; flex: none; background: var(--petrol); display: flex; align-items: center; gap: 16px; padding: 0 32px; }
+  header img { height: 22px; }
+  header span { font-size: 14px; color: rgba(255,255,255,.7); }
+
+  main { flex: 1; padding: 32px; display: flex; flex-direction: column; }
+  section { display: flex; flex-direction: column; gap: 16px; }
+  section[hidden] { display: none; }
+  h1 { margin: 0; font-size: 22px; font-weight: 600; line-height: 1.25; }
+  p { margin: 0; color: var(--muted); }
+  p strong { color: var(--text); font-weight: 600; }
+
+  .choices { display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
+  .choice { display: grid; grid-template-columns: 20px 1fr; gap: 4px 14px; padding: 18px 20px; background: #fff; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+  .choice:hover { border-color: var(--line2); }
+  .choice input { position: absolute; opacity: 0; pointer-events: none; }
+  .choice .ring { grid-row: span 2; width: 20px; height: 20px; margin-top: 2px; border-radius: 50%; border: 1.5px solid #A9B4B7; position: relative; }
+  .choice b { font-size: 15px; font-weight: 600; }
+  .choice small { font-size: 13px; color: var(--muted); }
+  .choice:has(input:checked) { background: var(--tint); border-color: var(--blauw); }
+  .choice:has(input:checked) .ring { border-color: var(--blauw); }
+  .choice:has(input:checked) .ring::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--blauw); }
+
+  .acts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+  .pill { border-radius: 999px; padding: 10px 22px; border: 1px solid var(--line2); background: #fff; }
+  .pill:hover { border-color: rgba(6,39,46,.35); }
+  .pill.primary { background: var(--blauw); border-color: var(--blauw); color: var(--petrol); font-weight: 600; }
+  .pill.primary:hover { background: #22bfd5; }
+  .note { font-size: 13px; }
+  .link { background: none; border: 0; padding: 0; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; font-size: 13px; }
+  .link:hover { color: var(--text); }
+  .link.danger:hover { color: var(--rood); }
+
+  .box { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; }
+  .box h2 { margin: 0; font-size: 15px; font-weight: 600; }
+  .box code { font: 12px Consolas, monospace; color: var(--text); background: var(--bg); border-radius: 6px; padding: 6px 8px; word-break: break-all; }
+  .err { color: var(--rood); }
+
+  .busy { display: flex; align-items: center; gap: 14px; }
+  .busy i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line2); border-top-color: var(--blauw); animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(1turn); } }
+  @media (prefers-reduced-motion: reduce) { .busy i { animation: none; } }
+  .spacer { flex: 1; }
+</style>
+</head>
+<body>
+<header><img src="logo-wit.png" alt="Intermix"><span>TV</span></header>
+<main>
+  <!-- Keuze -->
+  <section id="kies" hidden>
+    <h1>Wat doet deze pc?</h1>
+    <p>Kies er één. Je kunt het later veranderen door dit programma nog eens te starten.</p>
+    <div class="choices">
+      <label class="choice"><input type="radio" name="rol" value="tv" checked><span class="ring"></span><b>Tv-scherm</b>
+        <small>Deze pc hangt aan een tv en laat de dia's zien als niemand hem gebruikt</small></label>
+      <label class="choice"><input type="radio" name="rol" value="editor"><span class="ring"></span><b>Dia's maken</b>
+        <small>Alleen de editor, voor wie dia's maakt. Hier speelt niets af</small></label>
+    </div>
+    <div class="acts"><button class="pill primary" id="installeer">Installeren</button><button class="pill" id="terug" hidden>Annuleren</button></div>
+    <p class="note">Geen beheerdersrechten nodig. Nieuwe versies komen daarna vanzelf binnen.</p>
+  </section>
+
+  <!-- Bezig -->
+  <section id="bezig" hidden>
+    <div class="busy"><i></i><h1 id="bezigtekst">Bezig met installeren</h1></div>
+    <p>Dit duurt een paar seconden.</p>
+  </section>
+
+  <!-- Klaar -->
+  <section id="klaar" hidden>
+    <h1>Klaar</h1>
+    <p id="klaartekst"></p>
+    <div class="box" id="aanmelden" hidden>
+      <h2>Hangt deze pc aan een tv waar niemand inlogt?</h2>
+      <p>Laat hem dan zelf aanmelden, zodat de dia's na een herstart meteen weer spelen. Dat vraagt beheerdersrechten en het wachtwoord van dit account: laat iemand van ICT dit bestand één keer uitvoeren.</p>
+      <code id="aanmeldpad"></code>
+    </div>
+    <div class="acts"><button class="pill primary sluit">Sluiten</button></div>
+  </section>
+
+  <!-- Al geïnstalleerd -->
+  <section id="staat" hidden>
+    <h1>Intermix TV staat al op deze pc</h1>
+    <p id="staattekst"></p>
+    <div class="acts">
+      <button class="pill primary" id="open"></button>
+      <button class="pill" id="wijzig">Wijzigen</button>
+    </div>
+    <div class="spacer"></div>
+    <div class="acts"><button class="link danger" id="verwijder">Intermix TV van deze pc verwijderen</button></div>
+  </section>
+
+  <!-- Verwijderd / fout -->
+  <section id="melding" hidden>
+    <h1 id="meldtitel"></h1>
+    <p id="meldtekst"></p>
+    <div class="acts"><button class="pill primary sluit">Sluiten</button></div>
+  </section>
+</main>
+<script>
+const TOKEN = new URLSearchParams(location.search).get('t') || '';
+const api = (p, m) => fetch('/api/installeer/' + p, { method: m || 'GET', cache: 'no-store', headers: { 'X-Token': TOKEN } })
+  .then(async r => { const t = await r.text(); if (!r.ok) throw new Error(t || r.statusText); return t; });
+const $ = id => document.getElementById(id);
+const show = id => document.querySelectorAll('main > section').forEach(s => s.hidden = s.id !== id);
+let info = {};
+
+// Het programma sluit zichzelf als deze pagina niet meer meldt dat hij open is
+setInterval(() => api('ping').catch(() => {}), 2000);
+
+function installed() {
+  const ed = info.rol === 'editor';
+  $('staattekst').textContent = (ed ? 'Als editor, om dia\'s te maken.' : 'Als tv-scherm.') +
+    (info.datum ? ' Versie van ' + info.datum + '.' : '') + ' Nieuwe versies komen vanzelf binnen; je hoeft daarvoor niets te doen.';
+  $('open').textContent = ed ? 'Dia\'s bewerken' : 'Instellingen openen';
+  show('staat');
+}
+
+function choose(again) {
+  document.querySelector('input[value="' + (info.geinstalleerd ? info.rol : 'tv') + '"]').checked = true;
+  $('terug').hidden = !again;
+  $('installeer').textContent = again ? 'Opnieuw installeren' : 'Installeren';
+  show('kies');
+}
+
+function fail(title, e) {
+  $('meldtitel').textContent = title;
+  $('meldtekst').innerHTML = '';
+  $('meldtekst').append(document.createTextNode(e.message + ' '), Object.assign(document.createElement('span'), { textContent: 'Probeer het nog een keer. Lukt het niet, stuur deze melding dan door.' }));
+  $('meldtekst').classList.add('err');
+  show('melding');
+}
+
+$('installeer').onclick = async () => {
+  const rol = document.querySelector('input[name=rol]:checked').value;
+  $('bezigtekst').textContent = 'Bezig met installeren';
+  show('bezig');
+  try {
+    await api('start?rol=' + rol, 'POST');
+    $('klaartekst').textContent = rol === 'editor'
+      ? 'De editor staat op deze pc en gaat nu open. Je vindt hem later onder "Intermix TV dia\'s bewerken" op het bureaublad en in het Startmenu.'
+      : 'Intermix TV start voortaan vanzelf als deze pc opstart en speelt de dia\'s als niemand hem gebruikt. De instellingen gaan nu open.';
+    $('aanmelden').hidden = rol === 'editor';
+    $('aanmeldpad').textContent = info.aanmelden || '';
+    show('klaar');
+  } catch (e) { fail('Installeren is niet gelukt', e); }
+};
+$('terug').onclick = installed;
+$('wijzig').onclick = () => choose(true);
+$('open').onclick = async () => { try { await api('open', 'POST'); close_(); } catch (e) { fail('Openen is niet gelukt', e); } };
+$('verwijder').onclick = async () => {
+  if (!confirm('Intermix TV van deze pc verwijderen?\n\nDe dia\'s op de NAS blijven gewoon staan.')) return;
+  $('bezigtekst').textContent = 'Bezig met verwijderen';
+  show('bezig');
+  try {
+    await api('verwijder', 'POST');
+    $('meldtitel').textContent = 'Verwijderd';
+    $('meldtekst').textContent = 'Intermix TV staat niet meer op deze pc.';
+    $('meldtekst').classList.remove('err');
+    show('melding');
+  } catch (e) { fail('Verwijderen is niet helemaal gelukt', e); }
+};
+const close_ = () => { api('sluit', 'POST').catch(() => {}); setTimeout(() => window.close(), 300); };
+document.querySelectorAll('.sluit').forEach(b => b.onclick = close_);
+
+api('status').then(t => { info = JSON.parse(t); info.geinstalleerd ? installed() : choose(false); })
+  .catch(e => fail('Er ging iets mis', e));
+</script>
+</body>
+</html>

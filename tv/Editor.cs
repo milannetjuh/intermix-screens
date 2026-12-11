@@ -115,6 +115,19 @@ static partial class IntermixTV
                 string host; hdr.TryGetValue("Host", out host);
                 if (host == null || !(host.StartsWith("127.0.0.1:") || host.StartsWith("localhost:"))) { Send(s, 403, "text/plain", "Niet toegestaan"); return; }
 
+                if (InstallerMode)
+                {
+                    // Installatieprogramma: alleen de installatiepagina en wat die nodig heeft
+                    if (path.StartsWith("/api/installeer/") && authed) InstallApi(s, method, path, qs);
+                    else if (path.StartsWith("/api/") || (path == "/installeren.html" && !authed)) Send(s, 403, "text/plain", "Geen toegang");
+                    else
+                    {
+                        string rel = path.TrimStart('/').Replace('/', '\\');
+                        string f = rel.Contains("..") ? null : Path.Combine(PageDir, rel), ex = f == null ? "" : Path.GetExtension(f);
+                        if (f == null || !File.Exists(f) || !Mime.ContainsKey(ex)) Send(s, 404, "text/plain", "Niet gevonden"); else SendFile(s, f, Mime[ex], hdr);
+                    }
+                    return;
+                }
                 if (path.StartsWith("/api/"))
                 {
                     if (!authed) { Send(s, 403, "text/plain", "Geen toegang"); return; }
