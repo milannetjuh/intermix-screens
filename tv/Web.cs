@@ -273,6 +273,8 @@ static partial class IntermixTV
     // Komt bovenin elke pagina die in een dia laadt: verbergt cookiemeldingen (zonder iets te accepteren).
     // Bekende meldingen op naam, en verder elk vastgezet blok over cookies, met de donkere laag erachter.
     // Ook de schuifbalk en het reCAPTCHA-merkje, die horen niet op een tv.
+    // Daarnaast: krijgt de pagina van de dia {ixScroll: snelheid}, dan scrolt hij langzaam naar beneden,
+    // wacht onderaan, glijdt terug naar boven en begint opnieuw (per beeldje, dus even vloeiend als het scherm).
     const string HideCookiesJs = @"<script>(function(){try{
 var css='#CybotCookiebotDialog,#CybotCookiebotDialogBodyUnderlay,#onetrust-consent-sdk,.cc-window,.cc-banner,#cookie-law-info-bar,.cky-consent-container,.cky-overlay,#cmplz-cookiebanner-container,.cmplz-cookiebanner,#cookie-notice,#BorlabsCookieBox,.qc-cmp2-container,#didomi-host,#usercentrics-root,#iubenda-cs-banner,#truste-consent-track,.osano-cm-window,.klaro,#moove_gdpr_cookie_info_bar,#cookiescript_injected,#cookie-banner,.cookie-banner,#cookieConsent,.cookie-consent,.cookie_notification,.grecaptcha-badge{display:none!important}html{scrollbar-width:none!important}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important}';
 var st=document.createElement('style');st.textContent=css;(document.head||document.documentElement).appendChild(st);
@@ -285,6 +287,19 @@ if(re.test(tx)&&tx.length<3000){hide(e);continue;}
 if(!tx.trim()&&r.width>=vw*0.9&&r.height>=vh*0.9&&cs.pointerEvents!=='none'){var bg=cs.backgroundColor;if(/rgba\(.+,\s*0?\.\d+\)/.test(bg))hide(e);}}
 if(Date.now()-t0<20000)setTimeout(sweep,1000);}
 document.addEventListener('DOMContentLoaded',function(){setTimeout(sweep,300);});
+var sp=0,el=null,pos=0,last=0,phase='wait',until=0,from=0,t0=0;
+function scroller(){var se=document.scrollingElement||document.documentElement;if(se.scrollHeight>innerHeight+50)return se;var best=null,bh=0,all=document.body?document.body.querySelectorAll('*'):[];
+for(var i=0;i<all.length;i++){var e=all[i];if(e.scrollHeight>e.clientHeight+100&&e.clientHeight>innerHeight*0.5){var o=getComputedStyle(e).overflowY;if((o=='auto'||o=='scroll')&&e.scrollHeight>bh){bh=e.scrollHeight;best=e;}}}return best||se;}
+function step(t){var dt=last?Math.min(0.1,(t-last)/1000):0;last=t;if(!el)el=scroller();var max=Math.max(0,el.scrollHeight-el.clientHeight);
+if(phase=='wait'){if(t>=until)phase='down';}
+else if(phase=='down'){pos+=sp*dt;if(pos>=max){pos=max;phase='bottom';until=t+3000;}}
+else if(phase=='bottom'){if(t>=until){phase='up';from=pos;t0=t;}}
+else if(phase=='up'){var k=Math.min(1,(t-t0)/1800),q=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;pos=from*(1-q);if(k>=1){phase='wait';until=t+2500;el=null;}}
+if(el)el.scrollTop=pos;requestAnimationFrame(step);}
+addEventListener('message',function(ev){var d=ev.data;if(!d||typeof d.ixScroll!=='number'||sp||d.ixScroll<=0)return;sp=d.ixScroll;
+var de=document.documentElement,b=document.body;de.style.setProperty('scroll-behavior','auto','important');if(b)b.style.setProperty('scroll-behavior','auto','important');
+[de,b].forEach(function(x){if(x&&getComputedStyle(x).overflowY=='hidden')x.style.setProperty('overflow-y','auto','important');});
+until=performance.now()+2000;requestAnimationFrame(step);});
 }catch(e){}})();</script>";
 
     static byte[] InjectAfterHead(byte[] html, string add)

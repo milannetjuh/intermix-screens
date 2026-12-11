@@ -1411,7 +1411,12 @@
       fr.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms');   // geen allow-top-navigation: de site kan de speler niet wegsturen
       fr.setAttribute('allow', 'autoplay; fullscreen; encrypted-media');
       fr.tabIndex = -1; fr.setAttribute('aria-hidden', 'true'); fr.setAttribute('scrolling', 'no');
-      fr.onload = () => setTimeout(() => fr.classList.add('on'), 400);
+      const speed = +s.scrollen || 0;
+      fr.onload = () => {
+        setTimeout(() => fr.classList.add('on'), 400);
+        // Automatisch scrollen: het script dat het programma in de pagina zet, wacht op deze boodschap
+        if (speed > 0) [0, 1000, 3000].forEach(ms => setTimeout(() => { try { fr.contentWindow.postMessage({ ixScroll: speed }, '*'); } catch (e) {} }, ms));
+      };
       fr.src = url; el.appendChild(fr);
       // Pakt de pagina de focus, dan teruggeven: pijltjes en een presenter horen bij de dia's
       const keep = () => setTimeout(() => { if (el.isConnected && document.activeElement === fr) { fr.blur(); window.focus(); } }, 0);

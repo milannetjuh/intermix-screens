@@ -176,6 +176,8 @@
   .hist .now { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
   .ask p { margin: 8px 0 20px; line-height: 1.5; }
   .ask .btns { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+  .f input[type=range] { width: 100%; accent-color: var(--blauw); }
+  .f .scrollval { display: block; font-size: 12px; opacity: .75; margin-top: 4px; font-variant-numeric: tabular-nums; }
 </style>
 <script src="nieuws.js" onerror=""></script>
 <script src="slides.js"></script>
@@ -805,9 +807,21 @@ function renderContent(f, s) {
     ws.value = s.weergave || '';
     ws.onchange = () => { if (ws.value) s.weergave = ws.value; else delete s.weergave; changed(); renderForm(); };
     const wf = field('Weergave', ws); wf.querySelector('label').htmlFor = 'f-weergave'; f.append(wf);
+    if (s.weergave !== 'beeld') {
+      // Automatisch scrollen: 0 = uit, anders pixels per seconde
+      const sr = document.createElement('input'); sr.type = 'range'; sr.id = 'f-scrollen'; sr.min = 0; sr.max = 200; sr.step = 10;
+      sr.value = s.scrollen || 0;
+      const out = document.createElement('span'); out.className = 'scrollval';
+      const word = v => v <= 0 ? 'Uit' : v <= 40 ? 'Langzaam' : v <= 100 ? 'Rustig' : v <= 150 ? 'Vlot' : 'Snel';
+      const upd = () => { const v = +sr.value; out.textContent = word(v) + (v > 0 ? ' (' + v + ' px/s)' : ''); sr.setAttribute('aria-valuetext', out.textContent); };
+      sr.oninput = () => { const v = +sr.value; if (v > 0) s.scrollen = v; else delete s.scrollen; upd(); changed(); };
+      upd();
+      const sf = field('Automatisch naar beneden scrollen', sr, out); sf.querySelector('label').htmlFor = 'f-scrollen'; f.append(sf);
+    }
     hint(f, 'Op de tv komt de echte pagina over het hele scherm. Hier zie je alleen een voorbeeld. Kies onder Wanneer en waar op welke tv\'s hij komt; zo geef je elke tv eigen pagina\'s.');
     if (s.weergave === 'beeld') hint(f, 'Inloggen of cookies accepteren doe je één keer op die tv: Instellingen, onderaan Webpagina\'s voorbereiden. Daarna onthoudt de tv het. Bewegend beeld en video lopen schokkerig.');
-    else hint(f, 'Live loopt alles vloeiend, ook video. De tv onthoudt geen inlog of cookies; een cookiemelding verbergt hij zelf. Moet je inloggen (zoals bij Power BI), kies dan Met bewaarde inlog en cookies.');
+    else hint(f, 'Scrollen: de pagina schuift rustig naar beneden, wacht onderaan even en glijdt terug naar boven. Zet de dia lang genoeg voor de hele pagina.');
+    if (s.weergave !== 'beeld') hint(f, 'Live loopt alles vloeiend, ook video. De tv onthoudt geen inlog of cookies; een cookiemelding verbergt hij zelf. Moet je inloggen (zoals bij Power BI), kies dan Met bewaarde inlog en cookies.');
   } else if (s.type === 'agenda') {
     f.append(input(s, 'label', { label: 'Kopje', ph: 'Agenda', max: 30 }), input(s, 'titel', { label: 'Titel', ph: 'Binnenkort bij Intermix', max: 50 }));
     hint(f, 'Vult zichzelf met de eerstvolgende 4 evenementen. Is er niets gepland, dan slaat de tv deze dia over.');
