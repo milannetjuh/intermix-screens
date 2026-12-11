@@ -327,6 +327,103 @@
   .ix-tekst .ix-big { font-size: 6.4cqw; margin-top: 3cqh; line-height: 1.05; }
   .ix-tekst .ix-text { color: inherit; opacity: .9; }
   .ix-gb .ix-mark, .ix-gh .ix-mark { opacity: .16; }
+  /* ---------- Extra sjablonen om zelf in te vullen ---------- */
+  .ix-head { position: absolute; left: 6cqw; right: 6cqw; top: 9cqh; }
+  .ix-head .ix-title { font-size: 4.6cqw; margin-top: 2cqh; line-height: 1.05; }
+  .ix-wide-body { position: absolute; left: 6cqw; right: 6cqw; top: 10cqh; }
+  .ix-wide-body .ix-title { font-size: 4.8cqw; margin-top: 2.4cqh; line-height: 1.05; }
+
+  /* Drie foto's */
+  .ix-trio { position: absolute; left: 6cqw; right: 6cqw; top: 34cqh; bottom: 16cqh; display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); gap: 2cqw; }
+  .ix-drieluik.ix-nohead .ix-trio { top: 8cqh; }
+  .ix-trio figure { margin: 0; display: flex; flex-direction: column; min-height: 0; }
+  .ix-trio .ix-ph { flex: 1; border-radius: 1.4cqw; overflow: hidden; background: var(--card); position: relative; min-height: 0; }
+  .ix-trio .ix-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .ix-trio figcaption { font-size: 2cqw; margin-top: 1.6cqh; font-weight: 400; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Grote foto met tekst */
+  .ix-uitgelicht .ix-full { position: absolute; inset: 0; overflow: hidden; background: var(--card); }
+  .ix-uitgelicht .ix-full img { width: 100%; height: 100%; object-fit: cover; }
+  .ix-uitgelicht .ix-full::after { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(0deg, color-mix(in srgb, var(--g) 94%, transparent) 0%, color-mix(in srgb, var(--g) 60%, transparent) 40%, transparent 72%); }
+  .ix-uitgelicht .ix-body { position: absolute; left: 6cqw; right: 28cqw; bottom: 15cqh; }
+  .ix-uitgelicht .ix-title { font-size: 5.6cqw; margin-top: 2cqh; line-height: 1.05; }
+  .ix-uitgelicht .ix-text { margin-top: 2.6cqh; }
+
+  /* Stappenplan */
+  .ix-steps { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); gap: 2cqw; margin-top: 6cqh; }
+  .ix-step { background: var(--card); color: var(--cardfg); border-radius: 1.6cqw; padding: 3.4cqh 2cqw; min-width: 0; }
+  .ix-step .ix-n { display: flex; width: 5.4cqw; height: 5.4cqw; border-radius: 50%; background: var(--chip); color: var(--onchip); align-items: center; justify-content: center;
+                   font-family: var(--kop); font-weight: var(--kopw); font-size: 2.6cqw; }
+  .ix-step .ix-st { font-family: var(--kop); font-weight: var(--kopw); font-size: 2.5cqw; margin-top: 3cqh; line-height: 1.1; }
+  .ix-step .ix-sd { font-size: 1.8cqw; margin-top: 1.6cqh; line-height: 1.35; color: color-mix(in srgb, var(--cardfg) 85%, transparent); }
+
+  /* Vergelijken */
+  .ix-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4cqw; margin-top: 5.5cqh; }
+  .ix-col { background: var(--card); color: var(--cardfg); border-radius: 1.6cqw; padding: 3.4cqh 2.6cqw; min-width: 0; }
+  .ix-col + .ix-col { background: var(--chip); color: var(--onchip); }
+  .ix-col .ix-ch { font-family: var(--kop); font-weight: var(--kopw); font-size: 3cqw; line-height: 1.1; }
+  .ix-col .ix-list { margin-top: 2cqh; }
+  .ix-col .ix-list li { font-size: 2.1cqw; }
+  .ix-col .ix-list li::before { background: var(--cardlab); }
+  .ix-col + .ix-col .ix-list li::before { background: currentColor; }
+
+  /* Nieuwe collega */
+  .ix-collega .ix-body { position: absolute; left: 6cqw; top: 14cqh; width: 52cqw; }
+  .ix-collega.ix-noimg .ix-body { width: 80cqw; }
+  .ix-collega .ix-name { font-size: 6.4cqw; margin-top: 2.4cqh; line-height: 1.02; color: var(--gname); }
+  .ix-collega .ix-role { font-size: 2.6cqw; margin-top: 2cqh; font-weight: 500; }
+  .ix-collega .ix-bar { margin-top: 3.6cqh; }
+  .ix-collega .ix-pic { position: absolute; right: 7cqw; top: 13cqh; width: 29cqw; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: var(--card);
+                        box-shadow: 0 0 0 1cqw color-mix(in srgb, var(--gfg) 18%, transparent); }
+  .ix-collega .ix-pic img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* Tijdlijn */
+  .ix-line { position: relative; display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); gap: 2.4cqw; margin-top: 9cqh; padding-top: 6cqh; }
+  .ix-line::before { content: ""; position: absolute; left: 0; right: 0; top: 1.4cqh; height: .45cqh; border-radius: 1cqh; background: color-mix(in srgb, var(--gfg) 22%, transparent); }
+  .ix-tp { position: relative; min-width: 0; }
+  .ix-tp::before { content: ""; position: absolute; left: 0; top: -6.2cqh; width: 3.2cqh; height: 3.2cqh; border-radius: 50%; background: var(--gbar);
+                   box-shadow: 0 0 0 .8cqh var(--g); }
+  .ix-tp b { display: block; font-family: var(--kop); font-weight: var(--kopw); font-size: 4cqw; line-height: 1; color: var(--glab); }
+  .ix-tp span { display: block; font-size: 2cqw; margin-top: 2cqh; line-height: 1.3; }
+
+  /* Lijst */
+  .ix-lijst .ix-list { columns: 2; column-gap: 5cqw; margin-top: 4cqh; }
+  .ix-lijst .ix-list li { font-size: 2.5cqw; margin: 0 0 2.6cqh; break-inside: avoid; }
+  .ix-lijst .ix-list.ix-one { columns: 1; }
+
+  /* Quiz */
+  .ix-quiz .ix-q { font-size: 4.8cqw; margin-top: 2.4cqh; line-height: 1.08; }
+  .ix-opts { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); gap: 2cqw; margin-top: 6cqh; }
+  .ix-opt { display: flex; align-items: center; gap: 1.6cqw; background: var(--card); color: var(--cardfg); border-radius: 1.6cqw; padding: 2.4cqh 1.8cqw;
+            font-size: 2.2cqw; line-height: 1.2; transition: background .6s, color .6s, opacity .6s; min-width: 0; }
+  .ix-opt i { flex: none; font-style: normal; display: flex; width: 4.4cqw; height: 4.4cqw; border-radius: 50%; align-items: center; justify-content: center;
+              background: color-mix(in srgb, var(--cardfg) 14%, transparent); font-family: var(--kop); font-weight: var(--kopw); font-size: 2.2cqw; }
+  .ix-quiz.ix-reveal .ix-opt { opacity: .45; }
+  .ix-quiz.ix-reveal .ix-opt.ix-right { opacity: 1; background: var(--chip); color: var(--onchip); }
+  .ix-ans { margin-top: 5cqh; font-size: 3cqw; opacity: 0; transform: translateY(2cqh); transition: opacity .8s, transform .8s; }
+  .ix-ans b { font-family: var(--kop); font-weight: var(--kopw); color: var(--glab); }
+  .ix-quiz.ix-reveal .ix-ans { opacity: 1; transform: none; }
+  .ix-quiz .ix-wait { position: absolute; left: 6cqw; right: 6cqw; bottom: 13cqh; height: .5cqh; border-radius: 1cqh; background: color-mix(in srgb, var(--gfg) 12%, transparent); overflow: hidden; }
+  .ix-quiz .ix-wait div { height: 100%; width: 100%; background: var(--gbar); transform: scaleX(0); transform-origin: left; }
+  .ix-slide.on.ix-quiz .ix-wait div { animation: ixGrowLin var(--half, 8s) linear forwards; }
+  .ix-quiz.ix-reveal .ix-wait { opacity: 0; transition: opacity .4s; }
+
+  /* Programma */
+  .ix-prog { margin-top: 4.5cqh; }
+  .ix-pr { display: grid; grid-template-columns: 17cqw 1fr; gap: 2cqw; align-items: baseline; padding: 1.7cqh 0; border-top: .2cqh solid color-mix(in srgb, var(--gfg) 16%, transparent); }
+  .ix-pr:last-child { border-bottom: .2cqh solid color-mix(in srgb, var(--gfg) 16%, transparent); }
+  .ix-pr b { font-family: var(--kop); font-weight: var(--kopw); font-size: 2.6cqw; color: var(--glab); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ix-pr span { font-size: 2.4cqw; font-weight: 400; line-height: 1.2; }
+  .ix-programma.ix-many .ix-pr { padding: 1.2cqh 0; }
+  .ix-programma.ix-many .ix-pr b { font-size: 2.2cqw; }
+  .ix-programma.ix-many .ix-pr span { font-size: 2.1cqw; }
+
+  /* Logo's */
+  .ix-lgrid { display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); gap: 2cqw; margin-top: 6cqh; }
+  .ix-lg { background: #fff; border-radius: 1.4cqw; aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; padding: 3cqh 2.4cqw;
+           box-shadow: 0 0 0 .15cqw rgba(0,0,0,.08); }
+  .ix-lg img { max-width: 100%; max-height: 100%; object-fit: contain; }
 `;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -1118,6 +1215,164 @@
     return out;
   };
   // Losse PowerPoint-dia in een lijst (bijv. in het voorbeeld): de eerste dia tonen
+  // ---------- Extra sjablonen om zelf in te vullen ----------
+  const linesOf = (t, max) => (t || '').split('\n').map(x => x.replace(/^[-•*]\s*/, '').trim()).filter(Boolean).slice(0, max);
+  // "Kop: uitleg" -> ['Kop', 'uitleg']; zonder dubbele punt alleen een kop
+  const splitColon = l => { const i = l.indexOf(':'); return i > 0 && i < 40 ? [l.slice(0, i).trim(), l.slice(i + 1).trim()] : [l, '']; };
+  function head(b, s, defLabel, defTitle, d0) {
+    const lab = s.label != null ? s.label : defLabel;
+    if (lab) b.appendChild(anim(txt('div', 'ix-kop ix-label', lab), d0 || 0));
+    const t = s.titel || defTitle;
+    if (t) b.appendChild(anim(txt('div', 'ix-kop ix-title', t), (d0 || 0) + 1));
+  }
+
+  T.drieluik = function (s) {
+    const hasHead = !!(s.label || s.titel);
+    const el = h('div', 'ix-slide ix-drieluik' + (hasHead ? '' : ' ix-nohead'));
+    if (hasHead) { const b = h('div', 'ix-head'); head(b, s, '', ''); el.appendChild(b); }
+    const pics = [1, 2, 3].map(i => ({ f: s['afbeelding' + i], c: s['onderschrift' + i] })).filter(p => p.f);
+    const anyCap = pics.some(p => p.c);
+    const trio = h('div', 'ix-trio'); trio.style.setProperty('--n', Math.max(1, pics.length));
+    (pics.length ? pics : [{}, {}, {}]).forEach((p, i) => {
+      const fig = h('figure'); const ph = h('div', 'ix-ph');
+      if (p.f) ph.appendChild(media(p.f, 'ix-in'));
+      fig.appendChild(ph);
+      if (anyCap) fig.appendChild(txt('figcaption', '', p.c || '\u00a0'));
+      trio.appendChild(anim(fig, 1 + i));
+    });
+    trio.querySelectorAll('.ix-in').forEach(w => { w.style.position = 'absolute'; w.style.inset = '0'; w.querySelectorAll('img,video').forEach(m => { m.style.width = '100%'; m.style.height = '100%'; m.style.objectFit = 'cover'; }); });
+    el.appendChild(trio); el.appendChild(foot(false));
+    return { el, seconds: s.seconden || 14 };
+  };
+
+  T.uitgelicht = function (s) {
+    const el = h('div', 'ix-slide ix-uitgelicht');
+    const full = h('div', 'ix-full'); if (s.afbeelding) full.appendChild(media(s.afbeelding, 'ix-in')); el.appendChild(full);
+    full.querySelectorAll('.ix-in').forEach(w => { w.style.position = 'absolute'; w.style.inset = '0'; w.querySelectorAll('img,video').forEach(m => { m.style.width = '100%'; m.style.height = '100%'; m.style.objectFit = 'cover'; }); });
+    const b = h('div', 'ix-body');
+    head(b, s, 'Uitgelicht', 'Titel bij de foto');
+    const bar = h('div', 'ix-bar'); bar.style.setProperty('--d', 2); bar.style.marginTop = '3cqh'; b.appendChild(bar);
+    if (s.tekst) b.appendChild(anim(txt('div', 'ix-text', s.tekst), 3));
+    el.appendChild(b); el.appendChild(foot(false));
+    return { el, seconds: s.seconden || 12 };
+  };
+
+  T.stappen = function (s) {
+    const el = h('div', 'ix-slide ix-stappen');
+    const b = h('div', 'ix-wide-body'); head(b, s, 'Zo werkt het', 'Zo werkt het');
+    let steps = linesOf(s.stappen, 4).map(splitColon);
+    if (!steps.length) steps = [['Eerste stap', 'Korte uitleg'], ['Tweede stap', 'Korte uitleg'], ['Derde stap', 'Korte uitleg']];
+    const w = h('div', 'ix-steps'); w.style.setProperty('--n', steps.length);
+    steps.forEach(([t, d], i) => {
+      const c = h('div', 'ix-step'); c.appendChild(txt('b', 'ix-n', String(i + 1)));
+      c.appendChild(txt('div', 'ix-st', t)); if (d) c.appendChild(txt('div', 'ix-sd', d));
+      w.appendChild(anim(c, 2 + i));
+    });
+    b.appendChild(w); el.appendChild(b); el.appendChild(foot(false));
+    return { el, seconds: s.seconden || 14 };
+  };
+
+  T.vergelijk = function (s) {
+    const el = h('div', 'ix-slide ix-vergelijk');
+    const b = h('div', 'ix-wide-body'); head(b, s, 'Vergelijk', 'Wat is het verschil?');
+    const cols = h('div', 'ix-cols');
+    [['kopLinks', 'puntenLinks', 'Eerst'], ['kopRechts', 'puntenRechts', 'Nu']].forEach(([k, p, def], i) => {
+      const c = h('div', 'ix-col'); c.appendChild(txt('div', 'ix-ch', s[k] || def));
+      const pts = linesOf(s[p], 5); const ul = h('ul', 'ix-list');
+      (pts.length ? pts : ['Punt', 'Punt']).forEach(l => ul.appendChild(txt('li', '', l)));
+      c.appendChild(ul); cols.appendChild(anim(c, 2 + i));
+    });
+    b.appendChild(cols); el.appendChild(b); el.appendChild(foot(false));
+    return { el, seconds: s.seconden || 14 };
+  };
+
+  T.collega = function (s) {
+    const el = h('div', 'ix-slide ix-collega' + (s.afbeelding ? '' : ' ix-noimg'));
+    if (s.afbeelding) { const p = h('div', 'ix-pic'); p.appendChild(img(IX.file(s.afbeelding))); el.appendChild(anim(p, 1)); }
+    else el.appendChild(img(IX.asset + 'icoon-wit.png', 'ix-mark'));
+    const b = h('div', 'ix-body');
+    b.appendChild(anim(txt('div', 'ix-kop ix-label', s.label || 'Nieuwe collega'), 0));
+    const n = anim(txt('div', 'ix-kop ix-name', s.naam || 'Naam'), 1); b.appendChild(n);
+    if (s.functie) b.appendChild(anim(txt('div', 'ix-role', s.functie), 2));
+    const bar = h('div', 'ix-bar'); bar.style.setProperty('--d', 3); b.appendChild(bar);
+    const facts = linesOf(s.tekst, 4);
+    if (facts.length) { const ul = h('ul', 'ix-list'); facts.forEach((l, i) => ul.appendChild(anim(txt('li', '', l), 4 + i))); b.appendChild(ul); }
+    el.appendChild(b); el.appendChild(foot(false));
+    return { el, seconds: s.seconden || 14, fit: n };
+  };
+
+  T.tijdlijn = function (s) {
+    const el = h('div', 'ix-slide ix-tijdlijn');
+    el.appendChild(img(IX.asset + 'icoon-wit.png', 'ix-mark'));
+    const b = h('div', 'ix-wide-body'); head(b, s, 'Tijdlijn', 'Hoe het zo gekomen is');
+    let pts = linesOf(s.momenten, 5).map(splitColon);
+    if (!pts.length) pts = [['Jaar', 'Wat er gebeurde'], ['Jaar', 'Wat er gebeurde'], ['Jaar', 'Wat er gebeurde'], ['Nu', 'Waar we nu staan']];
+    const line = h('div', 'ix-line'); line.style.setProperty('--n', pts.length);
+    pts.forEach(([y, t], i) => { const p = h('div', 'ix-tp'); p.appendChild(txt('b', '', y)); if (t) p.appendChild(txt('span', '', t)); line.appendChild(anim(p, 2 + i)); });
+    b.appendChild(line); el.appendChild(b); el.appendChild(foot(false));
+    return { el, seconds: s.seconden || 14 };
+  };
+
+  T.lijst = function (s) {
+    const el = h('div', 'ix-slide ix-lijst');
+    const b = h('div', 'ix-wide-body'); head(b, s, 'Goed om te weten', 'Titel van de lijst');
+    let pts = linesOf(s.punten, 8); if (!pts.length) pts = ['Eerste punt', 'Tweede punt', 'Derde punt'];
+    const ul = h('ul', 'ix-list' + (pts.length <= 4 ? ' ix-one' : ''));
+    pts.forEach((l, i) => ul.appendChild(anim(txt('li', '', l), 2 + i)));
+    b.appendChild(ul); el.appendChild(b); el.appendChild(foot(false));
+    return { el, seconds: s.seconden || 14 };
+  };
+
+  T.quiz = function (s) {
+    const secs = s.seconden || 16;
+    const el = h('div', 'ix-slide ix-quiz');
+    el.appendChild(img(IX.asset + 'icoon-wit.png', 'ix-mark'));
+    const b = h('div', 'ix-wide-body');
+    b.appendChild(anim(txt('div', 'ix-kop ix-label', s.label || 'Quiz'), 0));
+    const q = anim(txt('div', 'ix-kop ix-q', s.vraag || 'Hier komt de vraag?'), 1); b.appendChild(q);
+    const opts = linesOf(s.opties, 3), ans = (s.antwoord || '').trim();
+    const letters = ['A', 'B', 'C'];
+    if (opts.length) {
+      const w = h('div', 'ix-opts'); w.style.setProperty('--n', opts.length);
+      opts.forEach((o, i) => {
+        const c = h('div', 'ix-opt'); c.appendChild(txt('i', '', letters[i])); c.appendChild(txt('span', '', o));
+        if (ans && (ans.toUpperCase() === letters[i] || ans.toLowerCase() === o.toLowerCase())) c.classList.add('ix-right');
+        w.appendChild(anim(c, 2 + i));
+      });
+      b.appendChild(w);
+    }
+    const right = opts.find((o, i) => ans.toUpperCase() === letters[i]);
+    const a = h('div', 'ix-ans'); a.appendChild(txt('b', '', 'Antwoord: ')); a.appendChild(document.createTextNode(right || ans || 'het antwoord'));
+    b.appendChild(a);
+    el.appendChild(b);
+    const wait = h('div', 'ix-wait'); wait.appendChild(h('div')); el.appendChild(wait);
+    const half = Math.round(secs * 0.55); el.style.setProperty('--half', half + 's');
+    setTimeout(() => el.classList.add('ix-reveal'), half * 1000);
+    el.appendChild(foot(false));
+    return { el, seconds: secs, fit: q };
+  };
+
+  T.programma = function (s) {
+    const rows = linesOf(s.regels, 7).map(l => { const m = l.match(/^(\d{1,2}[.:]\d{2}(?:\s*[-–]\s*\d{1,2}[.:]\d{2})?)\s*[-–:]?\s*(.*)$/); return m ? [m[1], m[2]] : ['', l]; });
+    const el = h('div', 'ix-slide ix-programma' + (rows.length > 5 ? ' ix-many' : ''));
+    const b = h('div', 'ix-wide-body'); head(b, s, 'Programma', 'Naam van de dag of het evenement');
+    const list = rows.length ? rows : [['09.00', 'Eerste onderdeel'], ['10.30', 'Tweede onderdeel'], ['12.00', 'Lunch']];
+    const p = h('div', 'ix-prog');
+    list.forEach(([t, x], i) => { const r = h('div', 'ix-pr'); r.appendChild(txt('b', '', t)); r.appendChild(txt('span', '', x)); p.appendChild(anim(r, 2 + i)); });
+    b.appendChild(p); el.appendChild(b); el.appendChild(foot(false));
+    return { el, seconds: s.seconden || 14 };
+  };
+
+  T.logos = function (s) {
+    const el = h('div', 'ix-slide ix-logos');
+    const b = h('div', 'ix-wide-body'); head(b, s, 'Zij gingen je voor', 'Onze klanten');
+    const list = (s.afbeeldingen || []).slice(0, 8);
+    const g = h('div', 'ix-lgrid'); g.style.setProperty('--n', Math.min(4, Math.max(list.length, list.length ? 1 : 4)));
+    (list.length ? list : ['', '', '', '']).forEach((f, i) => { const c = h('div', 'ix-lg'); if (f) c.appendChild(img(IX.file(f))); g.appendChild(anim(c, 2 + i)); });
+    b.appendChild(g); el.appendChild(b); el.appendChild(foot(false));
+    return { el, seconds: s.seconden || 12 };
+  };
+
   T.powerpoint = function (s) { const x = IX.expandPP(s)[0]; return x ? T.media(x) : null; };
 
   // ---------- Kleurpaletten ----------
@@ -1135,7 +1390,7 @@
   };
   // Uitvoeringen die je kunt kiezen. Leeg = zoals het sjabloon.
   IX.variants = { donker: 'd', licht: 'l', kleur: 'b' };
-  const KIND = { weer: 'm', agenda: 'm', vandaag: 'm', daglicht: 'm', referentie: 'l', vacature: 'l', weetje: 'l', verjaardag: 'b', feestdag: 'b', weekend: 'h' };
+  const KIND = { weer: 'm', agenda: 'm', vandaag: 'm', daglicht: 'm', referentie: 'l', vacature: 'l', weetje: 'l', verjaardag: 'b', feestdag: 'b', weekend: 'h', stappen: 'l', lijst: 'l', logos: 'l', collega: 'b', quiz: 'm', programma: 'm' };
   IX.baseKind = s => s.type === 'tekst' ? ({ blauw: 'b', oranje: 'h', wit: 'l' }[s.kleur] || 'd') : (KIND[s.type] || 'd');
   // Stijl van de map, ingevuld door IX.arrange (of IX.inherit in de editor)
   IX.folderStyle = new WeakMap();
@@ -1163,7 +1418,9 @@
     nieuws: 'Nieuws', evenement: 'Evenement', verjaardag: 'Verjaardag', welkom: 'Welkom', vacature: 'Vacature',
     cijfers: 'Cijfers', agenda: 'Agenda', tekst: 'Tekst', aftellen: 'Aftellen', klok: 'Klok', fotomuur: 'Fotomuur', vandaag: 'Vandaag',
     livenieuws: 'Live nieuws', powerpoint: 'PowerPoint', kalender: 'Kalender', daglicht: 'Daglicht', feestdag: 'Feestdagen',
-    weekend: 'Weekend', weetje: 'Wist je dat', referentie: 'Referentie', weer: 'Weer', media: 'Afbeelding of video'
+    weekend: 'Weekend', weetje: 'Wist je dat', referentie: 'Referentie', weer: 'Weer', media: 'Afbeelding of video',
+    drieluik: 'Drie foto\'s', uitgelicht: 'Grote foto', stappen: 'Stappenplan', vergelijk: 'Vergelijken', collega: 'Nieuwe collega',
+    tijdlijn: 'Tijdlijn', lijst: 'Lijst', quiz: 'Quiz', programma: 'Programma', logos: 'Logo\'s'
   };
 
   // Is een dia nu zichtbaar? (aan/uit, vanaf/tot met tijd, evenement tot en met zijn dag, verjaardag alleen op de dag)

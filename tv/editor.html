@@ -253,15 +253,27 @@ const DEFAULTS = {
   daglicht: { label: 'Daglicht vandaag', titel: '', seconden: 12 },
   feestdag: { dagenVooraf: 5, overslaan: [], seconden: 10 },
   weekend: { label: 'Het is bijna zover', titel: 'Fijn weekend!', tekst: '', vanafUur: 12, seconden: 10 },
-  weetje: { label: 'Wist je dat…', feiten: '', afbeelding: '', seconden: 12 }
+  weetje: { label: 'Wist je dat…', feiten: '', afbeelding: '', seconden: 12 },
+  drieluik: { label: '', titel: '', afbeelding1: '', onderschrift1: '', afbeelding2: '', onderschrift2: '', afbeelding3: '', onderschrift3: '', seconden: 14 },
+  uitgelicht: { label: 'Uitgelicht', titel: '', tekst: '', afbeelding: '', seconden: 12 },
+  stappen: { label: 'Zo werkt het', titel: '', stappen: '', seconden: 14 },
+  vergelijk: { label: 'Vergelijk', titel: '', kopLinks: 'Eerst', puntenLinks: '', kopRechts: 'Nu', puntenRechts: '', seconden: 14 },
+  collega: { label: 'Nieuwe collega', naam: '', functie: '', tekst: '', afbeelding: '', seconden: 14 },
+  tijdlijn: { label: 'Tijdlijn', titel: '', momenten: '', seconden: 14 },
+  lijst: { label: 'Goed om te weten', titel: '', punten: '', seconden: 14 },
+  quiz: { label: 'Quiz', vraag: '', opties: '', antwoord: '', seconden: 16 },
+  programma: { label: 'Programma', titel: '', regels: '', seconden: 14 },
+  logos: { label: 'Zij gingen je voor', titel: 'Onze klanten', afbeeldingen: [], seconden: 12 }
 };
 // De galerij bij "Nieuwe dia": drie groepen met een korte uitleg per soort
 const KINDS = [
   ['Zelf invullen', 'je typt de tekst', [['nieuws', 'Bericht met foto'], ['evenement', 'Datum, plaats en QR-code'], ['vacature', 'Functie en punten'], ['tekst', 'Eén korte boodschap'],
-    ['welkom', 'Voor bezoek, met logo'], ['weetje', 'Elke ronde een weetje'], ['cijfers', 'Drie getallen'], ['aftellen', 'Live naar een datum'], ['referentie', 'Quote van een klant'], ['verjaardag', 'Alleen op de dag zelf']]],
+    ['welkom', 'Voor bezoek, met logo'], ['weetje', 'Elke ronde een weetje'], ['cijfers', 'Drie getallen'], ['aftellen', 'Live naar een datum'], ['referentie', 'Quote van een klant'], ['verjaardag', 'Alleen op de dag zelf'],
+    ['collega', 'Naam, functie en foto'], ['stappen', 'Drie of vier stappen'], ['lijst', 'Tot acht punten'], ['vergelijk', 'Twee kolommen naast elkaar'],
+    ['tijdlijn', 'Jaartallen op een lijn'], ['programma', 'Tijden en onderdelen'], ['quiz', 'Vraag, dan het antwoord']]],
   ['Vult zichzelf', 'je hoeft niets te typen', [['klok', 'Tijd, datum en weer'], ['kalender', 'Weeknummer en maand'], ['weer', 'Nu en komende dagen'], ['daglicht', 'Zon op en onder'],
     ['vandaag', 'Jarig, bezoek en weer'], ['agenda', 'Komende evenementen'], ['livenieuws', 'NOS of Tweakers'], ['feestdag', 'Vlak voor een feestdag'], ['weekend', 'Vrijdag: fijn weekend']]],
-  ['Foto\'s en presentaties', 'uit de map', [['media', 'Eén foto of video'], ['fotomuur', 'Foto\'s uit het archief'], ['powerpoint', 'Dia voor dia, met de pijltjes']]]
+  ['Foto\'s en presentaties', 'uit de map', [['drieluik', 'Drie foto\'s naast elkaar'], ['uitgelicht', 'Grote foto met tekst erop'], ['logos', 'Logo\'s van klanten'], ['media', 'Eén foto of video'], ['fotomuur', 'Foto\'s uit het archief'], ['powerpoint', 'Dia voor dia, met de pijltjes']]]
 ];
 let decks = [];
 async function loadDecks() { try { decks = await (await api('/api/powerpoints')).json(); window.DECKS = {}; decks.forEach(d => { if (d.aantal) window.DECKS[d.naam] = d.aantal; }); } catch (e) { decks = []; } }
@@ -293,6 +305,16 @@ function title(s) {
   if (s.type === 'cijfers') return s.titel || 'Cijfers';
   if (s.type === 'agenda') return s.titel || 'Agenda';
   if (s.type === 'tekst') return s.titel || 'Tekst zonder boodschap';
+  if (s.type === 'drieluik') return s.titel || s.label || 'Drie foto\'s';
+  if (s.type === 'uitgelicht') return s.titel || 'Grote foto zonder titel';
+  if (s.type === 'stappen') return s.titel || 'Stappenplan';
+  if (s.type === 'vergelijk') return s.titel || ((s.kopLinks || 'Eerst') + ' en ' + (s.kopRechts || 'nu'));
+  if (s.type === 'collega') return s.naam ? 'Nieuwe collega: ' + s.naam : 'Nieuwe collega zonder naam';
+  if (s.type === 'tijdlijn') return s.titel || 'Tijdlijn';
+  if (s.type === 'lijst') return s.titel || 'Lijst';
+  if (s.type === 'quiz') return s.vraag || 'Quiz zonder vraag';
+  if (s.type === 'programma') return s.titel || 'Programma';
+  if (s.type === 'logos') return (s.titel || 'Logo\'s') + ' (' + (s.afbeeldingen || []).length + ')';
   return s.bestand || 'Kies een bestand';
 }
 const fmt = d => new Date(d + 'T00:00').toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' });
@@ -654,6 +676,62 @@ function renderContent(f, s) {
       r.append(g, t); wrap.append(r);
     });
     f.append(field('Getallen (getal en wat het betekent)', wrap));
+  } else if (s.type === 'drieluik') {
+    f.append(input(s, 'label', { label: 'Kopje (optioneel)', ph: 'Zo was de teamdag', max: 30 }),
+             input(s, 'titel', { label: 'Titel (optioneel)', ph: 'Leeg laten = alleen de foto\'s, groter', max: 50 }));
+    [1, 2, 3].forEach(i => { sec(f, 'Foto ' + i); f.append(filePicker(s, 'afbeelding' + i, 'Foto of video', ANY), input(s, 'onderschrift' + i, { label: 'Onderschrift (optioneel)', max: 40 })); });
+    hint(f, 'Laat een foto leeg voor twee foto\'s naast elkaar.');
+  } else if (s.type === 'uitgelicht') {
+    f.append(filePicker(s, 'afbeelding', 'Foto of video (vult het hele scherm)', ANY),
+             input(s, 'label', { label: 'Kopje', ph: 'Uitgelicht', max: 30 }),
+             input(s, 'titel', { label: 'Titel', ph: 'Eén korte zin bij de foto', max: 60 }),
+             input(s, 'tekst', { label: 'Tekst (optioneel)', area: true, max: 140 }));
+    hint(f, 'Kies een foto met rustige ruimte linksonder, daar komt de tekst.');
+  } else if (s.type === 'stappen') {
+    f.append(input(s, 'label', { label: 'Kopje', ph: 'Zo werkt het', max: 30 }),
+             input(s, 'titel', { label: 'Titel', ph: 'In drie stappen geregeld', max: 50 }),
+             input(s, 'stappen', { label: 'Stappen (één per regel, maximaal 4)', area: true, max: 320, ph: 'Aanmelden: scan de QR-code\nKiezen: welk onderdeel je wilt\nKlaar: je krijgt een mail' }));
+    hint(f, 'Zet een dubbele punt achter de kop van een stap, daarna de uitleg.');
+  } else if (s.type === 'vergelijk') {
+    f.append(input(s, 'label', { label: 'Kopje', ph: 'Vergelijk', max: 30 }),
+             input(s, 'titel', { label: 'Titel', ph: 'Wat is het verschil?', max: 50 }));
+    const two = document.createElement('div'); two.className = 'two';
+    const l = document.createElement('div'), r = document.createElement('div');
+    l.append(input(s, 'kopLinks', { label: 'Links', ph: 'Eerst', max: 25 }), input(s, 'puntenLinks', { label: 'Punten (één per regel)', area: true, max: 200 }));
+    r.append(input(s, 'kopRechts', { label: 'Rechts', ph: 'Nu', max: 25 }), input(s, 'puntenRechts', { label: 'Punten (één per regel)', area: true, max: 200 }));
+    two.append(l, r); f.append(two);
+    hint(f, 'Maximaal 5 punten per kant. De rechterkant krijgt de accentkleur.');
+  } else if (s.type === 'collega') {
+    f.append(input(s, 'label', { label: 'Kopje', ph: 'Nieuwe collega', max: 30 }),
+             input(s, 'naam', { label: 'Naam', ph: 'Voor- en achternaam', max: 40 }),
+             input(s, 'functie', { label: 'Functie (optioneel)', ph: 'Functie en afdeling', max: 50 }),
+             input(s, 'tekst', { label: 'Weetjes (één per regel, maximaal 4)', area: true, max: 200, ph: 'Begint op maandag\nHobby\nFavoriete lunch' }),
+             filePicker(s, 'afbeelding', 'Foto (optioneel)', IMG));
+  } else if (s.type === 'tijdlijn') {
+    f.append(input(s, 'label', { label: 'Kopje', ph: 'Tijdlijn', max: 30 }),
+             input(s, 'titel', { label: 'Titel', ph: 'Hoe het zo gekomen is', max: 50 }),
+             input(s, 'momenten', { label: 'Momenten (één per regel, maximaal 5)', area: true, max: 300, ph: 'Jaar: wat er gebeurde\nJaar: wat er gebeurde\nNu: waar we staan' }));
+    hint(f, 'Zet een dubbele punt na het jaartal of de datum.');
+  } else if (s.type === 'lijst') {
+    f.append(input(s, 'label', { label: 'Kopje', ph: 'Goed om te weten', max: 30 }),
+             input(s, 'titel', { label: 'Titel', ph: 'Titel van de lijst', max: 50 }),
+             input(s, 'punten', { label: 'Punten (één per regel, maximaal 8)', area: true, max: 400 }));
+    hint(f, 'Vanaf 5 punten komt de lijst in twee kolommen.');
+  } else if (s.type === 'quiz') {
+    f.append(input(s, 'label', { label: 'Kopje', ph: 'Quiz', max: 30 }),
+             input(s, 'vraag', { label: 'Vraag', area: true, max: 110 }),
+             input(s, 'opties', { label: 'Keuzes (optioneel, één per regel, maximaal 3)', area: true, max: 150 }),
+             input(s, 'antwoord', { label: 'Antwoord', ph: 'A, B, C of het antwoord zelf', max: 80 }));
+    hint(f, 'Eerst staat alleen de vraag in beeld. Na ruim de helft van de tijd verschijnt het antwoord.');
+  } else if (s.type === 'programma') {
+    f.append(input(s, 'label', { label: 'Kopje', ph: 'Programma', max: 30 }),
+             input(s, 'titel', { label: 'Titel', ph: 'Naam van de dag of het evenement', max: 50 }),
+             input(s, 'regels', { label: 'Onderdelen (één per regel, maximaal 7)', area: true, max: 360, ph: '09.00 Ontvangst\n09.30 Opening\n12.00 Lunch\n16.00 – 18.00 Borrel' }));
+    hint(f, 'Begin elke regel met de tijd.');
+  } else if (s.type === 'logos') {
+    f.append(input(s, 'label', { label: 'Kopje', ph: 'Zij gingen je voor', max: 30 }),
+             input(s, 'titel', { label: 'Titel', ph: 'Onze klanten', max: 50 }), photoWall(s));
+    hint(f, 'Kies tot 8 logo\'s. Ze staan elk op een wit vlak, dus logo\'s met een witte of doorzichtige achtergrond werken het best.');
   } else if (s.type === 'agenda') {
     f.append(input(s, 'label', { label: 'Kopje', ph: 'Agenda', max: 30 }), input(s, 'titel', { label: 'Titel', ph: 'Binnenkort bij Intermix', max: 50 }));
     hint(f, 'Vult zichzelf met de eerstvolgende 4 evenementen. Is er niets gepland, dan slaat de tv deze dia over.');

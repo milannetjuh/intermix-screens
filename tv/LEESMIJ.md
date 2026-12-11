@@ -74,6 +74,16 @@ Soorten dia's, allemaal in de huisstijl en met vloeiende animaties:
 - **Weekend**: alleen op vrijdag (standaard vanaf 12.00 uur): "Fijn weekend!" met het weer voor zaterdag en zondag.
 - **Wist je dat**: typ een paar weetjes, één per regel; elke ronde komt het volgende in beeld.
 - **Afbeelding of video**: een bestand uit de map.
+- **Drie foto's**: drie foto's of video's naast elkaar, met een onderschrift eronder. Laat er één leeg voor twee naast elkaar; zonder kopje en titel worden de foto's groter.
+- **Grote foto**: één foto over het hele scherm met een kopje, titel en korte tekst linksonder.
+- **Nieuwe collega**: naam, functie, een paar weetjes en een ronde foto.
+- **Stappenplan**: drie of vier genummerde stappen. Typ per regel `Kop: uitleg`.
+- **Lijst**: tot acht punten; vanaf vijf punten in twee kolommen.
+- **Vergelijken**: twee kolommen met elk een kop en punten, zoals eerst en nu. Rechts krijgt de accentkleur.
+- **Tijdlijn**: tot vijf momenten op een lijn. Typ per regel `Jaar: wat er gebeurde`.
+- **Programma**: tijden met wat er dan gebeurt, zoals `09.30 Opening`. Tot zeven regels.
+- **Quiz**: een vraag met eventueel drie keuzes. Na ruim de helft van de tijd komt het antwoord in beeld (typ A, B, C of het antwoord zelf).
+- **Logo's**: tot acht logo's van klanten of partners, elk op een wit vlak.
 
 **Mappen.** Met **Nieuwe map** maak je groepen, zoals Evenementen, Verjaardagen, Concepten of Over Pimmix. De tv speelt de mappen van boven naar beneden. Klik op een map om hem een naam en een stijl te geven, uit te zetten (alle dia's erin gaan dan in één keer van de tv) of alleen op bepaalde tv's te tonen. Sleep dia's of gebruik de pijltjes; bovenaan of onderaan een map schuift een dia met de pijltjes naar de map ernaast.
 
