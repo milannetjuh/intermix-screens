@@ -184,7 +184,8 @@ static partial class IntermixTV
     static bool LastInputWasNavKey()
     {
         uint li = LastInput(), nk = lastNavKey;
-        return nk != 0 && unchecked(li - nk) < 200;
+        // Beide kanten op: een cameraknop komt soms net na de invoertijd van Windows binnen
+        return nk != 0 && Math.Abs(unchecked((int)(li - nk))) < 400;
     }
 
     // ---------- Live nieuws ----------

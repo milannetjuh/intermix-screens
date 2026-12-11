@@ -794,6 +794,7 @@ static partial class IntermixTV
                     if (LastInput() != inputAtStart)
                     {
                         // Bladeren met pijltjes of een presenter, of presenteren (dan stopt alleen Esc): doorgaan
+                        if (!Presenting && !LastInputWasNavKey()) Thread.Sleep(300);   // een cameraknop kan nog onderweg zijn
                         if (Presenting || LastInputWasNavKey()) inputAtStart = LastInput();
                         else { LockFirst(); StopShow(); SetPlaying(false); }
                     }

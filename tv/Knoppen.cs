@@ -61,6 +61,8 @@ static partial class IntermixTV
             {
                 if (GetRawInputData(hRaw, RID_INPUT, buf, ref size, (uint)hs) != size) return;
                 if ((uint)Marshal.ReadInt32(buf, 0) != RIM_TYPEHID) return;
+                // Een knop van de camera telt als bladerknop: de presentatie stopt er niet door (en de pc vergrendelt niet)
+                lastNavKey = unchecked((uint)Environment.TickCount);
                 IntPtr dev = Marshal.ReadIntPtr(buf, 8);
                 int sizeHid = Marshal.ReadInt32(buf, hs), count = Marshal.ReadInt32(buf, hs + 4);
                 byte[] data = new byte[Math.Min(sizeHid * count, (int)size - hs - 8)];
