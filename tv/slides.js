@@ -22,9 +22,9 @@
               --brand: #00AEC7; --onbrand: #06272E; --labbrand: #06272E; --barbrand: #FE931F; --namebrand: #fff; --chipbrand: #FE931F; --onchipbrand: #06272E;
               --hl: #FE931F; --onhl: #06272E; --barhl: #fff;
               --kop: "Intermix Kop", "Segoe UI", Arial, sans-serif; --kopw: 700; --body: "Work Sans", "Segoe UI", Arial, sans-serif; --bodyw: 300; }
-  .ix-p-pimmix { --dark: #160C3B; --labdark: #34D2DB; --mid: #38246D; --labmid: #34D2DB;
-                 --paper: #fff; --paper2: #E6EBEF; --ink: #0F0829; --lablight: #522AC1;
-                 --brand: #522AC1; --onbrand: #fff; --labbrand: #ECC858; --barbrand: #ECC858; --namebrand: #fff; --chipbrand: #EF3E7B; --onchipbrand: #fff;
+  .ix-p-pimmix { --dark: #160C3B; --labdark: #EF3E7B; --mid: #38246D; --labmid: #EF3E7B;
+                 --paper: #fff; --paper2: #E6EBEF; --ink: #0F0829; --lablight: #EF3E7B;
+                 --brand: #522AC1; --onbrand: #fff; --labbrand: #fff; --barbrand: #EF3E7B; --namebrand: #fff; --chipbrand: #EF3E7B; --onchipbrand: #fff;
                  --hl: #EF3E7B; --onhl: #fff; --barhl: #fff;
                  --kop: "Noto Sans", "Segoe UI", Arial, sans-serif; --kopw: 900; --body: "Noto Sans", "Segoe UI", Arial, sans-serif; --bodyw: 300; }
   .ix-p-ezmix { --dark: #000; --labdark: #00A9C6; --mid: #2A2A2A; --labmid: #00A9C6;
@@ -1411,7 +1411,7 @@
   IX.palettes = {
     intermix: { naam: 'Intermix', mark: true, kleuren: ['#06272E', '#265566', '#00AEC7', '#FE931F', '#F6F6F6'],
                 logo: { d: 'logo-wit.png', m: 'logo-wit.png', l: 'logo-kleur.png', b: 'logo-wit.png', h: 'logo-wit.png' } },
-    pimmix: { naam: 'Pimmix', kleuren: ['#160C3B', '#522AC1', '#34D2DB', '#EF3E7B', '#ECC858'],
+    pimmix: { naam: 'Pimmix', kleuren: ['#160C3B', '#522AC1', '#EF3E7B', '#34D2DB', '#ECC858'],
               logo: { d: 'logo-pimmix-wit.png', m: 'logo-pimmix-wit.png', l: 'logo-pimmix-kleur.png', b: 'logo-pimmix-wit.png', h: 'logo-pimmix-wit.png' } },
     ezmix: { naam: 'EZ-Mix', kleuren: ['#000000', '#00A9C6', '#D43A1E', '#F4F4F4'],
              logo: { d: 'logo-ezmix-wit.png', m: 'logo-ezmix-wit.png', l: 'logo-ezmix-kleur.png', b: 'logo-ezmix-kleur.png', h: 'logo-ezmix-helewit.png' } },
