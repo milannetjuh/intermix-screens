@@ -186,7 +186,7 @@
   .ix-figs { display: flex; margin-top: 9cqh; }
   .ix-fig { flex: 1; padding: 0 3cqw; border-left: .25cqw solid color-mix(in srgb, var(--gfg) 14%, transparent); min-width: 0; }
   .ix-fig:first-child { padding-left: 0; border-left: 0; }
-  .ix-fig b { display: block; font-family: var(--kop); font-weight: var(--kopw); font-size: 8.4cqw; line-height: 1; color: var(--glab);
+  .ix-fig b { display: block; font-family: var(--kop); font-weight: var(--kopw); font-size: var(--figsize, 8.4cqw); line-height: 1; color: var(--glab); white-space: nowrap;
               font-variant-numeric: tabular-nums; white-space: nowrap; }
   .ix-fig span { display: block; font-size: 2.2cqw; margin-top: 2.4cqh; line-height: 1.3; }
 
@@ -843,6 +843,10 @@
     b.appendChild(anim(txt('div', 'ix-kop ix-label', s.label || 'In cijfers'), 0));
     b.appendChild(anim(txt('div', 'ix-kop ix-title', s.titel || 'Intermix in cijfers'), 1));
     const figs = h('div', 'ix-figs');
+    // Lange getallen (zoals 500.000+) kleiner, zodat ze in hun kolom passen; alle drie even groot
+    const longest = Math.max(1, ...[1, 2, 3].map(i => String(s['getal' + i] || '').length));
+    const cols = Math.max(1, [1, 2, 3].filter(i => s['getal' + i]).length);
+    figs.style.setProperty('--figsize', Math.min(8.4, (82 / cols - 6) / (0.5 * longest)).toFixed(2) + 'cqw');
     [1, 2, 3].forEach(i => {
       const g = s['getal' + i], l = s['tekst' + i]; if (!g) return;
       const f = h('div', 'ix-fig'); const big = h('b'); countUp(big, g, 2 + i); f.appendChild(big); f.appendChild(txt('span', '', l || ''));
