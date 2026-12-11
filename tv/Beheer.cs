@@ -197,9 +197,10 @@ static partial class IntermixTV
 
     static void ScreenOff()
     {
+        ShowCover(true, true);
         PostMessage(new IntPtr(0xFFFF), 0x0112, new IntPtr(0xF170), new IntPtr(2)); // WM_SYSCOMMAND, SC_MONITORPOWER, uit
         Thread.Sleep(1500);
-        ScreenOffByUs = true; ScreenOffInput = LastInput();
+        ScreenOffByUs = true; ScreenOffInput = LastInput(); CoverInput = ScreenOffInput;
     }
 
     // Het scherm weer aanzetten: een muisbeweging van 0 pixels (telt als invoer, dus alleen vlak vóór het starten)

@@ -16,6 +16,11 @@ echo.
 rem Zonder dit verbergt Windows 11 het vinkje in het venster hieronder (bij aanmelden met pincode)
 reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\PasswordLess\Device" /v DevicePasswordLessBuildVersion /t REG_DWORD /d 0 /f >nul
 
+rem Windows-updates herstarten de pc alleen buiten 06:00-20:00 (als de tv uit staat), niet midden op de dag
+reg add "HKLM\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings" /v SmartActiveHoursState /t REG_DWORD /d 0 /f >nul
+reg add "HKLM\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings" /v ActiveHoursStart /t REG_DWORD /d 6 /f >nul
+reg add "HKLM\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings" /v ActiveHoursEnd /t REG_DWORD /d 20 /f >nul
+
 rem Niet opnieuw om aanmelding vragen na slaapstand (op netstroom)
 powercfg /SETACVALUEINDEX SCHEME_CURRENT SUB_NONE CONSOLELOCK 0 >nul 2>&1
 powercfg /SETACTIVE SCHEME_CURRENT >nul 2>&1

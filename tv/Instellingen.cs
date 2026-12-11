@@ -80,9 +80,7 @@ static partial class IntermixTV
     // ---------- Systeemvak ----------
     static void RunTray(bool openSettings)
     {
-        SetProcessDPIAware();
-        Application.EnableVisualStyles();
-        Application.SetCompatibleTextRenderingDefault(false);
+        InitUi();
         WatchSession();
         Application.Run(new TrayApp(openSettings));
     }
@@ -96,6 +94,7 @@ static partial class IntermixTV
         public TrayApp(bool openSettings)
         {
             IntPtr force = invoker.Handle; // maak het venster op deze (UI-)thread aan
+            if (CoverAtStart) ThreadPool.QueueUserWorkItem(_ => { StartCoverThread(); ShowCover(CoverStartIdle, false); });
             InstallKeyHook();
 
             ContextMenuStrip menu = new ContextMenuStrip();

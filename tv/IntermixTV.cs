@@ -451,15 +451,28 @@ static partial class IntermixTV
     {
         string edge = FindEdge();
         if (edge == null) { Log("Microsoft Edge niet gevonden"); return false; }
+        // Het bureaublad afdekken tot de speler echt in beeld is
+        ShowCover(false, false);
+        // Een speler die nog draait (bijvoorbeeld van de vorige versie na een update) eerst weg
+        List<int> old = ShowProcesses();
+        if (old.Count > 0) { foreach (int id in old) { try { System.Diagnostics.Process.GetProcessById(id).Kill(); } catch { } } Thread.Sleep(500); }
+        MarkEdgeCleanExit(EdgeProfile);
         // Webvenster eerst, zodat de speler erboven komt te staan
         if (ShowHasWebPages()) { WebStart(); Thread.Sleep(800); }
         string url = new Uri(Path.Combine(Dir, "player.html")).AbsoluteUri;
         string args = "--kiosk \"" + url + "\" --edge-kiosk-type=fullscreen --no-first-run --disable-features=Translate,CalculateNativeWinOcclusion" +
                       " --disable-backgrounding-occluded-windows --disable-renderer-backgrounding" +
-                      " --autoplay-policy=no-user-gesture-required --user-data-dir=\"" + EdgeProfile + "\"";
+                      " --autoplay-policy=no-user-gesture-required" + EdgeQuietArgs + " --user-data-dir=\"" + EdgeProfile + "\"";
         try { Process.Start(new ProcessStartInfo(edge, args) { UseShellExecute = false, WorkingDirectory = Dir }); }
-        catch (Exception ex) { Log("Edge starten mislukt: " + ex.Message); return false; }
+        catch (Exception ex) { Log("Edge starten mislukt: " + ex.Message); HideCover(); return false; }
         Log("Presentatie gestart");
+        // Wachten tot het spelervenster er is en de eerste dia getekend is, dan pas het afdekscherm weg
+        DateTime until = DateTime.Now.AddSeconds(15);
+        IntPtr w = IntPtr.Zero;
+        while (DateTime.Now < until && (w = FindShowWindow(ShowProcesses())) == IntPtr.Zero) Thread.Sleep(200);
+        Thread.Sleep(1500);
+        if (w != IntPtr.Zero) KeepInFront(ShowProcesses());
+        HideCover();
         return true;
     }
 
@@ -576,6 +589,9 @@ static partial class IntermixTV
             return 0;
         }
         bool afterUpdate = args.Any(x => x.Equals("/na-update", StringComparison.OrdinalIgnoreCase));
+        InitUi();
+        // Na een update tijdens het afspelen: zo snel mogelijk afdekken, de vorige speler staat nog in beeld
+        if (afterUpdate && startNow && !EditorOnly) { StartCoverThread(); ShowCover(false, false); }
         Log((afterUpdate ? "Nieuwe versie gestart" : "IntermixTV gestart") + " vanuit " + Dir + " (versie " + File.GetLastWriteTime(Path.Combine(Dir, "IntermixTV.exe")).ToString("yyyy-MM-dd HH:mm") + ")");
         if (Get("Presenteren", "").Length > 0) SetIni("Presenteren", "");
         if (GetBool("Afgesloten", false)) SetIni("Afgesloten", "");
@@ -585,7 +601,11 @@ static partial class IntermixTV
         else if (!EditorOnly) EnsureOwnFolder();
 
         StartServer();
-        if (args.Any(x => x.Equals("/editor", StringComparison.OrdinalIgnoreCase))) OpenEditor();
+        bool editorArg = args.Any(x => x.Equals("/editor", StringComparison.OrdinalIgnoreCase));
+        // Bij opstarten zonder iemand achter de pc (automatisch aanmelden) of na een update tijdens het afspelen: meteen het Intermix-scherm
+        if (!EditorOnly && !IsDevFolder() && !openSettings && !editorArg && ((afterUpdate && startNow) || IdleMs() > 15000))
+        { CoverAtStart = true; CoverStartIdle = !(afterUpdate && startNow); }
+        if (editorArg) OpenEditor();
         Thread worker = new Thread(delegate () { if (EditorOnly) EditorWorker(); else Worker(startNow); });
         RegisterWatchdog();
         worker.IsBackground = true; worker.Start();
@@ -615,11 +635,12 @@ static partial class IntermixTV
     // Start de presentatie opnieuw (na nieuwe inhoud of gewijzigde instellingen).
     static uint RestartShow()
     {
+        ShowCover(false, false);
         StopShow(); Thread.Sleep(1500);
         string src = ContentDir();
         if (src.Length > 0) Sync(src);
-        if (WritePlaylist() > 0 && StartShow()) { Thread.Sleep(3000); return LastInput(); }
-        SetPlaying(false); return 0;
+        if (WritePlaylist() > 0 && StartShow()) { Thread.Sleep(1500); return LastInput(); }
+        HideCover(); SetPlaying(false); return 0;
     }
 
     // ---------- Achtergrondtaak ----------
@@ -627,6 +648,8 @@ static partial class IntermixTV
     {
         DateTime nextSync = DateTime.MinValue, retryAfter = DateTime.MinValue, nextWindowCheck = DateTime.MinValue, nextWeather = DateTime.MinValue, nextUpdate = DateTime.Now.AddSeconds(20), nextLogCopy = DateTime.Now.AddSeconds(10);
         uint inputAtStart = 0; string lastSrc = null; DateTime nextWebCheck = DateTime.MinValue, nextScreenOff = DateTime.MinValue;
+        ApplyWindowsQuiet();
+        bool leftoverCheck = true;
         while (true)
         {
             try
@@ -658,7 +681,7 @@ static partial class IntermixTV
 
                 if (ReloadRequested)
                 {
-                    ReloadRequested = false; LoadConfig();
+                    ReloadRequested = false; LoadConfig(); ApplyWindowsQuiet();
                     if (Playing) inputAtStart = RestartShow();
                     else WritePlaylist();
                 }
@@ -672,7 +695,8 @@ static partial class IntermixTV
                     if (CheckForUpdate())
                     {
                         ResumeAfterUpdate = was;
-                        if (was) { StopShow(); SetPlaying(false); }
+                        // De speler blijft in beeld staan; de nieuwe versie dekt af en start hem opnieuw
+                        if (was) { WebStop(); SetPlaying(false); }
                         RestartAfterUpdate = true; ExitApp(); return;
                     }
                     if (WebUpdated) { WebUpdated = false; if (Playing) { Log("Presentatie opnieuw geladen na update"); inputAtStart = RestartShow(); } }
@@ -703,6 +727,12 @@ static partial class IntermixTV
                     FollowMovedFolder();
                 }
 
+                // Na de eerste startpoging: een achtergebleven speler (van een vorige versie) zonder eigenaar opruimen
+                if (leftoverCheck && !startNow)
+                {
+                    leftoverCheck = false;
+                    if (!Playing) { List<int> rest = ShowProcesses(); if (rest.Count > 0) { Log("Achtergebleven speler gesloten"); StopShow(); } if (CoverShown && !CoverIdle) HideCover(); }
+                }
                 if (!Playing)
                 {
                     bool manual = PlayNowRequested || startNow;
@@ -710,7 +740,8 @@ static partial class IntermixTV
                     bool screenTime = InScreenTime(DateTime.Now);
                     long waitMs = GetInt("WachtMinuten", 5) * 60000L;
                     // Iemand raakt de pc aan terwijl wij het scherm uit hadden gezet: net als bij een gestopte presentatie
-                    if (ScreenOffByUs && LastInput() != ScreenOffInput) { ScreenOffByUs = false; LockPc(); }
+                    CheckCoverInput();
+                    if (ScreenOffByUs && LastInput() != ScreenOffInput) { ScreenOffByUs = false; LockFirst(); }
                     // Buiten de schermtijden: scherm uit zodra de pc de wachttijd niet gebruikt is (elk half uur opnieuw)
                     if (!manual && !screenTime && !locked && IdleSinceUnlockMs() >= waitMs && (!ScreenOffByUs || DateTime.Now >= nextScreenOff))
                     {
@@ -750,7 +781,7 @@ static partial class IntermixTV
                 {
                     if (!Presenting && !startedManually && !InScreenTime(DateTime.Now))
                     {
-                        Log("Einde van de schermtijd"); StopShow(); SetPlaying(false);
+                        Log("Einde van de schermtijd"); ShowCover(true, true); StopShow(); SetPlaying(false);
                         Thread.Sleep(1000); continue;
                     }
                     if (DateTime.Now >= nextWebCheck) { nextWebCheck = DateTime.Now.AddMilliseconds(500); if (ShowPids.Count == 0) ShowPids = ShowProcesses(); WebTick(); }
@@ -758,7 +789,7 @@ static partial class IntermixTV
                     {
                         // Bladeren met pijltjes of een presenter, of presenteren (dan stopt alleen Esc): doorgaan
                         if (Presenting || LastInputWasNavKey()) inputAtStart = LastInput();
-                        else { StopShow(); SetPlaying(false); LockPc(); }
+                        else { LockFirst(); StopShow(); SetPlaying(false); }
                     }
                     else if (DateTime.Now >= nextWindowCheck)
                     {

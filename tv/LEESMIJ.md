@@ -17,7 +17,7 @@ IntermixTV staat als Intermix-icoon in het systeemvak, rechtsonder naast de klok
   - **Bezoeker welkom heten**: typ een naam en je ziet meteen het welkomstscherm. Het komt als eerste dia in beeld en verdwijnt aan het eind van de dag vanzelf.
   - **Presenteren**: de presentaties die je in de editor hebt gemaakt en de PowerPoints. Klik **Presenteren**; op de tv blader je met de pijltjes, Page Up/Page Down of een presenter (klikker). **Esc** stopt.
   - **Wat speelt deze tv**: alle dia's, alleen bepaalde mappen, één PowerPoint of één video of afbeelding.
-  - Daaronder: na hoeveel minuten de tv start, de **schermtijden** (standaard werkdagen 07:30 tot 18:00) of **Scherm altijd aan**, live nieuws, geluid, niet starten bij volledig scherm, wachtwoord bij stoppen, automatisch bijwerken en (onder **Hoe lang dia's in beeld blijven**) de tijden.
+  - Daaronder: na hoeveel minuten de tv start, de **schermtijden** (standaard werkdagen 07:30 tot 18:00) of **Scherm altijd aan**, live nieuws, geluid, niet starten bij volledig scherm, Windows-meldingen verbergen, wachtwoord bij stoppen, automatisch bijwerken en (onder **Hoe lang dia's in beeld blijven**) de tijden.
   - Onderaan de versie, waar de dia's vandaan komen en knoppen voor **Webpagina's voorbereiden**, de map en het logboek.
   Zonder Edge opent het oude instellingenvenster.
 - **Rechtsklik** op het icoon voor een snelmenu met dezelfde acties, **Stoppen** en **Afsluiten**.
@@ -124,10 +124,17 @@ Bijna elke website weigert zich in een andere pagina te laten tonen (intermix.nl
 
 ### Wachtwoord bij stoppen
 
-Staat aan (`Vergrendelen=ja`). Stopt de presentatie omdat iemand de muis of het toetsenbord gebruikt, dan vergrendelt de pc. Niet bij presenteren en niet bij **Stoppen** in de instellingen.
+Staat aan (`Vergrendelen=ja`). Stopt de presentatie omdat iemand de muis of het toetsenbord gebruikt, dan vergrendelt de pc. De pc vergrendelt eerst en sluit de presentatie pas daarna, zodat het bureaublad er niet even tussendoor te zien is. Niet bij presenteren en niet bij **Stoppen** in de instellingen.
 
 - Een vergrendelde pc speelt niets: Windows laat op het vergrendelscherm geen programma's zien. De tv speelt weer zodra iemand inlogt en de pc daarna de wachttijd niet gebruikt.
 - Bij een tv-pc die alleen dia's toont (met automatisch aanmelden) betekent dat: na een aanraking staat het aanmeldscherm in beeld tot iemand het wachtwoord typt. Zet het daar uit als dat niet de bedoeling is.
+
+### Het Intermix-scherm en Windows buiten beeld
+
+- Een tv-pc laat nooit het kale bureaublad zien als de diavoorstelling start, herstart (nieuwe dia's, een update) of stopt aan het eind van de schermtijd. Dan staat er een Intermix-scherm met het logo, de tijd en de datum. Na het opstarten zonder iemand achter de pc (automatisch aanmelden) staat dat scherm er ook, tot de diavoorstelling begint of iemand de muis of het toetsenbord gebruikt.
+- **Windows-meldingen verbergen** (`WindowsStil=ja`, standaard op een tv-pc): geen meldingen van Windows en apps, geen tips en geen "laten we je apparaat verder instellen" over de dia's heen. Alleen voor het account van de tv; uitzetten in de instellingen zet de meldingen weer aan. Soms werkt het pas na opnieuw aanmelden.
+- Edge laat in de speler geen balk "Pagina's herstellen" of vertaalbalk zien.
+- `automatisch-aanmelden.cmd` stelt ook in dat Windows-updates de pc alleen buiten 06:00-20:00 herstarten, als de tv uit staat. Al eerder uitgevoerd op een tv-pc? Voer het nog een keer uit.
 
 ### Schermtijden
 

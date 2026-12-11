@@ -385,7 +385,7 @@ static partial class IntermixTV
     // ---------- Instellingenpagina: status en acties ----------
     static readonly string[] SettingKeys = { "WachtMinuten", "Geluid", "NietTijdensVolledigScherm", "SecondenPerAfbeelding", "SecondenPerDia", "Converteren",
                                              "Bijwerken", "Schermbeveiliging", "SchermMappen", "SchermPowerPoint", "Afspelen", "WelkomSeconden", "Nieuws", "Vergrendelen",
-                                             "SchermAltijd", "SchermVan", "SchermTot", "SchermDagen" };
+                                             "SchermAltijd", "SchermVan", "SchermTot", "SchermDagen", "WindowsStil" };
 
     static string StatusJson()
     {

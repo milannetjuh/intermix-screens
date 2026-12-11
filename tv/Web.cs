@@ -59,11 +59,12 @@ static partial class IntermixTV
     // Na het ontgrendelen telt de wachttijd opnieuw vanaf dat moment
     static long IdleSinceUnlockMs() { return Math.Min(IdleMs(), (long)(DateTime.Now - UnlockedAt).TotalMilliseconds); }
 
-    static void LockPc()
+    static bool LockPc()
     {
-        if (!GetBool("Vergrendelen", true) || Presenting) return;
+        if (!GetBool("Vergrendelen", true) || Presenting) return false;
         Log("Pc vergrendeld (presentatie gestopt door muis of toetsenbord)");
-        if (!LockWorkStation()) Log("Vergrendelen mislukt");
+        if (LockWorkStation()) return true;
+        Log("Vergrendelen mislukt"); return false;
     }
 
     // ---------- Webpagina's ----------
@@ -121,7 +122,8 @@ static partial class IntermixTV
         string args = "--app=about:blank --start-fullscreen --no-first-run --no-default-browser-check --disable-features=Translate,CalculateNativeWinOcclusion" +
                       " --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --autoplay-policy=no-user-gesture-required" +
                       (GetBool("Geluid", false) ? "" : " --mute-audio") +
-                      " --remote-debugging-port=" + WebPort + " --user-data-dir=\"" + WebProfile + "\"";
+                      EdgeQuietArgs + " --remote-debugging-port=" + WebPort + " --user-data-dir=\"" + WebProfile + "\"";
+        MarkEdgeCleanExit(WebProfile);
         try { Process.Start(new ProcessStartInfo(edge, args) { UseShellExecute = false, WorkingDirectory = Dir }); }
         catch (Exception ex) { Log("Webvenster starten mislukt: " + ex.Message); WebPort = 0; return false; }
         // De eerste seconden alles verbergen: dan komt de melding "Esc om volledig scherm te sluiten" nooit in beeld
