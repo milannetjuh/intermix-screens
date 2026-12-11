@@ -158,6 +158,19 @@
   .toast.on { opacity: 1; }
   .toast.err { background: #8a2c0d; }
   .hidden { display: none !important; }
+  header .hbtn { background: none; border: 1px solid rgba(255,255,255,.28); color: rgba(255,255,255,.85); font-size: 13px; padding: 5px 12px; }
+  header .hbtn:hover { border-color: rgba(255,255,255,.6); color: #fff; }
+  header .hbtn:disabled { opacity: .4; cursor: default; }
+  header .state.warn { color: #fff; background: #8a2c0d; padding: 4px 10px; border-radius: 999px; }
+  .modal .box.small { width: min(560px, 100%); }
+  .hist { list-style: none; margin: 12px 0 0; padding: 0; }
+  .hist li { display: flex; align-items: center; gap: 12px; padding: 10px 4px; border-top: 1px solid var(--line); }
+  .hist li:first-child { border-top: 0; }
+  .hist .when { min-width: 150px; font-variant-numeric: tabular-nums; }
+  .hist .who { color: var(--muted); flex: 1; }
+  .hist .now { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+  .ask p { margin: 8px 0 20px; line-height: 1.5; }
+  .ask .btns { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
 </style>
 <script src="nieuws.js" onerror=""></script>
 <script src="slides.js"></script>
@@ -170,6 +183,8 @@
   <span class="where" id="where"></span>
   <span class="sp"></span>
   <span class="state" id="state">Alles staat op de tv</span>
+  <button type="button" class="hbtn" id="undo" disabled title="Ongedaan maken (Ctrl+Z)">Ongedaan maken</button>
+  <button type="button" class="hbtn" id="histbtn" title="Eerdere versies terugzetten">Geschiedenis</button>
   <a id="old" href="#" title="De editor zoals hij was, met dezelfde dia's">Oude editor</a>
   <button id="save" class="primary" disabled>Op de tv zetten</button>
 </header>
@@ -215,6 +230,17 @@
     </div>
     <div id="kinds"></div>
   </div>
+</div>
+
+<div class="modal hidden" id="history" role="dialog" aria-modal="true" aria-labelledby="htitle">
+  <div class="box small">
+    <div class="top"><h2 id="htitle">Eerdere versies</h2><span style="flex:1"></span><button type="button" class="round" id="hclose" aria-label="Sluiten">×</button></div>
+    <p class="hint" style="margin:0">Elke keer dat iemand <b>Op de tv zetten</b> klikt, wordt een versie bewaard. Terugzetten zet hem hier klaar; daarna klik je zelf Op de tv zetten.</p>
+    <ul class="hist" id="hlist"></ul>
+  </div>
+</div>
+<div class="modal hidden" id="ask" role="dialog" aria-modal="true" aria-labelledby="atitle">
+  <div class="box small ask"><h2 id="atitle"></h2><p id="atext"></p><div class="btns" id="abtns"></div></div>
 </div>
 
 <input type="file" id="file" accept=".jpg,.jpeg,.png,.webp,.mp4,.webm,.pptx" class="hidden">
@@ -282,7 +308,27 @@ const FOLDER_IDEAS = ['Algemeen', 'Evenementen', 'Verjaardagen', 'Concepten', 'O
 let selFolder = null;   // id van de gekozen map (als er geen dia gekozen is)
 
 function toast(msg, err) { const t = $('toast'); t.textContent = msg; t.className = 'toast on' + (err ? ' err' : ''); clearTimeout(t._h); t._h = setTimeout(() => t.className = 'toast', 2600); }
-function setDirty(d) { dirty = d; $('save').disabled = !d; $('state').textContent = d ? 'Nog niet op de tv' : 'Alles staat op de tv'; $('state').classList.toggle('dirty', d); }
+function setDirty(d) { dirty = d; if (d) noteChange(); $('save').disabled = !d; if (!otherSaved) { $('state').textContent = d ? 'Nog niet op de tv' : 'Alles staat op de tv'; $('state').className = 'state' + (d ? ' dirty' : ''); } }
+// ---------- Ongedaan maken ----------
+// Vlak voor elke reeks wijzigingen wordt de toestand bewaard (maximaal 60 stappen terug)
+let undoStack = [], lastSnap = null, snapTimer = null, restoring = false, savedSnap = null;
+const snap = () => JSON.stringify({ mappen: doc.mappen, dias: doc.dias });
+function resetUndo() { undoStack = []; clearTimeout(snapTimer); snapTimer = null; lastSnap = snap(); savedSnap = dirty ? null : lastSnap; $('undo').disabled = true; }
+function noteChange() {
+  if (restoring || lastSnap === null) return;
+  if (!snapTimer) { undoStack.push(lastSnap); if (undoStack.length > 60) undoStack.shift(); $('undo').disabled = false; }
+  clearTimeout(snapTimer); snapTimer = setTimeout(() => { snapTimer = null; lastSnap = snap(); }, 700);
+}
+function undo() {
+  if (!undoStack.length) return;
+  clearTimeout(snapTimer); snapTimer = null;
+  const prev = undoStack.pop(), o = JSON.parse(prev);
+  restoring = true; doc.mappen = o.mappen; doc.dias = o.dias; lastSnap = prev; setDirty(prev !== savedSnap); restoring = false;
+  $('undo').disabled = !undoStack.length;
+  if (selFolder && !folder(selFolder)) selFolder = null;
+  sel = Math.max(0, Math.min(sel, doc.dias.length - 1));
+  renderList(); renderPanel(); preview(); toast('Ongedaan gemaakt');
+}
 function changed() { setDirty(true); renderList(); renderHead(); schedule(); }
 function title(s) {
   if (s.type === 'nieuws') return s.titel || 'Nieuws zonder titel';
@@ -1053,17 +1099,100 @@ function addSlide(t, fid) {
 
 // ---------- Opslaan ----------
 function clean(o) { const c = Object.assign({}, o); delete c._periode; delete c._kies; return c; }
-async function save() {
+async function save(force) {
   try {
-    await api('/api/dias', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ versie: 2, mappen: doc.mappen.map(clean), dias: doc.dias.map(clean) }, null, 2) });
+    const q = '/api/dias?versie=' + encodeURIComponent(ver ? ver.versie : '') + (force ? '&forceer=1' : '');
+    const r = await fetch(withTv(q), { method: 'POST', cache: 'no-store', headers: { 'X-Token': TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify({ versie: 2, mappen: doc.mappen.map(clean), dias: doc.dias.map(clean) }, null, 2) });
+    if (r.status === 409) { conflict(await r.json()); return; }
+    if (!r.ok) throw new Error(await r.text() || r.statusText);
+    ver = await r.json(); otherSaved = false; savedSnap = snap();
     setDirty(false); toast(TV ? 'Binnen een minuut op ' + TV + '.' : 'Binnen een minuut op de tv\'s.');
     loadTvs();
   } catch (e) { toast('Op de tv zetten mislukt: ' + e.message, true); }
 }
-$('save').onclick = save;
+
+// ---------- Samen bewerken ----------
+// Wie het laatst opsloeg en wanneer; elke 20 seconden kijken of iemand anders iets op de tv heeft gezet
+let ver = null, otherSaved = false;
+function whoText(v) {
+  if (!v || !v.wie) return 'Iemand anders';
+  return v.wie + (v.pc ? ' (' + v.pc + ')' : '');
+}
+function whenText(iso) {
+  if (!iso) return '';
+  const d = new Date(iso), today = new Date(); today.setHours(0, 0, 0, 0);
+  const t = d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+  const day = new Date(d); day.setHours(0, 0, 0, 0);
+  const diff = Math.round((today - day) / 864e5);
+  return diff === 0 ? 'vandaag ' + t : diff === 1 ? 'gisteren ' + t : d.toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' }) + ' ' + t;
+}
+function ask(title, text, buttons) {
+  return new Promise(res => {
+    $('atitle').textContent = title; $('atext').textContent = text; $('abtns').innerHTML = '';
+    buttons.forEach(([label, val, cls]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (cls) b.className = cls; b.onclick = () => { $('ask').classList.add('hidden'); res(val); }; $('abtns').append(b); });
+    $('ask').classList.remove('hidden'); $('abtns').lastChild.focus();
+  });
+}
+async function conflict(v) {
+  const c = await ask('Iemand anders heeft ook opgeslagen',
+    whoText(v) + ' heeft ' + whenText(v.tijd) + ' dia\'s op de tv gezet, nadat jij begon. Zet je jouw versie op de tv, dan verdwijnen hun wijzigingen (je kunt ze terughalen via Geschiedenis).',
+    [['Annuleren', 0], ['Hun versie laden', 1], ['Mijn versie op de tv zetten', 2, 'primary']]);
+  if (c === 2) save(true);
+  else if (c === 1) { setDirty(false); otherSaved = false; await loadDoc(); toast('Je ziet nu de versie van ' + whoText(v) + '.'); }
+}
+async function checkVersion() {
+  if (document.hidden || !ver) return;
+  try {
+    const v = await (await api('/api/versie')).json();
+    if (v.versie === ver.versie) return;
+    if (!dirty) { await loadDoc(); toast(whoText(v) + ' heeft net dia\'s op de tv gezet. Je ziet nu de nieuwste versie.'); return; }
+    if (!otherSaved) { otherSaved = true; $('state').textContent = whoText(v) + ' heeft ook net opgeslagen'; $('state').className = 'state warn'; }
+  } catch (e) {}
+}
+setInterval(checkVersion, 20000);
+document.addEventListener('visibilitychange', checkVersion);
+
+// ---------- Geschiedenis ----------
+async function openHistory() {
+  $('hlist').innerHTML = '<li>Laden…</li>'; $('history').classList.remove('hidden');
+  let list = [];
+  try { list = await (await api('/api/geschiedenis')).json(); } catch (e) { $('hlist').innerHTML = '<li>Kon de geschiedenis niet laden.</li>'; return; }
+  $('hlist').innerHTML = '';
+  if (!list.length) { $('hlist').innerHTML = '<li>Nog geen eerdere versies. Ze komen erbij zodra iemand Op de tv zetten klikt.</li>'; return; }
+  list.forEach((h, k) => {
+    const li = document.createElement('li');
+    const w = document.createElement('span'); w.className = 'when'; w.textContent = whenText(h.tijd).replace(/^./, c => c.toUpperCase());
+    const who = document.createElement('span'); who.className = 'who'; who.textContent = (h.wie === 'eerder' ? 'van vóór de geschiedenis' : h.wie) + ' · ' + h.aantal + (h.aantal === 1 ? ' dia' : ' dia\'s');
+    li.append(w, who);
+    if (k === 0 && h.wie !== 'eerder') { const n = document.createElement('span'); n.className = 'now'; n.textContent = 'Nu op de tv'; li.append(n); }
+    else {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Terugzetten';
+      b.onclick = async () => {
+        if (dirty && !confirm('Je wijzigingen staan nog niet op de tv. Toch deze versie terugzetten?')) return;
+        try {
+          const d = await (await api('/api/geschiedenis?bestand=' + encodeURIComponent(h.bestand))).json();
+          const o = normalize(d); doc.mappen = o.mappen; doc.dias = o.dias;
+          sel = 0; selFolder = null; setDirty(true); $('history').classList.add('hidden');
+          renderList(); renderPanel(); preview();
+          toast('De versie van ' + whenText(h.tijd) + ' staat klaar. Klik Op de tv zetten om hem terug te zetten.');
+        } catch (e) { toast('Terugzetten mislukt: ' + e.message, true); }
+      };
+      li.append(b);
+    }
+    $('hlist').append(li);
+  });
+}
+$('histbtn').onclick = openHistory;
+$('hclose').onclick = () => $('history').classList.add('hidden');
+$('history').addEventListener('click', e => { if (e.target === $('history')) $('history').classList.add('hidden'); });
+$('undo').onclick = undo;
+$('save').onclick = () => save();
 document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); if (dirty) save(); }
+  // Ctrl+Z buiten een tekstveld: de laatste wijziging aan de dia's terugdraaien (in een tekstveld doet de browser het zelf)
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); undo(); }
   if (e.key === 'Escape' && !$('gallery').classList.contains('hidden')) closeGallery();
+  if (e.key === 'Escape') $('history').classList.add('hidden');
 });
 window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 
@@ -1089,6 +1218,7 @@ $('tv').addEventListener('change', async () => {
 async function loadDoc() {
   IX.base = '/bron/' + (TV ? encodeURIComponent(TV) + '/' : '');
   try {
+    ver = await (await api('/api/versie')).json(); otherSaved = false; $('state').className = 'state';
     const [info, d, w] = await Promise.all([api('/api/info').then(r => r.json()), api('/api/dias').then(r => r.json()), api('/api/weer').then(r => r.json()).catch(() => null)]);
     window.WEATHER_PLACE = info.plaats; window.WEATHER = w;
     await Promise.all([loadFiles(), loadDecks(), api('/api/fotofeed').then(r => r.json()).then(p => window.PHOTOS = p).catch(() => {})]);
@@ -1101,6 +1231,7 @@ async function loadDoc() {
       if (doc.dias.length) setDirty(true);
     }
   } catch (e) { toast('Kon de dia\'s niet laden: ' + e.message, true); }
+  resetUndo(); restoring = true; setDirty(dirty); restoring = false;
   renderList(); renderPanel(); preview();
 }
 (async function init() { await loadTvs(); await loadDoc(); })();

@@ -53,7 +53,9 @@ static partial class IntermixTV
 
     static string StatusText()
     {
+        if (EditorOnly) return "Alleen de editor";
         if (Playing) return "Speelt nu af";
+        if (!InScreenTime(DateTime.Now)) return OffText();
         DateTime p = PausedUntil();
         if (p > DateTime.Now)
             return p >= DateTime.Today.AddDays(1) ? "Gepauzeerd voor de rest van de dag" : "Gepauzeerd tot " + p.ToString("HH:mm");
@@ -97,6 +99,24 @@ static partial class IntermixTV
             InstallKeyHook();
 
             ContextMenuStrip menu = new ContextMenuStrip();
+            if (EditorOnly)
+            {
+                // Pc van marketing: alleen de editor
+                ToolStripItem ed = menu.Items.Add("Dia's bewerken", null, delegate { OpenEditor(); });
+                ed.Font = new Font(menu.Font, FontStyle.Bold);
+                menu.Items.Add(new ToolStripSeparator());
+                menu.Items.Add("Afsluiten", null, delegate { Quit(); });
+                icon.Icon = AppIcon(); icon.Text = "Intermix TV: dia's bewerken"; icon.ContextMenuStrip = menu;
+                icon.MouseClick += delegate (object s, MouseEventArgs e) { if (e.Button == MouseButtons.Left) OpenEditor(); };
+                icon.Visible = true;
+                ExitApp = delegate { try { invoker.BeginInvoke((Action)delegate { icon.Visible = false; Application.Exit(); }); } catch { } };
+                Notify = delegate (string msg) { try { invoker.BeginInvoke((Action)delegate { icon.ShowBalloonTip(4000, "Intermix TV", msg, ToolTipIcon.Info); }); } catch { } };
+                Listen(@"Local\IntermixTV-open", delegate { OpenEditor(); });
+                Listen(@"Local\IntermixTV-nu", delegate { });
+                Listen(@"Local\IntermixTV-editor", delegate { OpenEditor(); });
+                if (openSettings) OpenEditor();
+                return;
+            }
             ToolStripItem open = menu.Items.Add("Instellingen openen", null, delegate { ShowSettings(); });
             open.Font = new Font(menu.Font, FontStyle.Bold);
             menu.Items.Add(new ToolStripSeparator());
@@ -162,8 +182,9 @@ static partial class IntermixTV
 
         void Quit()
         {
-            if (MessageBox.Show("Intermix TV afsluiten? De presentatie start dan niet meer vanzelf, tot de pc opnieuw opstart.",
+            if (MessageBox.Show(EditorOnly ? "Intermix TV afsluiten? Na het opnieuw opstarten staat het icoon er weer." : "Intermix TV afsluiten? De presentatie start dan niet meer vanzelf, tot de pc opnieuw opstart.",
                 "Intermix TV", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            SetIni("Afgesloten", "ja");
             icon.Visible = false;
             try { if (Playing) StopShow(); } catch { }
             Log("Afgesloten via het menu");

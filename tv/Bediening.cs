@@ -384,7 +384,8 @@ static partial class IntermixTV
 
     // ---------- Instellingenpagina: status en acties ----------
     static readonly string[] SettingKeys = { "WachtMinuten", "Geluid", "NietTijdensVolledigScherm", "SecondenPerAfbeelding", "SecondenPerDia", "Converteren",
-                                             "Bijwerken", "Schermbeveiliging", "SchermMappen", "SchermPowerPoint", "Afspelen", "WelkomSeconden", "Nieuws", "Vergrendelen" };
+                                             "Bijwerken", "Schermbeveiliging", "SchermMappen", "SchermPowerPoint", "Afspelen", "WelkomSeconden", "Nieuws", "Vergrendelen",
+                                             "SchermAltijd", "SchermVan", "SchermTot", "SchermDagen" };
 
     static string StatusJson()
     {
@@ -392,6 +393,7 @@ static partial class IntermixTV
         Action<string, string> add = (k, v) => sb.Append((sb.Length > 1 ? "," : "") + JsString(k) + ":" + v);
         add("tv", JsString(Environment.MachineName));
         add("status", JsString(Presenting ? "Presenteert " + PresentingName() : StatusText()));
+        add("schermUit", InScreenTime(DateTime.Now) ? "\"\"" : JsString(OffText()));
         add("speelt", Playing ? "true" : "false");
         add("presenteert", JsString(Get("Presenteren", "")));
         add("presenteertNaam", JsString(PresentingName()));
@@ -482,6 +484,8 @@ static partial class IntermixTV
             if (!SettingKeys.Contains(k)) continue;
             if (k == "WachtMinuten") { int i; if (!int.TryParse(v, out i)) continue; v = Math.Max(1, Math.Min(240, i)).ToString(); }
             if ((k == "SecondenPerAfbeelding" || k == "SecondenPerDia" || k == "WelkomSeconden")) { int i; if (!int.TryParse(v, out i)) continue; v = Math.Max(3, Math.Min(600, i)).ToString(); }
+            if (k == "SchermVan" || k == "SchermTot") { if (ParseTime(v, TimeSpan.MinValue) == TimeSpan.MinValue) continue; v = ParseTime(v, TimeSpan.Zero).ToString(@"hh\:mm"); }
+            if (k == "SchermDagen") v = string.Join(",", v.Split(',').Select(x => x.Trim()).Where(x => Regex.IsMatch(x, "^[1-7]$")).Distinct().OrderBy(x => x)); if (k == "SchermDagen" && v.Length == 0) v = "0";
             if (Get(k, "") == v) continue;
             SetIni(k, v); n++;
         }

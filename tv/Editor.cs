@@ -185,18 +185,35 @@ static partial class IntermixTV
         {
             Send(s, 200, "application/json", File.Exists(dias) ? File.ReadAllText(dias, Encoding.UTF8) : "{\"versie\":1,\"nieuw\":true,\"dias\":[]}");
         }
+        else if (path == "/api/versie" && method == "GET")
+        {
+            Send(s, 200, "application/json", VersionJson(src, dias));
+        }
+        else if (path == "/api/geschiedenis" && method == "GET")
+        {
+            string naam; qs.TryGetValue("bestand", out naam);
+            if (string.IsNullOrEmpty(naam)) { Send(s, 200, "application/json", HistoryJson(src)); return; }
+            string f = HistoryFile(src, naam);
+            if (f == null) Send(s, 404, "text/plain", "Deze versie bestaat niet (meer)");
+            else Send(s, 200, "application/json", File.ReadAllText(f, Encoding.UTF8));
+        }
         else if (path == "/api/dias" && method == "POST")
         {
             string body = Encoding.UTF8.GetString(ReadBody(s, len, 5 * 1024 * 1024));
             if (!body.Trim().StartsWith("{")) { Send(s, 400, "text/plain", "Ongeldige inhoud"); return; }
+            // Heeft iemand anders opgeslagen sinds deze editor de dia's laadde? Dan eerst vragen (niet stilletjes overschrijven)
+            string seen, force; qs.TryGetValue("versie", out seen); qs.TryGetValue("forceer", out force);
+            if (!string.IsNullOrEmpty(seen) && force != "1" && seen != SlidesVersion(dias)) { Send(s, 409, "application/json", VersionJson(src, dias)); return; }
+            KeepFirstVersion(src, dias);
             string tmp = dias + ".nieuw";
             File.WriteAllText(tmp, body, new UTF8Encoding(false));
             if (File.Exists(dias)) File.Copy(dias, Path.Combine(src, "~dias-vorige.json"), true); // vorige versie bewaren
             if (File.Exists(dias)) File.Delete(dias);
             File.Move(tmp, dias);
-            Log("Dia's opgeslagen via de editor" + (tv.Length > 0 ? " voor " + tv : ""));
+            RecordSave(src, dias);
+            Log("Dia's opgeslagen via de editor door " + Who() + (tv.Length > 0 ? " voor " + tv : ""));
             SyncNow = true;
-            Send(s, 200, "application/json", "{\"ok\":true}");
+            Send(s, 200, "application/json", VersionJson(src, dias));
         }
         else if (path == "/api/powerpoints" && method == "GET")
         {

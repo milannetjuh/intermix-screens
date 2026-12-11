@@ -118,6 +118,13 @@
   .times label { display: flex; align-items: center; gap: 8px; color: var(--text); }
   .times input { width: 72px; padding: 5px 8px; text-align: right; font-variant-numeric: tabular-nums; }
 
+  .sched { flex-wrap: wrap; }
+  .sched .hours { display: flex; align-items: center; gap: 6px; flex: none; font-size: 13px; color: var(--muted); }
+  .sched .hours input { width: 92px; padding: 5px 8px; font-variant-numeric: tabular-nums; }
+  .sched .days { display: flex; gap: 4px; width: 100%; }
+  .sched .days button { flex: 1; padding: 5px 0; border-radius: 8px; border: 1px solid var(--line2); background: #fff; font-size: 12px; color: var(--muted); }
+  .sched .days button[aria-pressed=true] { background: var(--tint); border-color: var(--blauw); color: var(--text); font-weight: 600; }
+  .sched.off .hours, .sched.off .days { opacity: .4; pointer-events: none; }
   footer { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 20px; padding: 12px 32px; border-top: 1px solid var(--line); background: #fff; font-size: 13px; color: var(--muted); }
   footer .sp { flex: 1; }
   footer button { border: none; background: none; color: var(--navy); padding: 4px 0; font-size: 13px; }
@@ -213,6 +220,12 @@
         <span><b>Starten na</b><small>Zonder muis of toetsenbord</small></span>
         <span class="stepper"><button type="button" id="waitDown" aria-label="Minder minuten">−</button><span id="waitText"></span><button type="button" id="waitUp" aria-label="Meer minuten">+</button></span>
       </div>
+      <div class="set sched" id="sched">
+        <span><b>Schermtijden</b><small id="schedHelp">Daarbuiten start de tv niet en gaat het scherm uit</small></span>
+        <span class="hours"><input type="time" id="sVan" aria-label="Scherm aan vanaf"> tot <input type="time" id="sTot" aria-label="Scherm aan tot"></span>
+        <span class="days" id="sDays" role="group" aria-label="Dagen"></span>
+      </div>
+      <button type="button" class="set" role="switch" data-bool="SchermAltijd" data-def="nee"><span><b>Scherm altijd aan</b><small>Ook 's avonds en in het weekend</small></span><span class="sw"></span></button>
       <button type="button" class="set" role="switch" data-bool="Nieuws" data-def="ja"><span><b>Live nieuws ophalen</b><small>Elk half uur de koppen van de NOS en Tweakers</small></span><span class="sw"></span></button>
       <button type="button" class="set" role="switch" data-bool="Geluid" data-def="nee"><span><b>Geluid van video's</b><small>Staat meestal uit op kantoor</small></span><span class="sw"></span></button>
       <button type="button" class="set" role="switch" data-bool="NietTijdensVolledigScherm" data-def="ja"><span><b>Niet starten bij volledig scherm</b><small>Als iemand een video kijkt of zijn scherm deelt</small></span><span class="sw"></span></button>
@@ -323,6 +336,7 @@ function render() {
   if (s.presenteert) { title = 'Presenteert ' + (s.presenteertNaam || s.presenteert); sub = 'Blader met de pijltjes of een presenter. Esc op de tv stopt.'; }
   else if (s.speelt) { title = 'Speelt af'; sub = 'Stopt zodra iemand de muis of het toetsenbord gebruikt.'; }
   else if (s.pauze) { title = 'Gepauzeerd'; sub = s.pauze === 'rest van de dag' ? 'De rest van de dag. Morgen start hij weer vanzelf.' : 'Tot ' + s.pauze + '. Daarna start hij weer vanzelf.'; }
+  else if (s.schermUit) { title = 'Buiten de schermtijden'; sub = s.schermUit.replace(/^Scherm uit/, 'Het scherm blijft uit') + '. Nu afspelen kan altijd.'; }
   else { title = 'Wacht'; sub = 'Start na ' + plural(wait, 'minuut', 'minuten') + ' zonder muis of toetsenbord.'; }
   $('status').textContent = title; $('substatus').textContent = sub;
   $('dot').className = 'dot' + (s.speelt || s.presenteert ? ' on' : s.pauze ? ' pause' : '');
@@ -367,6 +381,7 @@ function render() {
   $('waitText').textContent = plural(wait, 'minuut', 'minuten');
   document.querySelectorAll('[data-bool]').forEach(c => c.setAttribute('aria-checked', yes(set[c.dataset.bool] || c.dataset.def) ? 'true' : 'false'));
   document.querySelectorAll('[data-num]').forEach(n => { if (document.activeElement !== n) n.value = set[n.dataset.num] || n.dataset.def; });
+  renderSched(set);
   $('convertRow').hidden = !s.powerpointPc; $('convertNow').hidden = !s.powerpointPc; $('feedBtn').hidden = !s.fotomap;
   $('o-versie').textContent = 'Versie van ' + s.versie;
   $('o-inhoud').textContent = s.inhoud ? 'Dia\'s uit ' + s.inhoud : '';
@@ -455,6 +470,28 @@ document.querySelectorAll('[data-num]').forEach(n => {
   n.onfocus = () => editing++; n.onblur = () => { editing = Math.max(0, editing - 1); };
   n.onchange = () => { if (n.value) save({ [n.dataset.num]: String(Math.round(+n.value)) }); };
 });
+
+// Schermtijden
+const DAYS = [['1', 'ma'], ['2', 'di'], ['3', 'wo'], ['4', 'do'], ['5', 'vr'], ['6', 'za'], ['7', 'zo']];
+DAYS.forEach(([n, l]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.day = n; b.textContent = l; b.setAttribute('aria-pressed', 'false'); $('sDays').append(b); });
+function renderSched(set) {
+  $('sched').classList.toggle('off', yes(set.SchermAltijd || 'nee'));
+  if (document.activeElement !== $('sVan')) $('sVan').value = set.SchermVan || '07:30';
+  if (document.activeElement !== $('sTot')) $('sTot').value = set.SchermTot || '18:00';
+  const days = (set.SchermDagen || '1,2,3,4,5').split(',');
+  $('sDays').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', days.includes(b.dataset.day) ? 'true' : 'false'));
+}
+['sVan', 'sTot'].forEach(id => {
+  const n = $(id);
+  n.onfocus = () => editing++; n.onblur = () => { editing = Math.max(0, editing - 1); };
+  n.onchange = () => { if (n.value) save({ [id === 'sVan' ? 'SchermVan' : 'SchermTot']: n.value }); };
+});
+$('sDays').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+  const v = [...$('sDays').querySelectorAll('button[aria-pressed=true]')].map(x => x.dataset.day).join(',');
+  save({ SchermDagen: v });
+};
 
 load(); setInterval(load, 2500);
 </script>

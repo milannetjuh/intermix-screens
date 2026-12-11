@@ -17,7 +17,7 @@ IntermixTV staat als Intermix-icoon in het systeemvak, rechtsonder naast de klok
   - **Bezoeker welkom heten**: typ een naam en je ziet meteen het welkomstscherm. Het komt als eerste dia in beeld en verdwijnt aan het eind van de dag vanzelf.
   - **Presenteren**: de presentaties die je in de editor hebt gemaakt en de PowerPoints. Klik **Presenteren**; op de tv blader je met de pijltjes, Page Up/Page Down of een presenter (klikker). **Esc** stopt.
   - **Wat speelt deze tv**: alle dia's, alleen bepaalde mappen, één PowerPoint of één video of afbeelding.
-  - Daaronder: na hoeveel minuten de tv start, live nieuws, geluid, niet starten bij volledig scherm, wachtwoord bij stoppen, automatisch bijwerken en (onder **Hoe lang dia's in beeld blijven**) de tijden.
+  - Daaronder: na hoeveel minuten de tv start, de **schermtijden** (standaard werkdagen 07:30 tot 18:00) of **Scherm altijd aan**, live nieuws, geluid, niet starten bij volledig scherm, wachtwoord bij stoppen, automatisch bijwerken en (onder **Hoe lang dia's in beeld blijven**) de tijden.
   - Onderaan de versie, waar de dia's vandaan komen en knoppen voor **Webpagina's voorbereiden**, de map en het logboek.
   Zonder Edge opent het oude instellingenvenster.
 - **Rechtsklik** op het icoon voor een snelmenu met dezelfde acties, **Stoppen** en **Afsluiten**.
@@ -36,6 +36,14 @@ Klik op het Intermix-icoon naast de klok en kies **Dia's bewerken**. Er opent ee
 - rechts drie tabbladen: **Inhoud** (de tekst en bestanden), **Stijl** (merk en uitvoering) en **Wanneer en waar** (periode, tv's, map, aan of uit).
 
 Bovenaan zet **Op de tv zetten** (of Ctrl+S) alles binnen een minuut op de tv's. Ernaast staat of er nog wijzigingen zijn die nog niet op de tv staan.
+
+- **Ongedaan maken** (of Ctrl+Z buiten een tekstveld) draait je laatste wijzigingen terug, stap voor stap, zolang de editor open is.
+- **Geschiedenis** toont elke keer dat iemand op de tv zette, met wie en wanneer (de laatste 200 keer). **Terugzetten** zet een oude versie klaar in de editor; klik daarna zelf **Op de tv zetten**. De versies staan in de verborgen map `~geschiedenis` in de bronmap.
+- **Met meerdere mensen tegelijk.** Zet iemand anders dia's op de tv terwijl jij de editor open hebt, dan laadt de editor de nieuwe versie vanzelf (als jij niets veranderd had) of meldt bovenaan dat iemand anders ook net opsloeg. Klik je dan **Op de tv zetten**, dan vraagt de editor eerst of je hun versie wilt laden of de jouwe op de tv wilt zetten. Er gaat dus nooit stilletjes werk verloren.
+
+### De editor op een pc van marketing
+
+Op pc's waar alleen dia's gemaakt worden: dubbelklik in `IntermixTV-programma` op de NAS op **`installeer-editor.cmd`**. Dat zet het icoon naast de klok en **Intermix TV dia's bewerken** op het bureaublad en in het Startmenu. Er speelt geen diavoorstelling en de pc vergrendelt niet (`Rol=editor` in de ini). Updates komen net als op de tv's vanzelf binnen.
 
 **Oude editor.** De editor zoals hij was staat nog bovenaan rechts onder **Oude editor** (`editor-oud.html`). Hij werkt met dezelfde dia's en laat de nieuwe stijlen staan. In git is de laatste versie ervan gemarkeerd als `editor-v1`.
 
@@ -121,6 +129,25 @@ Staat aan (`Vergrendelen=ja`). Stopt de presentatie omdat iemand de muis of het 
 - Een vergrendelde pc speelt niets: Windows laat op het vergrendelscherm geen programma's zien. De tv speelt weer zodra iemand inlogt en de pc daarna de wachttijd niet gebruikt.
 - Bij een tv-pc die alleen dia's toont (met automatisch aanmelden) betekent dat: na een aanraking staat het aanmeldscherm in beeld tot iemand het wachtwoord typt. Zet het daar uit als dat niet de bedoeling is.
 
+### Schermtijden
+
+Buiten de schermtijden (standaard maandag tot en met vrijdag, 07:30 tot 18:00) start de tv niet en zet de pc het scherm uit zodra hij de wachttijd niet gebruikt is. Een presentatie die nog speelt stopt aan het eind van de schermtijd; presenteren en **Nu afspelen** gaan gewoon door. 's Ochtends gaat het scherm weer aan en start de diavoorstelling na de wachttijd.
+
+- Stel de tijden en dagen in bij **Schermtijden** in de instellingen, of zet **Scherm altijd aan** aan (`SchermVan=`, `SchermTot=`, `SchermDagen=1,2,3,4,5`, `SchermAltijd=` in de ini; 1 is maandag, 7 is zondag). Over middernacht kan ook, bijvoorbeeld 18:00 tot 02:00.
+- Raakt iemand de pc aan terwijl het scherm uit staat en staat **Wachtwoord bij stoppen** aan, dan vergrendelt de pc.
+- Veel tv's gaan na een tijd zonder beeld zelf in stand-by. Gaat een LG-tv 's ochtends niet vanzelf aan, zet dan op de tv zelf een aan/uit-timer (in het menu van de tv onder de tijd- of timerinstellingen) op dezelfde tijden.
+
+### De map met dia's verhuizen
+
+Verhuist de map `Intermix TV` naar een andere plek, dan hoef je niet langs de tv's:
+
+1. Open de oude `IntermixTV-programma` en start daar `verhuis.cmd "\\nieuwe\plek\Intermix TV"` (in een opdrachtprompt).
+2. Dat kopieert alles naar de nieuwe map en zet in de oude map een briefje `VERHUISD.txt` met het nieuwe adres. Elke tv en editor-pc leest dat binnen een paar minuten en kijkt voortaan in de nieuwe map, ook voor updates. Het logboek meldt *Map verhuisd*.
+3. Pas op je eigen pc `PubliceerNaar=` en `SpiegelNaar=` aan.
+4. Laat de oude map (met het briefje) staan tot alle tv's in hun logboek *Map verhuisd* hebben, en ruim hem daarna op.
+
+Kopieer zo'n map dus, en verplaats hem niet: met de oude map verdwijnt ook het briefje.
+
 ### Twee mappen gelijk houden
 
 Met `SpiegelNaar=` in IntermixTV.ini kopieert die pc elke minuut alle dia's en bestanden (ook `Per tv`) uit de Bron-map naar een tweede map. Dat werkt in één richting: bewerk alleen de Bron-map, want wijzigingen in de spiegelmap worden overschreven. Zet dit op één pc, bijvoorbeeld die van marketing; tv-pc's krijgen het nooit mee.
@@ -172,6 +199,19 @@ Gebruikt de C#-compiler die standaard in Windows zit en maakt `IntermixTV.exe`.
 De instellingen in die map zijn al goed voor een tv-pc (NAS als bron, PowerPoint niet omzetten, 5 minuten wachttijd). `publiceer.cmd` zet ze daar neer.
 
 Weghalen: `verwijder.cmd`.
+
+### Checklist nieuwe tv
+
+1. `installeer.cmd` (zie hierboven). In de instellingen staat bovenaan de naam van de pc; die gebruik je onder **Wanneer en waar** om dia's alleen op deze tv te zetten.
+2. **Automatisch aanmelden** instellen (zie hieronder), zodat de tv na een stroomstoring of update vanzelf weer speelt.
+3. **Wachtwoord bij stoppen**: aan als er mensen aan de pc komen, uit als de tv alleen dia's toont.
+4. **Schermtijden** kiezen en op de tv zelf de aan/uit-timer op dezelfde tijden zetten.
+5. Heeft deze tv webpagina's, klik dan **Webpagina's voorbereiden** en meld je aan of accepteer de cookies.
+6. Test: **Nu afspelen**, dan de muis bewegen. Kijk in `IntermixTV-programma\logboeken\<pc-naam>.txt` of de pc meldt.
+
+### Wachthond
+
+Een tv-pc stelt bij het starten zelf een geplande taak *IntermixTV wachthond* in (zonder beheerdersrechten). Die kijkt elke 5 minuten of Intermix TV nog draait: is het gestopt of gecrasht, dan start hij het opnieuw; reageert het al een kwartier niet, dan wordt het herstart. Is Intermix TV bewust afgesloten via **Afsluiten**, dan laat de wachthond het met rust tot de pc opnieuw opstart. Een vastgelopen speler (Edge) wordt na een halve minuut ook opnieuw gestart. `verwijder.cmd` haalt de taak weg.
 
 ## Spelen zonder dat iemand zich aanmeldt
 
