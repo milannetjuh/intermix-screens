@@ -106,6 +106,28 @@ static partial class IntermixTV
 
     static bool Presenting { get { return Get("Presenteren", "").Length > 0; } }
 
+    // Naam van een map uit de dia's van deze tv, of null als hij er niet is
+    static string FolderName(string id)
+    {
+        try
+        {
+            string t = File.ReadAllText(Path.Combine(MediaDir, SlidesFile), Encoding.UTF8);
+            Match m = Regex.Match(t, "\\{[^{}]*\"id\"\\s*:\\s*\"" + Regex.Escape(id) + "\"[^{}]*\\}");
+            if (!m.Success) return null;
+            Match n = Regex.Match(m.Value, "\"naam\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"");
+            return n.Success ? Regex.Unescape(n.Groups[1].Value) : id;
+        }
+        catch { return null; }
+    }
+
+    // Wat er gepresenteerd wordt, leesbaar: de naam van de PowerPoint of van de map
+    static string PresentingName()
+    {
+        string p = Get("Presenteren", "");
+        if (!p.StartsWith("map:")) return p;
+        return FolderName(p.Substring(4)) ?? p.Substring(4);
+    }
+
     static void StartPresenting(string deck)
     {
         SetIni("Presenteren", deck);
@@ -369,9 +391,10 @@ static partial class IntermixTV
         StringBuilder sb = new StringBuilder("{");
         Action<string, string> add = (k, v) => sb.Append((sb.Length > 1 ? "," : "") + JsString(k) + ":" + v);
         add("tv", JsString(Environment.MachineName));
-        add("status", JsString(Presenting ? "Presenteert " + Get("Presenteren", "") : StatusText()));
+        add("status", JsString(Presenting ? "Presenteert " + PresentingName() : StatusText()));
         add("speelt", Playing ? "true" : "false");
         add("presenteert", JsString(Get("Presenteren", "")));
+        add("presenteertNaam", JsString(PresentingName()));
         DateTime p = PausedUntil();
         add("pauze", JsString(p > DateTime.Now ? (p >= DateTime.Today.AddDays(1) ? "rest van de dag" : p.ToString("HH:mm")) : ""));
         add("bezoeker", JsString(Get("Bezoeker", "")));
@@ -418,7 +441,8 @@ static partial class IntermixTV
             case "hervat": Resume(); return "";
             case "bezoeker": SetVisitor(arg); return "";
             case "presenteer":
-                if (!PowerPoints(MediaDir).ContainsKey(arg)) return "Deze PowerPoint staat (nog) niet op deze tv.";
+                if (arg.StartsWith("map:")) { if (FolderName(arg.Substring(4)) == null) return "Deze presentatie staat (nog) niet op deze tv."; }
+                else if (!PowerPoints(MediaDir).ContainsKey(arg)) return "Deze PowerPoint staat (nog) niet op deze tv.";
                 StartPresenting(arg); return "";
             case "presenteerstop": StopPresenting(); return "";
             case "logboek": OpenPath(LogPath); return "";
@@ -471,6 +495,6 @@ static partial class IntermixTV
         Log("Instellingen geopend: " + url);
         if (edge == null) { OpenPath(url); return; }
         string profile = Path.Combine(Dir, "edge-editor");
-        Process.Start(new ProcessStartInfo(edge, "--app=\"" + url + "\" --window-size=1180,860 --no-first-run --user-data-dir=\"" + profile + "\"") { UseShellExecute = false, WorkingDirectory = Dir });
+        Process.Start(new ProcessStartInfo(edge, "--app=\"" + url + "\" --window-size=1440,940 --no-first-run --user-data-dir=\"" + profile + "\"") { UseShellExecute = false, WorkingDirectory = Dir });
     }
 }

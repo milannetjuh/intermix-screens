@@ -12,12 +12,13 @@ Speelt de TV-presentatie van marketing af op de pc achter elke tv, als een soort
 
 IntermixTV staat als Intermix-icoon in het systeemvak, rechtsonder naast de klok (eventueel achter het pijltje ^).
 
-- **Klik** op het icoon voor de instellingen. Die openen in een venster in dezelfde stijl als de editor, met bovenin wat de tv nu doet en de knoppen **Nu afspelen**, **Stoppen** en **Dia's bewerken**. Daaronder vijf tabbladen:
-  - **Nu**: even pauzeren (30 minuten, 1 uur, 2 uur of de rest van de dag) en een bezoeker welkom heten. Het welkomstscherm komt als eerste dia in beeld en verdwijnt aan het eind van de dag vanzelf.
-  - **Wat speelt er**: wat deze tv speelt als niemand de pc gebruikt: alle dia's, alleen bepaalde mappen, één PowerPoint of één video of afbeelding. Hier zet je ook het live nieuws aan of uit.
-  - **PowerPoint**: kies een PowerPoint en klik **Presenteren**. Op de tv blader je met de pijltjes, Page Up/Page Down of een presenter (klikker). **Esc** stopt.
-  - **Tijden en geluid**: na hoeveel minuten de tv start, hoe lang foto's, PowerPoint-dia's en het welkomstscherm in beeld blijven, geluid, niet starten bij volledig scherm en automatisch bijwerken.
-  - **Over deze tv**: de naam van de tv, waar de dia's vandaan komen, de versie, en knoppen voor de map en het logboek.
+- **Klik** op het icoon voor de instellingen. Alles staat op één pagina en wordt meteen bewaard:
+  - **Nu op deze tv**: een kleine tv met de diavoorstelling van deze tv, wat hij nu doet en de knop **Nu afspelen** of **Stoppen**. Daaronder even pauzeren (30 minuten, 1 uur, 2 uur of de rest van de dag).
+  - **Bezoeker welkom heten**: typ een naam en je ziet meteen het welkomstscherm. Het komt als eerste dia in beeld en verdwijnt aan het eind van de dag vanzelf.
+  - **Presenteren**: de presentaties die je in de editor hebt gemaakt en de PowerPoints. Klik **Presenteren**; op de tv blader je met de pijltjes, Page Up/Page Down of een presenter (klikker). **Esc** stopt.
+  - **Wat speelt deze tv**: alle dia's, alleen bepaalde mappen, één PowerPoint of één video of afbeelding.
+  - Daaronder: na hoeveel minuten de tv start, live nieuws, geluid, niet starten bij volledig scherm, automatisch bijwerken en (onder **Hoe lang dia's in beeld blijven**) de tijden.
+  - Onderaan de versie, waar de dia's vandaan komen en knoppen voor de map en het logboek.
   Zonder Edge opent het oude instellingenvenster.
 - **Rechtsklik** op het icoon voor een snelmenu met dezelfde acties, **Stoppen** en **Afsluiten**.
 - **Bladeren tijdens de presentatie.** Met de pijltjes, Page Up/Page Down of een presenter ga je naar de vorige of volgende dia zonder dat de presentatie stopt. Daarna wacht de tv 2 minuten voor hij vanzelf verdergaat. Andere toetsen en de muis stoppen de presentatie zoals altijd.
@@ -98,6 +99,12 @@ Elke tv maakt bij de eerste start zelf een map aan: `Per tv\<pc-naam>` in de map
 Met `SpiegelNaar=` in IntermixTV.ini kopieert die pc elke minuut alle dia's en bestanden (ook `Per tv`) uit de Bron-map naar een tweede map. Dat werkt in één richting: bewerk alleen de Bron-map, want wijzigingen in de spiegelmap worden overschreven. Zet dit op één pc, bijvoorbeeld die van marketing; tv-pc's krijgen het nooit mee.
 
 Met `PubliceerNaar=` publiceert `publiceer.cmd` het programma naar meerdere mappen tegelijk (gescheiden door `|`).
+
+### Presentaties maken in de editor
+
+Kies in de editor onder **Nieuwe dia** voor **Nieuwe presentatie maken**. Dat is een map die niet vanzelf op de tv komt. Zet er dia's in met **Nieuwe dia**, uit dezelfde sjablonen en in elk merk. Een bestaande map maak je een presentatie onder **Hoe deze map speelt**: *Alleen om te presenteren*.
+
+Presenteren doe je in de instellingen van de tv, onder **Presenteren**. De tv toont dan alle dia's uit de map die aan staan, op volgorde, en wacht op de pijltjes of de presenter. Wil je een presentatie toch als diavoorstelling laten lopen, kies hem dan bij **Alleen bepaalde mappen**.
 
 ### PowerPoint
 

@@ -68,6 +68,8 @@
   #addbtn { width: 100%; background: var(--petrol); color: #fff; border: none; border-radius: 12px; padding: 13px; font-weight: 600; font-size: 15px;
             display: flex; align-items: center; justify-content: center; gap: 10px; }
   #addbtn:hover { background: #0b3a44; }
+  #newpres { width: 100%; margin-top: 8px; border: none; background: none; color: var(--navy, #265566); font-size: 13px; padding: 4px; }
+  #newpres:hover { color: var(--petrol); text-decoration: underline; }
 
   /* Voorbeeld */
   main { overflow: auto; padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -175,7 +177,7 @@
 <aside>
   <div class="head"><b>Afspeellijst</b><span id="count"></span><button id="newfolder" type="button">Nieuwe map</button></div>
   <ul id="list"></ul>
-  <div class="addwrap"><button id="addbtn" type="button"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="#00AEC7" stroke-width="2"/></svg>Nieuwe dia</button></div>
+  <div class="addwrap"><button id="addbtn" type="button"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="#00AEC7" stroke-width="2"/></svg>Nieuwe dia</button><button id="newpres" type="button" class="quiet">Nieuwe presentatie maken</button></div>
 </aside>
 
 <main>
@@ -299,6 +301,7 @@ function status(s, m) {
   const tv = s.tvs && s.tvs.length ? ' · ' + s.tvs.join(', ') : '';
   if (m && m.aan === false) return { t: 'Map staat uit', c: '' };
   if (s.aan === false) return { t: 'Uit', c: '' };
+  if (m && m.presentatie) return { t: 'Alleen bij presenteren', c: 'plan' };
   const now = new Date();
   if (IX.visible(s, now)) {
     if (s.type === 'feestdag') return { t: 'Vlak voor feestdagen' + tv, c: 'on' };
@@ -348,6 +351,12 @@ function normalize(d) {
   d.dias.forEach(x => { if (!x.map) x.map = d.mappen[0].id; });
   d.versie = 2; return d;
 }
+$('newpres').onclick = () => {
+  const naam = prompt('Naam van de presentatie', 'Nieuwe presentatie'); if (!naam || !naam.trim()) return;
+  const m = { id: newId(), naam: naam.trim(), presentatie: true }; doc.mappen.push(m);
+  setDirty(true); selectFolder(m.id);
+  toast('Voeg er nu dia\'s aan toe met Nieuwe dia');
+};
 $('newfolder').onclick = () => {
   const used = doc.mappen.map(m => m.naam.toLowerCase());
   const idea = FOLDER_IDEAS.find(n => used.indexOf(n.toLowerCase()) < 0) || 'Nieuwe map';
@@ -373,6 +382,7 @@ function renderList() {
     const extra = [items.length + (items.length === 1 ? ' dia' : ' dia\'s')];
     if (m.palet && IX.palettes[m.palet] && m.palet !== 'intermix') extra.push(IX.palettes[m.palet].naam);
     if (m.tvs && m.tvs.length) extra.push(m.tvs.join(', '));
+    if (m.presentatie) extra.push('presentatie');
     if (m.aan === false) extra.push('uit');
     li.querySelector('.fk').textContent = '· ' + extra.join(' · ');
     li.title = 'Map ' + m.naam + ': klik voor de instellingen van de hele map';
@@ -814,6 +824,7 @@ function sentence(s) {
   const m = folder(folderOf(s));
   if (m && m.aan === false) return 'De map ' + m.naam + ' staat uit, dus deze dia komt nergens in beeld.';
   if (s.aan === false) return 'Deze dia staat uit en komt nergens in beeld.';
+  if (m && m.presentatie) return 'Deze dia hoort bij de presentatie ' + m.naam + '. Hij komt alleen in beeld als je die presenteert, via de instellingen van een tv.';
   let when = 'altijd';
   if (s.type === 'verjaardag' && s.datum) when = s.jaarlijks === false ? 'op ' + fmt(s.datum) : 'elk jaar op ' + fmt(s.datum);
   else if (s.van && s.tot) when = 'van ' + fmt(s.van) + ' tot en met ' + fmt(s.tot);
@@ -850,6 +861,14 @@ function renderFolderForm(f, foot, m) {
   const nf = field('Naam van de map', nm); nf.querySelector('label').htmlFor = 'f-naam'; f.append(nf);
   const st = document.createElement('div'); st.style.margin = '18px 0'; f.append(st);
   renderStyle(st, m, true);
+  sec(f, 'Hoe deze map speelt');
+  const po = document.createElement('div'); po.className = 'opts';
+  po.append(optButton('In de diavoorstelling', !m.presentatie, () => { delete m.presentatie; changed(); renderForm(); }),
+            optButton('Alleen om te presenteren', !!m.presentatie, () => { m.presentatie = true; changed(); renderForm(); }));
+  f.append(po);
+  hint(f, m.presentatie
+    ? 'Deze dia\'s komen niet vanzelf op de tv. Open de instellingen van een tv en klik bij Presenteren op deze map; daarna blader je met de pijltjes of een presenter.'
+    : 'De tv speelt deze dia\'s vanzelf, map voor map.');
   sec(f, 'Hele map tonen op');
   tvChoice(f, m);
   const b = document.createElement('button'); b.type = 'button'; b.className = 'wide'; b.style.marginTop = '18px';
@@ -898,10 +917,12 @@ function preview() {
   IX.all = doc.dias;
   IX.inherit(doc);
   if (all) list = IX.arrange(doc, '').filter(x => IX.visible(x));
-  else if (selFolder) list = IX.arrange({ mappen: doc.mappen.filter(m => m.id === selFolder).map(m => Object.assign({}, m, { aan: true, tvs: [] })), dias: doc.dias.filter(x => folderOf(x) === selFolder) }, '').filter(x => IX.visible(x));
+  else if (selFolder) list = IX.arrange({ mappen: doc.mappen.filter(m => m.id === selFolder).map(m => Object.assign({}, m, { aan: true, tvs: [], presentatie: false })), dias: doc.dias.filter(x => folderOf(x) === selFolder) }, '').filter(x => IX.visible(x));
   else list = doc.dias[sel] ? (doc.dias[sel].type === 'powerpoint' ? IX.expandPP(doc.dias[sel]) : [doc.dias[sel]]) : [];
   if (selFolder) IX.inherit(doc);   // de kopie van de map hierboven mag de echte stijl niet overschrijven
-  $('mode').textContent = all ? 'Zo ziet het er nu op de tv uit (' + list.length + ' dia\'s)' : selFolder ? 'Alle dia\'s in deze map die nu in beeld zijn (' + list.length + ')' : 'Zo staat deze dia op de tv';
+  const fm = selFolder && folder(selFolder);
+  if (fm && fm.presentatie) list = IX.presentation(doc, selFolder);
+  $('mode').textContent = all ? 'Zo ziet het er nu op de tv uit (' + list.length + ' dia\'s)' : fm && fm.presentatie ? 'De presentatie, zoals hij bij het presenteren speelt (' + list.length + ' dia\'s)' : selFolder ? 'Alle dia\'s in deze map die nu in beeld zijn (' + list.length + ')' : 'Zo staat deze dia op de tv';
   $('playall').textContent = all ? 'Alleen deze dia' : 'Alles afspelen';
   if (!list.length) { player = null; return; }
   player = IX.play(stage, list, { loopSingle: true, onSlide: all ? (i, s) => { const k = doc.dias.indexOf(s._pp || s); if (k >= 0 && k !== sel) { sel = k; selFolder = null; renderList(); renderPanel(); } } : null });

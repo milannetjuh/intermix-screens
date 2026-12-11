@@ -5,273 +5,240 @@
 <title>Intermix TV – instellingen</title>
 <style>
   :root { --petrol: #06272E; --blauw: #00AEC7; --navy: #265566; --oranje: #FE931F;
-          --bg: #F6F6F6; --line: rgba(6,39,46,.1); --text: #06272E; --muted: #5d6f73; }
+          --bg: #F6F6F6; --line: rgba(6,39,46,.1); --line2: rgba(6,39,46,.18); --text: #06272E; --muted: #5d6f73; --tint: #E6F7FA; }
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; }
-  body { font: 14px/1.5 "Segoe UI", Arial, sans-serif; color: var(--text); background: var(--bg); }
-  header { background: var(--petrol); color: #fff; display: flex; align-items: center; gap: 16px; padding: 0 32px; height: 64px; }
-  header img { height: 26px; }
-  header h1 { font-size: 16px; font-weight: 500; margin: 0; opacity: .85; }
-  header .sp { flex: 1; }
-  header .tv { font-size: 13px; color: rgba(255,255,255,.7); }
-
-  .hero { background: var(--petrol); color: #fff; padding: 8px 32px 28px; display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; }
-  .hero .lbl { font-size: 13px; color: rgba(255,255,255,.6); }
-  .hero .st { font-size: 26px; font-weight: 600; margin-top: 2px; display: flex; align-items: center; gap: 12px; }
-  .dot { width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,.3); flex: none; }
-  .dot.on { background: var(--blauw); box-shadow: 0 0 0 4px rgba(0,174,199,.25); }
-  .dot.pause { background: var(--oranje); }
-  .hero .sub { font-size: 13px; color: rgba(255,255,255,.7); margin-top: 4px; }
-  .hero .acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-
-  button, .btn { font: inherit; border: 1px solid var(--line); background: #fff; color: var(--text); border-radius: 999px; padding: 8px 18px; cursor: pointer; }
-  button:hover { border-color: rgba(6,39,46,.3); }
-  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--blauw); outline-offset: 1px; }
-  button.primary { background: var(--blauw); border-color: var(--blauw); color: var(--petrol); font-weight: 600; }
-  button.primary:hover { background: #22bfd5; }
-  .hero button { background: transparent; color: #fff; border-color: rgba(255,255,255,.3); }
-  .hero button.primary { background: var(--blauw); color: var(--petrol); border-color: var(--blauw); }
-  .hero button:hover { border-color: rgba(255,255,255,.6); }
+  body { font: 14px/1.45 "Work Sans", "Segoe UI", Arial, sans-serif; color: var(--text); background: var(--bg); display: flex; flex-direction: column; min-height: 100vh; }
+  button { font: inherit; cursor: pointer; color: inherit; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--blauw); outline-offset: 2px; }
   button:disabled { opacity: .45; cursor: default; }
+  input[type=text], input[type=number], select { font: inherit; color: var(--text); padding: 8px 12px; border: 1px solid var(--line2); border-radius: 8px; background: #fff; }
 
-  nav { display: flex; gap: 4px; padding: 0 32px; background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 2; }
-  nav button { border: none; border-radius: 0; background: none; padding: 14px 14px 12px; color: var(--muted); border-bottom: 2px solid transparent; }
-  nav button:hover { color: var(--text); }
-  nav button.on { color: var(--text); border-bottom-color: var(--blauw); font-weight: 600; }
+  header { height: 64px; flex: none; background: var(--petrol); color: #fff; display: flex; align-items: center; gap: 20px; padding: 0 32px; }
+  header img { height: 24px; }
+  header h1 { margin: 0; font-size: 16px; font-weight: 500; color: rgba(255,255,255,.8); }
+  header .tv { font-size: 13px; color: rgba(255,255,255,.65); border: 1px solid rgba(255,255,255,.2); border-radius: 6px; padding: 3px 8px; }
+  header .sp { flex: 1; }
+  header .saved { font-size: 13px; color: rgba(255,255,255,.6); }
+  header button { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; padding: 8px 18px; }
+  header button:hover { border-color: rgba(255,255,255,.6); }
 
-  main { max-width: 880px; padding: 28px 32px 60px; }
-  section { display: none; }
-  section.on { display: block; }
-  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 20px 24px; margin-bottom: 16px; }
-  .card h2 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
-  .card > p.help { color: var(--muted); margin: 0 0 16px; font-size: 13px; }
-  .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .row + .row { margin-top: 10px; }
-  input[type=text], input[type=number], select { font: inherit; padding: 7px 10px; border: 1px solid rgba(6,39,46,.18); border-radius: 8px; background: #fff; color: var(--text); }
-  input[type=number] { width: 84px; }
-  input[type=text] { flex: 1; min-width: 220px; }
+  .wrap { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 24px; padding: 24px 32px; align-items: start; }
+  .col { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: stretch; }
+  @media (max-width: 1180px) { .wrap { grid-template-columns: 1fr; } }
+  @media (max-width: 860px) { .two { grid-template-columns: 1fr; } .now { grid-template-columns: 1fr !important; } }
 
-  /* Keuzes als kaarten */
-  .choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-  .choice { border: 1px solid rgba(6,39,46,.16); border-radius: 12px; padding: 14px 16px; cursor: pointer; display: grid; grid-template-columns: 20px 1fr; gap: 10px; align-items: start; background: #fff; }
-  .choice:hover { border-color: rgba(6,39,46,.35); }
-  .choice.on { border-color: var(--blauw); background: #E6F7FA; }
-  .choice input { margin: 3px 0 0; accent-color: var(--blauw); }
-  .choice b { display: block; font-weight: 600; }
-  .choice span { color: var(--muted); font-size: 13px; }
-  .sub { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
-  .sub[hidden] { display: none; }
-  .checks { display: flex; flex-wrap: wrap; gap: 8px 18px; }
-  label.ck { display: flex; align-items: center; gap: 8px; cursor: pointer; }
-  label.ck input { accent-color: var(--blauw); width: 16px; height: 16px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .card h2 { margin: 0; font-size: 16px; font-weight: 600; }
+  .card .help { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
 
-  /* Instelling met uitleg */
-  .set { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); }
-  .set:first-of-type { border-top: none; padding-top: 4px; }
-  .set .t { font-weight: 500; }
-  .set .d { color: var(--muted); font-size: 13px; }
-  .set .v { display: flex; align-items: center; gap: 8px; color: var(--muted); }
-  .switch { position: relative; width: 42px; height: 24px; flex: none; }
-  .switch input { opacity: 0; width: 100%; height: 100%; margin: 0; position: absolute; cursor: pointer; z-index: 1; }
-  .switch i { position: absolute; inset: 0; border-radius: 99px; background: #cfd8da; transition: background .15s; }
-  .switch i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
-  .switch input:checked + i { background: var(--blauw); }
-  .switch input:checked + i::after { transform: translateX(18px); }
-  .switch input:focus-visible + i { outline: 2px solid var(--blauw); outline-offset: 2px; }
+  .pill { border-radius: 999px; padding: 9px 18px; border: 1px solid var(--line2); background: #fff; }
+  .pill:hover { border-color: rgba(6,39,46,.35); }
+  .pill.primary { background: var(--blauw); border-color: var(--blauw); color: var(--petrol); font-weight: 600; }
+  .pill.primary:hover { background: #22bfd5; }
+  .pill.dark { background: var(--petrol); border-color: var(--petrol); color: #fff; font-weight: 600; }
+  .pill.small { padding: 6px 14px; font-size: 13px; flex: none; }
+  .chip { border-radius: 999px; padding: 6px 14px; font-size: 13px; border: 1px solid var(--line2); background: #fff; }
+  .chip:hover { border-color: rgba(6,39,46,.35); }
+  .chip.on { background: var(--tint); border-color: var(--blauw); }
 
-  /* PowerPoints */
-  .decks { display: grid; gap: 8px; }
-  .deck { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; }
-  .deck .n { font-weight: 500; }
-  .deck .k { color: var(--muted); font-size: 13px; }
-  .deck.live { border-color: var(--blauw); background: #E6F7FA; }
-  .keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; align-items: center; font-size: 13px; }
-  kbd { font: 12px "Segoe UI", Arial, sans-serif; border: 1px solid rgba(6,39,46,.2); border-bottom-width: 2px; border-radius: 6px; padding: 1px 7px; background: #fff; white-space: nowrap; }
-  .empty { color: var(--muted); font-size: 13px; padding: 4px 0; }
+  /* Nu op deze tv */
+  .now { display: grid; grid-template-columns: minmax(280px, 420px) minmax(0, 1fr); gap: 28px; align-items: center; }
+  .tvframe { position: relative; border: 6px solid #1D1D1B; border-radius: 10px; background: #1D2B2E; }
+  #screen, #welcome { width: 100%; aspect-ratio: 16 / 9; display: block; }
+  .tvframe .ix-stage { border-radius: 4px; }
+  .tvframe .veil { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px;
+                   background: rgba(13,29,32,.72); color: rgba(255,255,255,.85); font-size: 13px; border-radius: 4px; }
+  .tvframe .veil[hidden] { display: none; }
+  .lbl { font-size: 13px; color: var(--muted); }
+  .st { display: flex; align-items: center; gap: 12px; margin-top: 4px; font-size: 26px; font-weight: 600; line-height: 1.2; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: #B9C7CA; flex: none; }
+  .dot.on { background: var(--blauw); box-shadow: 0 0 0 4px rgba(0,174,199,.2); }
+  .dot.pause { background: var(--oranje); }
+  .sub { font-size: 14px; color: var(--muted); margin-top: 4px; }
+  .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+  .acts [hidden] { display: none; }
+  .pauses { border-top: 1px solid var(--line); padding-top: 16px; }
+  .pauses .row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
 
-  dl { display: grid; grid-template-columns: 160px 1fr; gap: 8px 16px; margin: 0; }
-  dt { color: var(--muted); }
-  dd { margin: 0; word-break: break-all; }
-  .links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  /* Bezoeker */
+  .mini { border-radius: 10px; overflow: hidden; background: var(--petrol); }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row input[type=text] { flex: 1; min-width: 0; }
 
-  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--petrol); color: #fff; padding: 10px 18px; border-radius: 999px;
-           opacity: 0; transition: opacity .3s; pointer-events: none; }
+  /* Presenteren */
+  .decks { display: flex; flex-direction: column; gap: 8px; }
+  .deck { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); }
+  .deck.live { border-color: var(--blauw); background: var(--tint); }
+  .deck .th { flex: none; width: 48px; height: 27px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(6,39,46,.15); background: #fff center / cover no-repeat; position: relative; }
+  .deck .th.map { background: var(--petrol); }
+  .deck .th.map::after { content: ""; position: absolute; left: 6px; top: 8px; width: 20px; height: 3px; border-radius: 2px; background: #fff; box-shadow: 0 6px 0 -1px var(--oranje); }
+  .deck .n { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .deck .k { font-size: 12px; color: var(--muted); }
+  .deck > span { flex: 1; min-width: 0; }
+  .group { font-size: 12px; color: var(--muted); margin: 4px 0 -2px; }
+  .keys { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: auto; padding-top: 4px; }
+  kbd { font: 11px "Work Sans", "Segoe UI", sans-serif; border: 1px solid rgba(6,39,46,.2); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; background: #fff; color: var(--text); }
+  .empty { font-size: 13px; color: var(--muted); margin: 0; }
+
+  /* Wat speelt deze tv */
+  .modes { display: flex; flex-direction: column; gap: 6px; }
+  .mode { display: flex; align-items: center; gap: 14px; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; width: 100%; text-align: left; }
+  .mode:hover { border-color: rgba(6,39,46,.3); }
+  .mode.on { background: var(--tint); border-color: var(--blauw); }
+  .mode .r { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid rgba(6,39,46,.35); display: flex; align-items: center; justify-content: center; }
+  .mode.on .r { border-color: var(--blauw); }
+  .mode.on .r::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--blauw); }
+  .mode b { display: block; font-weight: 500; }
+  .mode small { display: block; font-size: 12px; color: var(--muted); }
+  .opts { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 0 6px 42px; }
+  .opts select { flex: 1; min-width: 0; }
+
+  /* Gedrag */
+  .set { display: flex; align-items: center; gap: 16px; padding: 11px 0; border: 0; border-bottom: 1px solid rgba(6,39,46,.08); width: 100%; background: none; text-align: left; }
+  .set[hidden] { display: none; }
+  .set > span:first-child { flex: 1; min-width: 0; }
+  .set b { display: block; font-weight: 500; }
+  .set small { display: block; font-size: 12px; color: var(--muted); }
+  .card.list { padding: 6px 24px; gap: 0; }
+  .stepper { display: flex; align-items: center; border: 1px solid var(--line2); border-radius: 8px; overflow: hidden; flex: none; }
+  .stepper button { border: none; background: #fff; width: 32px; height: 32px; font-size: 16px; color: var(--navy); }
+  .stepper button:hover { background: var(--bg); }
+  .stepper span { min-width: 84px; text-align: center; font-variant-numeric: tabular-nums; }
+  .sw { flex: none; position: relative; width: 40px; height: 24px; border-radius: 999px; background: #CFD8DA; transition: background .15s; }
+  .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(6,39,46,.25); transition: transform .15s; }
+  .set[aria-checked=true] .sw { background: var(--blauw); }
+  .set[aria-checked=true] .sw::after { transform: translateX(16px); }
+  .more { display: flex; align-items: center; justify-content: space-between; padding: 11px 0; border: none; background: none; color: var(--navy); width: 100%; }
+  .more i { font-style: normal; display: inline-block; transform: rotate(90deg); transition: transform .15s; }
+  .more[aria-expanded=true] i { transform: rotate(270deg); }
+  .times { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; align-items: center; font-size: 13px; color: var(--muted); padding-bottom: 12px; }
+  .times[hidden] { display: none; }
+  .times label { display: flex; align-items: center; gap: 8px; color: var(--text); }
+  .times input { width: 72px; padding: 5px 8px; text-align: right; font-variant-numeric: tabular-nums; }
+
+  footer { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 20px; padding: 12px 32px; border-top: 1px solid var(--line); background: #fff; font-size: 13px; color: var(--muted); }
+  footer .sp { flex: 1; }
+  footer button { border: none; background: none; color: var(--navy); padding: 4px 0; font-size: 13px; }
+  footer button:hover { color: var(--petrol); text-decoration: underline; }
+  footer [hidden] { display: none; }
+
+  .toast { position: fixed; left: 50%; bottom: 64px; transform: translateX(-50%); background: var(--petrol); color: #fff; padding: 10px 18px; border-radius: 999px;
+           opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 5; }
   .toast.on { opacity: 1; }
   .toast.err { background: #8a2c0d; }
 </style>
+<script src="playlist.js" onerror=""></script>
+<script src="weer.js" onerror=""></script>
+<script src="dias.js" onerror=""></script>
+<script src="nieuws.js" onerror=""></script>
+<script src="slides.js"></script>
 </head>
 <body>
 <header>
   <img src="logo-wit.png" alt="Intermix">
-  <h1>Instellingen</h1>
-  <span class="sp"></span>
+  <h1>Instellingen van deze tv</h1>
   <span class="tv" id="tvname"></span>
+  <span class="sp"></span>
+  <span class="saved">Alles wordt meteen bewaard</span>
+  <button type="button" data-go="editor">Dia's bewerken</button>
 </header>
 
-<div class="hero">
-  <div>
-    <div class="lbl">Deze tv</div>
-    <div class="st"><span class="dot" id="dot"></span><span id="status">Even kijken…</span></div>
-    <div class="sub" id="substatus"></div>
+<div class="wrap">
+  <div class="col">
+    <section class="card now" aria-labelledby="status">
+      <div class="tvframe"><div id="screen"></div><div class="veil" id="veil" hidden></div></div>
+      <div style="display: flex; flex-direction: column; gap: 16px; min-width: 0">
+        <div>
+          <div class="lbl">Nu op deze tv</div>
+          <div class="st"><span class="dot" id="dot"></span><span id="status">Even kijken…</span></div>
+          <div class="sub" id="substatus"></div>
+        </div>
+        <div class="acts">
+          <button type="button" class="pill primary" id="play">Nu afspelen</button>
+          <button type="button" class="pill dark" id="stop" hidden>Stoppen</button>
+          <button type="button" class="pill" id="resume" hidden>Pauze opheffen</button>
+        </div>
+        <div class="pauses">
+          <div class="lbl">Even pauzeren, bijvoorbeeld tijdens een vergadering</div>
+          <div class="row">
+            <button type="button" class="chip" data-pause="30">30 minuten</button>
+            <button type="button" class="chip" data-pause="60">1 uur</button>
+            <button type="button" class="chip" data-pause="120">2 uur</button>
+            <button type="button" class="chip" data-pause="dag">Rest van de dag</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="two">
+      <section class="card">
+        <div>
+          <h2>Bezoeker welkom heten</h2>
+          <p class="help">Komt elke ronde als eerste in beeld en verdwijnt aan het eind van de dag vanzelf</p>
+        </div>
+        <div class="mini" id="welcome"></div>
+        <div class="row">
+          <input type="text" id="visitor" placeholder="Naam van de bezoeker of het bedrijf" maxlength="50" aria-label="Naam van de bezoeker">
+          <button type="button" class="pill primary" id="showVisitor">Tonen</button>
+        </div>
+        <p class="help" id="visitorNow" style="margin: -4px 0 0"></p>
+      </section>
+
+      <section class="card">
+        <div>
+          <h2>Presenteren</h2>
+          <p class="help">Zet een presentatie op de tv en blader met de pijltjes of een presenter. Hij blijft staan tot je stopt.</p>
+        </div>
+        <div class="decks" id="decks"></div>
+        <div class="keys">
+          <span><kbd>→</kbd> volgende</span><span><kbd>←</kbd> vorige</span><span><kbd>Esc</kbd> stoppen</span>
+        </div>
+      </section>
+    </div>
   </div>
-  <div class="acts">
-    <button class="primary" id="play">Nu afspelen</button>
-    <button id="stop" hidden>Stoppen</button>
-    <button data-go="editor">Dia's bewerken</button>
+
+  <div class="col">
+    <section class="card">
+      <div>
+        <h2>Wat speelt deze tv</h2>
+        <p class="help">Als niemand de pc gebruikt. Geldt alleen voor deze tv</p>
+      </div>
+      <div class="modes" id="modes" role="radiogroup" aria-label="Wat speelt deze tv"></div>
+    </section>
+
+    <section class="card list">
+      <div class="set">
+        <span><b>Starten na</b><small>Zonder muis of toetsenbord</small></span>
+        <span class="stepper"><button type="button" id="waitDown" aria-label="Minder minuten">−</button><span id="waitText"></span><button type="button" id="waitUp" aria-label="Meer minuten">+</button></span>
+      </div>
+      <button type="button" class="set" role="switch" data-bool="Nieuws" data-def="ja"><span><b>Live nieuws ophalen</b><small>Elk half uur de koppen van de NOS en Tweakers</small></span><span class="sw"></span></button>
+      <button type="button" class="set" role="switch" data-bool="Geluid" data-def="nee"><span><b>Geluid van video's</b><small>Staat meestal uit op kantoor</small></span><span class="sw"></span></button>
+      <button type="button" class="set" role="switch" data-bool="NietTijdensVolledigScherm" data-def="ja"><span><b>Niet starten bij volledig scherm</b><small>Als iemand een video kijkt of zijn scherm deelt</small></span><span class="sw"></span></button>
+      <button type="button" class="set" role="switch" data-bool="Bijwerken" data-def="ja"><span><b>Automatisch bijwerken</b><small>Nieuwe versies van het programma vanzelf overnemen</small></span><span class="sw"></span></button>
+      <button type="button" class="set" role="switch" data-bool="Converteren" data-def="nee" id="convertRow" hidden><span><b>PowerPoints omzetten op deze pc</b><small>Eén pc met PowerPoint maakt van elke dia een afbeelding voor alle tv's</small></span><span class="sw"></span></button>
+      <button type="button" class="more" id="more" aria-expanded="false" aria-controls="times">Hoe lang dia's in beeld blijven<i>›</i></button>
+      <div class="times" id="times" hidden>
+        <span>Losse foto uit de map</span><label><input type="number" min="3" max="600" data-num="SecondenPerAfbeelding" data-def="10"> sec</label>
+        <span>PowerPoint-dia, als hij vanzelf speelt</span><label><input type="number" min="3" max="600" data-num="SecondenPerDia" data-def="8"> sec</label>
+        <span>Welkomstscherm</span><label><input type="number" min="3" max="600" data-num="WelkomSeconden" data-def="12"> sec</label>
+      </div>
+    </section>
   </div>
 </div>
 
-<nav id="tabs">
-  <button data-tab="nu" class="on">Nu</button>
-  <button data-tab="scherm">Wat speelt er</button>
-  <button data-tab="pp">PowerPoint</button>
-  <button data-tab="tijd">Tijden en geluid</button>
-  <button data-tab="over">Over deze tv</button>
-</nav>
-
-<main>
-  <!-- Nu -->
-  <section id="nu" class="on">
-    <div class="card">
-      <h2>Even pauzeren</h2>
-      <p class="help">Bijvoorbeeld tijdens een vergadering. Daarna start de tv vanzelf weer als niemand de pc gebruikt.</p>
-      <div class="row">
-        <button data-pause="30">30 minuten</button>
-        <button data-pause="60">1 uur</button>
-        <button data-pause="120">2 uur</button>
-        <button data-pause="dag">Rest van de dag</button>
-        <button id="resume" class="primary" hidden>Pauze opheffen</button>
-      </div>
-    </div>
-    <div class="card">
-      <h2>Bezoeker welkom heten</h2>
-      <p class="help">Komt als eerste dia in beeld, elke ronde. Aan het eind van de dag verdwijnt hij vanzelf.</p>
-      <div class="row">
-        <input type="text" id="visitor" placeholder="Naam van de bezoeker of het bedrijf" maxlength="50">
-        <button class="primary" id="showVisitor">Tonen</button>
-        <button id="clearVisitor">Wissen</button>
-      </div>
-      <p class="help" id="visitorNow" style="margin:10px 0 0"></p>
-    </div>
-  </section>
-
-  <!-- Wat speelt er -->
-  <section id="scherm">
-    <div class="card">
-      <h2>Wat speelt de tv als niemand de pc gebruikt?</h2>
-      <p class="help">Dit geldt alleen voor deze tv. De dia's zelf maak je in de editor.</p>
-      <div class="choices" id="modes">
-        <label class="choice"><input type="radio" name="mode" value="alles"><div><b>Alle dia's</b><span>Alles uit de editor, map voor map</span></div></label>
-        <label class="choice"><input type="radio" name="mode" value="mappen"><div><b>Alleen bepaalde mappen</b><span>Bijvoorbeeld alleen Evenementen en Over Pimmix</span></div></label>
-        <label class="choice"><input type="radio" name="mode" value="powerpoint"><div><b>Eén PowerPoint</b><span>Dia voor dia, steeds opnieuw</span></div></label>
-        <label class="choice"><input type="radio" name="mode" value="bestand"><div><b>Eén video of afbeelding</b><span>Steeds hetzelfde bestand</span></div></label>
-      </div>
-      <div class="sub" id="sub-mappen" hidden>
-        <div class="checks" id="folderChecks"></div>
-        <p class="help" style="margin:10px 0 0">Niets aangevinkt = alle mappen.</p>
-      </div>
-      <div class="sub" id="sub-powerpoint" hidden>
-        <select id="screenDeck"></select>
-      </div>
-      <div class="sub" id="sub-bestand" hidden>
-        <select id="screenFile"></select>
-      </div>
-    </div>
-    <div class="card">
-      <h2>Foto's uit het archief</h2>
-      <p class="help" id="feedInfo" style="margin:0"></p>
-      <div class="row" id="feedRow" hidden style="margin-top:12px"><button data-go="fotofeed">Nu andere foto's kiezen</button></div>
-    </div>
-    <div class="card">
-      <h2>Live nieuws</h2>
-      <div class="set">
-        <div><div class="t">Nieuws ophalen</div><div class="d">Haalt elk half uur de koppen op van de NOS (algemeen, binnenland, economie, tech, sport) en Tweakers. In de dia Live nieuws kies je welke.</div></div>
-        <label class="switch"><input type="checkbox" data-bool="Nieuws" data-def="ja"><i></i></label>
-      </div>
-    </div>
-  </section>
-
-  <!-- PowerPoint -->
-  <section id="pp">
-    <div class="card">
-      <h2>Presenteren met een presenter of het toetsenbord</h2>
-      <p class="help">Kies een PowerPoint en blader er op de tv zelf doorheen. Hij blijft staan tot je op Esc drukt of hier op Stoppen klikt.</p>
-      <div class="decks" id="decks"></div>
-    </div>
-    <div class="card">
-      <h2>Toetsen</h2>
-      <div class="keys">
-        <span><kbd>→</kbd> <kbd>↓</kbd> <kbd>Page Down</kbd> <kbd>spatie</kbd></span><span>Volgende dia</span>
-        <span><kbd>←</kbd> <kbd>↑</kbd> <kbd>Page Up</kbd></span><span>Vorige dia</span>
-        <span><kbd>Esc</kbd></span><span>Stoppen</span>
-      </div>
-      <p class="help" style="margin:14px 0 0">Een presenter (klikker) stuurt dezelfde toetsen, die werkt dus vanzelf. Ook gewone diavoorstellingen kun je met deze toetsen doorbladeren: de tv wacht dan 2 minuten voor hij vanzelf verdergaat.</p>
-    </div>
-    <div class="card">
-      <h2>PowerPoint toevoegen</h2>
-      <p class="help" style="margin:0">Open de editor en klik op <b>PowerPoint</b>. Na het uploaden zet de pc met PowerPoint elke dia om in een afbeelding; daarna verschijnt hij hierboven.</p>
-    </div>
-  </section>
-
-  <!-- Tijden en geluid -->
-  <section id="tijd">
-    <div class="card">
-      <div class="set">
-        <div><div class="t">Starten na</div><div class="d">Zo lang moet niemand de muis of het toetsenbord gebruiken voor de tv begint.</div></div>
-        <div class="v"><input type="number" min="1" max="240" data-num="WachtMinuten" data-def="5"> minuten</div>
-      </div>
-      <div class="set">
-        <div><div class="t">Afbeelding in beeld</div><div class="d">Voor losse foto's uit de map, zonder eigen tijd.</div></div>
-        <div class="v"><input type="number" min="3" max="600" data-num="SecondenPerAfbeelding" data-def="10"> seconden</div>
-      </div>
-      <div class="set">
-        <div><div class="t">PowerPoint-dia in beeld</div><div class="d">Als een PowerPoint vanzelf afspeelt.</div></div>
-        <div class="v"><input type="number" min="3" max="600" data-num="SecondenPerDia" data-def="8"> seconden</div>
-      </div>
-      <div class="set">
-        <div><div class="t">Welkomstscherm in beeld</div><div class="d">Hoe lang de bezoeker in beeld staat.</div></div>
-        <div class="v"><input type="number" min="3" max="600" data-num="WelkomSeconden" data-def="12"> seconden</div>
-      </div>
-    </div>
-    <div class="card">
-      <div class="set">
-        <div><div class="t">Geluid van video's</div><div class="d">Staat meestal uit op kantoor.</div></div>
-        <label class="switch"><input type="checkbox" data-bool="Geluid" data-def="nee"><i></i></label>
-      </div>
-      <div class="set">
-        <div><div class="t">Niet starten bij volledig scherm</div><div class="d">Bijvoorbeeld als iemand een video kijkt of zijn scherm deelt.</div></div>
-        <label class="switch"><input type="checkbox" data-bool="NietTijdensVolledigScherm" data-def="ja"><i></i></label>
-      </div>
-      <div class="set">
-        <div><div class="t">Automatisch bijwerken</div><div class="d">Nieuwe versies van dit programma vanzelf overnemen.</div></div>
-        <label class="switch"><input type="checkbox" data-bool="Bijwerken" data-def="ja"><i></i></label>
-      </div>
-      <div class="set" id="convertRow" hidden>
-        <div><div class="t">PowerPoints omzetten op deze pc</div><div class="d">Zet één pc met PowerPoint aan; die maakt van elke dia een afbeelding voor alle tv's.</div></div>
-        <label class="switch"><input type="checkbox" data-bool="Converteren" data-def="nee"><i></i></label>
-      </div>
-    </div>
-  </section>
-
-  <!-- Over -->
-  <section id="over">
-    <div class="card">
-      <dl>
-        <dt>Naam van deze tv</dt><dd id="o-tv"></dd>
-        <dt>Dia's komen uit</dt><dd id="o-inhoud"></dd>
-        <dt>Gedeelde map</dt><dd id="o-bron"></dd>
-        <dt>Versie van</dt><dd id="o-versie"></dd>
-        <dt>Programma staat in</dt><dd id="o-map"></dd>
-      </dl>
-      <div class="links">
-        <button data-go="map">Map met dia's openen</button>
-        <button data-go="logboek">Logboek openen</button>
-        <button data-go="omzetten" id="convertNow" hidden>PowerPoints nu omzetten</button>
-      </div>
-    </div>
-  </section>
-</main>
-<div class="toast" id="toast"></div>
+<footer>
+  <span id="o-versie"></span>
+  <span id="o-inhoud"></span>
+  <span id="o-fotos"></span>
+  <span class="sp"></span>
+  <button type="button" data-go="fotofeed" id="feedBtn" hidden>Andere foto's kiezen</button>
+  <button type="button" data-go="omzetten" id="convertNow" hidden>PowerPoints nu omzetten</button>
+  <button type="button" data-go="map">Map met dia's openen</button>
+  <button type="button" data-go="logboek">Logboek</button>
+</footer>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 const TOKEN = new URLSearchParams(location.search).get('t') || '';
@@ -280,105 +247,208 @@ const api = (path, opt) => fetch(path, Object.assign({ cache: 'no-store' }, opt,
   .then(r => r.ok ? r : r.text().then(t => { throw new Error(t || r.statusText); }));
 let S = null, editing = 0;
 const yes = v => /^(ja|yes|true|1)$/i.test(v || '');
+const plural = (n, one, more) => n + ' ' + (n == 1 ? one : more);
 
-function toast(msg, err) { const t = $('toast'); t.textContent = msg; t.className = 'toast on' + (err ? ' err' : ''); clearTimeout(t._h); t._h = setTimeout(() => t.className = 'toast', 2400); }
+function toast(msg, err) { const t = $('toast'); t.textContent = msg; t.className = 'toast on' + (err ? ' err' : ''); clearTimeout(t._h); t._h = setTimeout(() => t.className = 'toast', 2600); }
 async function act(doe, extra) {
   try { await api('/api/actie?doe=' + doe + (extra || ''), { method: 'POST' }); setTimeout(load, 400); return true; }
   catch (e) { toast(e.message, true); return false; }
 }
 async function save(vals, msg) {
-  try { await api('/api/instellingen', { method: 'POST', body: JSON.stringify(vals) }); toast(msg || 'Opgeslagen'); setTimeout(load, 300); }
-  catch (e) { toast('Opslaan mislukt: ' + e.message, true); }
+  try { await api('/api/instellingen', { method: 'POST', body: JSON.stringify(vals) }); toast(msg || 'Bewaard'); setTimeout(load, 300); }
+  catch (e) { toast('Bewaren mislukt: ' + e.message, true); }
 }
 
-// Tabs
-document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
-  document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === b));
-  document.querySelectorAll('main section').forEach(s => s.classList.toggle('on', s.id === b.dataset.tab));
-  location.hash = b.dataset.tab;
-});
-if (location.hash) { const b = document.querySelector('[data-tab="' + location.hash.slice(1) + '"]'); if (b) b.click(); }
+// ---------- Kleine tv: zo ziet de diavoorstelling van deze tv eruit ----------
+let screenPlayer = null, screenKey = '';
+function screenSlides(s) {
+  if (!window.IX) return [];
+  const doc = window.DIAS, set = s.instellingen;
+  if (s.presenteert.indexOf('map:') === 0) return IX.presentation(doc, s.presenteert.slice(4));
+  if (s.presenteert) { const p = s.powerpoints.find(x => x.naam === s.presenteert); return p ? IX.expandPP({ bestand: p.naam, aantal: p.aantal }) : []; }
+  if (set.Schermbeveiliging === 'powerpoint') { const p = s.powerpoints.find(x => x.naam === set.SchermPowerPoint); if (p) return IX.expandPP({ bestand: p.naam, aantal: p.aantal }); }
+  if (set.Schermbeveiliging === 'bestand' && set.Afspelen) return [{ type: 'media', src: set.Afspelen, seconden: 10 }];
+  const only = set.Schermbeveiliging === 'mappen' ? (set.SchermMappen || '').split(',').filter(Boolean) : null;
+  let list = IX.arrange(doc, s.tv, only).filter(x => IX.visible(x));
+  if (s.bezoeker) list = [{ type: 'welkom', naam: s.bezoeker, seconden: 8 }].concat(list);
+  return list;
+}
+function renderScreen(s) {
+  const set = s.instellingen;
+  const key = [s.presenteert, s.bezoeker, set.Schermbeveiliging, set.SchermMappen, set.SchermPowerPoint, set.Afspelen].join('|');
+  if (key !== screenKey) {
+    screenKey = key;
+    if (screenPlayer) screenPlayer.stop();
+    const list = screenSlides(s);
+    screenPlayer = list.length ? IX.play($('screen'), list, { loopSingle: true, manual: !!s.presenteert }) : null;
+  }
+  const veil = $('veil');
+  veil.hidden = !!(s.speelt || s.presenteert);
+  veil.textContent = s.pauze ? 'Gepauzeerd' : 'De tv wacht. Zo ziet het eruit als hij start.';
+}
 
-// Status
+// ---------- Welkomstscherm ----------
+let welcomePlayer = null, welcomeName = null;
+function renderWelcome(name) {
+  if (!window.IX || name === welcomeName) return;
+  welcomeName = name;
+  if (welcomePlayer) welcomePlayer.stop();
+  welcomePlayer = IX.play($('welcome'), [{ type: 'welkom', naam: name || '[Naam bezoeker]', seconden: 3600 }], { loopSingle: true });
+}
+let wt = null;
+$('visitor').oninput = () => { clearTimeout(wt); wt = setTimeout(() => { renderWelcome($('visitor').value.trim()); if (S) renderVisitorButton(S); }, 300); };
+$('visitor').onkeydown = e => { if (e.key === 'Enter') $('showVisitor').click(); };
+$('visitor').onfocus = () => editing++;
+$('visitor').onblur = () => { editing = Math.max(0, editing - 1); };
+$('showVisitor').onclick = () => {
+  if ($('showVisitor').dataset.clear) { $('visitor').value = ''; renderWelcome(''); act('bezoeker', '&naam=').then(ok => ok && toast('Welkomstscherm gewist')); return; }
+  const n = $('visitor').value.trim(); if (!n) { $('visitor').focus(); return; }
+  act('bezoeker', '&naam=' + encodeURIComponent(n)).then(ok => ok && toast('Welkomstscherm staat aan'));
+};
+function renderVisitorButton(s) {
+  const btn = $('showVisitor'), same = !!s.bezoeker && $('visitor').value.trim() === s.bezoeker;
+  btn.textContent = same ? 'Wissen' : 'Tonen'; btn.className = 'pill' + (same ? '' : ' primary');
+  if (same) btn.dataset.clear = '1'; else delete btn.dataset.clear;
+}
+let visitorSeen = null;
+
+// ---------- Status ----------
 function render() {
   const s = S, set = s.instellingen;
   $('tvname').textContent = s.tv;
-  $('status').textContent = s.presenteert ? 'Presenteert ' + s.presenteert : s.speelt ? 'Speelt nu af' : s.pauze ? 'Gepauzeerd' : 'Wacht';
-  $('substatus').textContent = s.presenteert ? 'Blader met de pijltjes of een presenter. Esc stopt.'
-    : s.speelt ? 'Stopt zodra iemand de muis of het toetsenbord gebruikt (behalve de pijltjes).'
-    : s.pauze ? 'Tot ' + s.pauze + '. Daarna start hij weer vanzelf.'
-    : 'Start na ' + (set.WachtMinuten || 5) + ((set.WachtMinuten || 5) == 1 ? ' minuut' : ' minuten') + ' zonder muis of toetsenbord.';
-  $('dot').className = 'dot' + (s.speelt ? ' on' : s.pauze ? ' pause' : '');
-  $('play').hidden = s.speelt && !s.presenteert; $('stop').hidden = !s.speelt;
-  $('resume').hidden = !s.pauze;
-  $('visitorNow').textContent = s.bezoeker ? 'Nu op de tv: Welkom, ' + s.bezoeker : 'Er staat nu geen welkomstscherm aan.';
-  if (document.activeElement !== $('visitor') && !$('visitor').value) $('visitor').value = s.bezoeker;
+  const wait = +set.WachtMinuten || 5;
+  let title, sub;
+  if (s.presenteert) { title = 'Presenteert ' + (s.presenteertNaam || s.presenteert); sub = 'Blader met de pijltjes of een presenter. Esc op de tv stopt.'; }
+  else if (s.speelt) { title = 'Speelt af'; sub = 'Stopt zodra iemand de muis of het toetsenbord gebruikt.'; }
+  else if (s.pauze) { title = 'Gepauzeerd'; sub = s.pauze === 'rest van de dag' ? 'De rest van de dag. Morgen start hij weer vanzelf.' : 'Tot ' + s.pauze + '. Daarna start hij weer vanzelf.'; }
+  else { title = 'Wacht'; sub = 'Start na ' + plural(wait, 'minuut', 'minuten') + ' zonder muis of toetsenbord.'; }
+  $('status').textContent = title; $('substatus').textContent = sub;
+  $('dot').className = 'dot' + (s.speelt || s.presenteert ? ' on' : s.pauze ? ' pause' : '');
+  $('play').hidden = !!(s.speelt || s.presenteert); $('stop').hidden = !(s.speelt || s.presenteert); $('resume').hidden = !s.pauze;
+  renderScreen(s);
+
+  // Bezoeker: neem de naam van de tv over als die verandert en niemand aan het typen is
+  if (s.bezoeker !== visitorSeen && document.activeElement !== $('visitor')) { $('visitor').value = s.bezoeker; visitorSeen = s.bezoeker; }
+  $('visitorNow').textContent = s.bezoeker ? 'Staat nu aan voor ' + s.bezoeker + ', tot vanavond.' : 'Er staat nu geen welkomstscherm aan.';
+  renderVisitorButton(s);
+  renderWelcome($('visitor').value.trim());
+
+  // Presenteren: presentaties uit de editor en PowerPoints
+  const d = $('decks'); d.innerHTML = '';
+  const pres = s.mappen.filter(m => m.presentatie);
+  const counts = {}; ((window.DIAS && window.DIAS.dias) || []).forEach(x => { counts[x.map] = (counts[x.map] || 0) + (x.aan === false ? 0 : 1); });
+  const row = (key, name, meta, kind, thumb) => {
+    const live = s.presenteert === key;
+    const r = document.createElement('div'); r.className = 'deck' + (live ? ' live' : '');
+    r.innerHTML = '<i class="th"></i><span><div class="n"></div><div class="k"></div></span>';
+    if (kind === 'map') r.querySelector('.th').classList.add('map');
+    else if (thumb) r.querySelector('.th').style.backgroundImage = 'url("' + encodeURI(thumb) + '")';
+    r.querySelector('.n').textContent = name;
+    r.querySelector('.k').textContent = meta + (live ? ' · nu op de tv' : '');
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pill small ' + (live ? 'dark' : 'primary'); b.textContent = live ? 'Stoppen' : 'Presenteren';
+    b.onclick = () => live ? act('presenteerstop') : act('presenteer', '&naam=' + encodeURIComponent(key)).then(ok => ok && toast('Staat op de tv. Blader met de pijltjes.'));
+    r.append(b); d.append(r);
+  };
+  if (pres.length) {
+    const g = document.createElement('div'); g.className = 'group'; g.textContent = 'Gemaakt in de editor'; d.append(g);
+    pres.forEach(m => row('map:' + m.id, m.naam, plural(counts[m.id] || 0, 'dia', 'dia\'s'), 'map'));
+  }
+  if (s.powerpoints.length) {
+    const g = document.createElement('div'); g.className = 'group'; g.textContent = 'PowerPoint'; d.append(g);
+    s.powerpoints.forEach(p => row(p.naam, p.naam, plural(p.aantal, 'dia', 'dia\'s'), 'pp', p.naam + '.dia-01.png'));
+  }
+  if (!pres.length && !s.powerpoints.length)
+    d.innerHTML = '<p class="empty">Nog niets om te presenteren. Kies in de editor <b>Nieuwe presentatie maken</b> en bouw hem uit de sjablonen, of upload een PowerPoint.</p>';
 
   if (editing) return; // niet overschrijven terwijl iemand iets invult
-  // Wat speelt er
-  document.querySelectorAll('[name=mode]').forEach(r => { r.checked = r.value === set.Schermbeveiliging; r.closest('.choice').classList.toggle('on', r.checked); });
-  ['mappen', 'powerpoint', 'bestand'].forEach(m => $('sub-' + m).hidden = set.Schermbeveiliging !== m);
-  const chosen = (set.SchermMappen || '').split(',').filter(Boolean);
-  $('folderChecks').innerHTML = '';
-  if (!s.mappen.length) $('folderChecks').innerHTML = '<span class="empty">Nog geen mappen. Maak ze in de editor.</span>';
-  s.mappen.forEach(m => {
-    const l = document.createElement('label'); l.className = 'ck';
-    const c = document.createElement('input'); c.type = 'checkbox'; c.value = m.id; c.checked = chosen.includes(m.id);
-    c.onchange = () => save({ SchermMappen: [...$('folderChecks').querySelectorAll('input:checked')].map(x => x.value).join(',') });
-    l.append(c, document.createTextNode(m.naam)); $('folderChecks').append(l);
-  });
-  fillSelect($('screenDeck'), s.powerpoints.map(p => [p.naam, p.naam + ' (' + p.aantal + ' dia\'s)']), set.SchermPowerPoint, 'Kies een PowerPoint…', 'Nog geen PowerPoints. Voeg ze toe in de editor.');
-  fillSelect($('screenFile'), s.bestanden.map(f => [f, f]), set.Afspelen, 'Kies een bestand…', 'Er staan geen losse bestanden in de map.');
-  // PowerPoint
-  const d = $('decks'); d.innerHTML = '';
-  if (!s.powerpoints.length) d.innerHTML = '<div class="empty">Nog geen PowerPoints op deze tv. Voeg er een toe in de editor.</div>';
-  s.powerpoints.forEach(p => {
-    const live = s.presenteert === p.naam;
-    const r = document.createElement('div'); r.className = 'deck' + (live ? ' live' : '');
-    r.innerHTML = '<div><div class="n"></div><div class="k"></div></div>';
-    r.querySelector('.n').textContent = p.naam;
-    r.querySelector('.k').textContent = p.aantal + ' dia\'s' + (live ? ' · nu op de tv' : '');
-    const b = document.createElement('button'); b.className = live ? '' : 'primary'; b.textContent = live ? 'Stoppen' : 'Presenteren';
-    b.onclick = () => live ? act('presenteerstop') : act('presenteer', '&naam=' + encodeURIComponent(p.naam)).then(ok => ok && toast('Staat op de tv. Blader met de pijltjes.'));
-    r.append(b); d.append(r);
-  });
-  // Instellingen
-  document.querySelectorAll('[data-bool]').forEach(c => c.checked = yes(set[c.dataset.bool] || c.dataset.def));
+  renderModes(s);
+  $('waitText').textContent = plural(wait, 'minuut', 'minuten');
+  document.querySelectorAll('[data-bool]').forEach(c => c.setAttribute('aria-checked', yes(set[c.dataset.bool] || c.dataset.def) ? 'true' : 'false'));
   document.querySelectorAll('[data-num]').forEach(n => { if (document.activeElement !== n) n.value = set[n.dataset.num] || n.dataset.def; });
-  $('feedInfo').textContent = (s.fotos ? s.fotos + ' foto\'s staan klaar op deze tv. ' : 'Nog geen foto\'s op deze tv. ') +
-    'Elke dag komen er andere, verkleind, uit Marketing\\Foto\'s (uitjes, overig etc.). Foto\'s van het pand en het verven worden overgeslagen. Gebruik ze met de dia Fotomuur.';
-  $('feedRow').hidden = !s.fotomap;
-  $('convertRow').hidden = !s.powerpointPc; $('convertNow').hidden = !s.powerpointPc;
-  // Over
-  $('o-tv').textContent = s.tv; $('o-inhoud').textContent = s.inhoud || '–'; $('o-bron').textContent = s.bron || '–';
-  $('o-versie').textContent = s.versie; $('o-map').textContent = s.map;
+  $('convertRow').hidden = !s.powerpointPc; $('convertNow').hidden = !s.powerpointPc; $('feedBtn').hidden = !s.fotomap;
+  $('o-versie').textContent = 'Versie van ' + s.versie;
+  $('o-inhoud').textContent = s.inhoud ? 'Dia\'s uit ' + s.inhoud : '';
+  $('o-fotos').textContent = s.fotos ? plural(s.fotos, 'foto', 'foto\'s') + ' uit het archief klaar' : '';
 }
-function fillSelect(sel, items, value, ph, none) {
-  if (document.activeElement === sel) return;
-  sel.innerHTML = '';
-  const o0 = document.createElement('option'); o0.value = ''; o0.textContent = items.length ? ph : none; sel.append(o0);
-  items.forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.append(o); });
-  sel.value = value || '';
+
+// ---------- Wat speelt deze tv ----------
+let modesKey = '';
+function renderModes(s) {
+  const set = s.instellingen, mode = set.Schermbeveiliging;
+  const chosen = (set.SchermMappen || '').split(',').filter(Boolean);
+  const key = JSON.stringify([mode, chosen, set.SchermPowerPoint, set.Afspelen, s.mappen.map(m => m.id + m.naam + !!m.presentatie), s.powerpoints.map(p => p.naam), s.bestanden]);
+  if (key === modesKey) return; modesKey = key;
+  const w = $('modes'); w.innerHTML = '';
+  const names = chosen.map(id => (s.mappen.find(m => m.id === id) || {}).naam).filter(Boolean);
+  const list = [
+    ['alles', 'Alle dia\'s', 'Alles uit de editor, map voor map (zonder presentaties)'],
+    ['mappen', 'Alleen bepaalde mappen', names.length ? names.join(', ') : 'Niets gekozen: dan alle mappen'],
+    ['powerpoint', 'Eén PowerPoint', set.SchermPowerPoint ? set.SchermPowerPoint + ', steeds opnieuw' : 'Dia voor dia, steeds opnieuw'],
+    ['bestand', 'Eén video of afbeelding', set.Afspelen || 'Steeds hetzelfde bestand']
+  ];
+  list.forEach(([id, name, desc]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mode' + (mode === id ? ' on' : '');
+    b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', mode === id ? 'true' : 'false');
+    b.innerHTML = '<span class="r"></span><span><b></b><small></small></span>';
+    b.querySelector('b').textContent = name; b.querySelector('small').textContent = desc;
+    b.onclick = () => { if (mode !== id) save({ Schermbeveiliging: id }, 'Bewaard. De tv gebruikt dit bij de volgende start.'); };
+    w.append(b);
+    if (mode !== id) return;
+    const o = document.createElement('div'); o.className = 'opts';
+    if (id === 'mappen') {
+      if (!s.mappen.length) o.innerHTML = '<span class="empty">Nog geen mappen. Maak ze in de editor.</span>';
+      s.mappen.forEach(m => {
+        const on = chosen.indexOf(m.id) >= 0, c = document.createElement('button');
+        c.type = 'button'; c.className = 'chip' + (on ? ' on' : ''); c.textContent = m.naam + (m.presentatie ? ' (presentatie)' : '');
+        c.setAttribute('aria-pressed', on ? 'true' : 'false');
+        c.onclick = () => save({ SchermMappen: (on ? chosen.filter(x => x !== m.id) : chosen.concat([m.id])).join(',') });
+        o.append(c);
+      });
+    } else if (id === 'powerpoint') {
+      if (!s.powerpoints.length) o.innerHTML = '<span class="empty">Nog geen PowerPoints. Voeg ze toe in de editor.</span>';
+      s.powerpoints.forEach(p => {
+        const c = document.createElement('button'); c.type = 'button'; c.className = 'chip' + (set.SchermPowerPoint === p.naam ? ' on' : '');
+        c.textContent = p.naam; c.onclick = () => save({ SchermPowerPoint: p.naam }); o.append(c);
+      });
+    } else if (id === 'bestand') {
+      const sel = document.createElement('select'); sel.setAttribute('aria-label', 'Bestand');
+      const o0 = document.createElement('option'); o0.value = ''; o0.textContent = s.bestanden.length ? 'Kies een bestand…' : 'Er staan geen losse bestanden in de map.'; sel.append(o0);
+      s.bestanden.forEach(f => { const x = document.createElement('option'); x.value = x.textContent = f; sel.append(x); });
+      sel.value = set.Afspelen || '';
+      sel.onfocus = () => editing++; sel.onblur = () => { editing = Math.max(0, editing - 1); };
+      sel.onchange = () => save({ Afspelen: sel.value });
+      o.append(sel);
+    }
+    if (o.childNodes.length) w.append(o);
+  });
 }
+
 async function load() {
   try { S = await (await api('/api/status')).json(); render(); }
   catch (e) { $('status').textContent = 'Geen verbinding met Intermix TV'; $('substatus').textContent = 'Open de instellingen opnieuw via het icoon naast de klok.'; }
 }
 
-// Acties
+// ---------- Acties ----------
 $('play').onclick = () => act('nu').then(ok => ok && toast('De tv start…'));
-$('stop').onclick = () => act('stop');
-document.querySelectorAll('[data-pause]').forEach(b => b.onclick = () => act('pauze', '&minuten=' + b.dataset.pause).then(ok => ok && toast('Gepauzeerd')));
+$('stop').onclick = () => S && S.presenteert ? act('presenteerstop') : act('stop');
 $('resume').onclick = () => act('hervat');
-$('showVisitor').onclick = () => act('bezoeker', '&naam=' + encodeURIComponent($('visitor').value.trim())).then(ok => ok && toast($('visitor').value.trim() ? 'Welkomstscherm staat aan' : 'Welkomstscherm gewist'));
-$('visitor').onkeydown = e => { if (e.key === 'Enter') $('showVisitor').click(); };
-$('clearVisitor').onclick = () => { $('visitor').value = ''; act('bezoeker', '&naam=').then(ok => ok && toast('Welkomstscherm gewist')); };
-document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => act(b.dataset.go).then(ok => ok && (b.dataset.go === 'omzetten' || b.dataset.go === 'fotofeed') && toast(b.dataset.go === 'fotofeed' ? 'Nieuwe foto\'s worden gekozen, dat duurt een paar minuten' : 'Omzetten gestart, kijk over een paar minuten opnieuw')));
-
-document.querySelectorAll('[name=mode]').forEach(r => r.onchange = () => save({ Schermbeveiliging: r.value }, 'Opgeslagen. De tv gebruikt dit bij de volgende start.'));
-$('screenDeck').onchange = e => save({ SchermPowerPoint: e.target.value });
-$('screenFile').onchange = e => save({ Afspelen: e.target.value });
-document.querySelectorAll('[data-bool]').forEach(c => c.onchange = () => save({ [c.dataset.bool]: c.checked ? 'ja' : 'nee' }));
+document.querySelectorAll('[data-pause]').forEach(b => b.onclick = () => act('pauze', '&minuten=' + b.dataset.pause).then(ok => ok && toast('Gepauzeerd')));
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => act(b.dataset.go).then(ok => ok && (b.dataset.go === 'omzetten' || b.dataset.go === 'fotofeed') &&
+  toast(b.dataset.go === 'fotofeed' ? 'Nieuwe foto\'s worden gekozen, dat duurt een paar minuten' : 'Omzetten gestart, kijk over een paar minuten opnieuw')));
+document.querySelectorAll('[data-bool]').forEach(c => c.onclick = () => {
+  const on = c.getAttribute('aria-checked') !== 'true'; c.setAttribute('aria-checked', on ? 'true' : 'false');
+  save({ [c.dataset.bool]: on ? 'ja' : 'nee' });
+});
+let waitTimer = null;
+function stepWait(d) {
+  if (!S) return;
+  const v = Math.max(1, Math.min(240, (+S.instellingen.WachtMinuten || 5) + d));
+  S.instellingen.WachtMinuten = String(v); $('waitText').textContent = plural(v, 'minuut', 'minuten');
+  clearTimeout(waitTimer); waitTimer = setTimeout(() => save({ WachtMinuten: String(v) }), 700);
+}
+$('waitDown').onclick = () => stepWait(-1);
+$('waitUp').onclick = () => stepWait(1);
+$('more').onclick = () => { const open = $('times').hidden; $('times').hidden = !open; $('more').setAttribute('aria-expanded', open ? 'true' : 'false'); };
 document.querySelectorAll('[data-num]').forEach(n => {
   n.onfocus = () => editing++; n.onblur = () => { editing = Math.max(0, editing - 1); };
   n.onchange = () => { if (n.value) save({ [n.dataset.num]: String(Math.round(+n.value)) }); };

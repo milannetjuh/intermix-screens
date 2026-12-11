@@ -403,11 +403,14 @@ static partial class IntermixTV
         SortedDictionary<string, int> decks = PowerPoints(MediaDir);
         string present = Get("Presenteren", ""), deck = mode == "powerpoint" ? Get("SchermPowerPoint", "") : "";
         int presentCount = 0, deckCount = 0;
-        if (present.Length > 0) decks.TryGetValue(present, out presentCount);
+        bool presentFolder = present.StartsWith("map:");
+        if (presentFolder) presentCount = 1;
+        else if (present.Length > 0) decks.TryGetValue(present, out presentCount);
         if (deck.Length > 0) decks.TryGetValue(deck, out deckCount);
         List<string> folderIds = Get("SchermMappen", "").Split(',').Select(x => x.Trim()).Where(x => x.Length > 0).ToList();
         sb.Append("window.SCREEN = {\"mode\":" + JsString(mode) + ",\"mappen\":[" + string.Join(",", folderIds.Select(JsString)) + "],\"powerpoint\":" + JsString(deckCount > 0 ? deck : "") + ",\"aantal\":" + deckCount + "};\n");
-        sb.Append("window.PRESENT = " + (presentCount > 0 ? "{\"naam\":" + JsString(present) + ",\"aantal\":" + presentCount + "}" : "null") + ";\n");
+        sb.Append("window.PRESENT = " + (presentFolder ? "{\"map\":" + JsString(present.Substring(4)) + "}"
+            : presentCount > 0 ? "{\"naam\":" + JsString(present) + ",\"aantal\":" + presentCount + "}" : "null") + ";\n");
         sb.Append("window.SLIDE_SECONDS = " + GetInt("SecondenPerDia", 8) + ";\n");
         sb.Append("window.PHOTOS = [" + string.Join(",", FeedPhotos().Select(JsString)) + "];\n");
         sb.Append("window.DECKS = {" + string.Join(",", decks.Select(kv => JsString(kv.Key) + ":" + kv.Value)) + "};\n");

@@ -1184,6 +1184,19 @@
 
   // Mappen en "tonen op": geeft de dia's in afspeelvolgorde (per map), alleen die voor deze tv.
   IX.forTv = (list, tv) => !list || !list.length || !tv || list.indexOf(tv) >= 0;
+  // Een presentatie (map met presentatie: true) met de hand afspelen: alle dia's die aan staan, in volgorde.
+  IX.presentation = function (doc, id) {
+    const m = ((doc && doc.mappen) || []).find(x => x.id === id);
+    if (!m) return [];
+    IX.inherit(doc);
+    const out = [];
+    ((doc && doc.dias) || []).forEach(s => {
+      if (s.map !== id || s.aan === false) return;
+      if (s.type === 'powerpoint') IX.expandPP(s).forEach(x => out.push(x)); else out.push(s);
+    });
+    return out;
+  };
+
   IX.arrange = function (doc, tv, onlyFolders) {
     const dias = (doc && doc.dias) || [];
     const mappen = doc && doc.mappen && doc.mappen.length ? doc.mappen : [{ id: '', naam: '' }];
@@ -1191,7 +1204,10 @@
     IX.inherit(doc);
     mappen.forEach(m => {
       if (m.aan === false || !IX.forTv(m.tvs, tv)) return;
-      if (onlyFolders && onlyFolders.length && onlyFolders.indexOf(m.id) < 0) return;
+      const asked = onlyFolders && onlyFolders.length;
+      if (asked && onlyFolders.indexOf(m.id) < 0) return;
+      // Een presentatie speelt alleen als je hem presenteert of hem bij "Alleen bepaalde mappen" kiest
+      if (m.presentatie && !asked) return;
       dias.forEach(s => {
         const mid = ids.indexOf(s.map) >= 0 ? s.map : ids[0];
         if (mid !== m.id || !IX.forTv(s.tvs, tv)) return;

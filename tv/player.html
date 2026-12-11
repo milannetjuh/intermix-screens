@@ -17,7 +17,8 @@
 <div id="stage"></div>
 <script>
   // Wat er speelt:
-  // - Presenteren (gekozen in de instellingen): één PowerPoint, met de hand bladeren (pijltjes of presenter), Esc stopt.
+  // - Presenteren (gekozen in de instellingen): één PowerPoint of een presentatie uit de editor (map met presentatie: true),
+  //   met de hand bladeren (pijltjes of presenter), Esc stopt.
   // - Anders de schermbeveiliging van deze tv:
   //   alles      -> de dia's uit de editor, per map, alleen die voor deze tv
   //   mappen     -> alleen de gekozen mappen
@@ -32,10 +33,11 @@
   IX.all = IX.arrange(window.DIAS, window.TV_NAME);
   let slides, opts = {};
   if (P) {
-    slides = IX.expandPP({ bestand: P.naam, aantal: P.aantal, seconden: 10 });
+    slides = P.map ? IX.presentation(window.DIAS, P.map) : IX.expandPP({ bestand: P.naam, aantal: P.aantal, seconden: 10 });
+    if (!slides.length) slides = [{ type: 'tekst', label: 'Presentatie', titel: 'Deze presentatie heeft nog geen dia\'s', kleur: 'petrol' }];
     opts.manual = true;
     const c = document.createElement('div'); c.className = 'ix-counter'; stage.appendChild(c);
-    opts.onSlide = (i, s) => { c.textContent = s._nr + ' / ' + s._van + '   ·   Esc = stoppen'; };
+    opts.onSlide = (i, s) => { c.textContent = (P.map ? (i + 1) + ' / ' + slides.length : s._nr + ' / ' + s._van) + '   ·   Esc = stoppen'; };
   } else if (S.mode === 'powerpoint' && S.powerpoint) {
     slides = IX.expandPP({ bestand: S.powerpoint, aantal: S.aantal, seconden: window.SLIDE_SECONDS || 8 });
   } else {
