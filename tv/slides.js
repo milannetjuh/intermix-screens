@@ -1641,6 +1641,9 @@
       let name = ''; try { name = decodeURIComponent((m.getAttribute('src') || '').split('/').pop()); } catch (e) { return; }
       if (F[name]) { m.style.objectPosition = F[name]; m.style.transformOrigin = F[name]; }
     });
+    // Eigen elementen en verschoven onderdelen van het sjabloon
+    IX.applyParts(el, s);
+    IX.renderElements(el, s);
   };
   // Welke overgang en hoe snel, voor een dia (eigen, dan de map, dan het scherm)
   const TR_SECS = { snel: .5, normaal: .9, langzaam: 1.6 };
@@ -1661,7 +1664,7 @@
     livenieuws: 'Live nieuws', powerpoint: 'PowerPoint', kalender: 'Kalender', daglicht: 'Daglicht', feestdag: 'Feestdagen',
     weekend: 'Weekend', weetje: 'Wist je dat', referentie: 'Referentie', weer: 'Weer', media: 'Afbeelding of video',
     drieluik: 'Drie foto\'s', uitgelicht: 'Grote foto', stappen: 'Stappenplan', vergelijk: 'Vergelijken', collega: 'Nieuwe collega',
-    tijdlijn: 'Tijdlijn', lijst: 'Lijst', quiz: 'Quiz', programma: 'Programma', logos: 'Logo\'s', webpagina: 'Webpagina', vergadering: 'Vergaderruimte'
+    tijdlijn: 'Tijdlijn', lijst: 'Lijst', quiz: 'Quiz', programma: 'Programma', logos: 'Logo\'s', webpagina: 'Webpagina', vergadering: 'Vergaderruimte', ontwerp: 'Eigen ontwerp'
   };
 
   // Is een dia nu zichtbaar? (aan/uit, vanaf/tot met tijd, evenement tot en met zijn dag, verjaardag alleen op de dag)
@@ -1728,6 +1731,321 @@
     return [].concat(...g.map(x => x.dias));
   };
 
+  // ---------- Eigen elementen op een dia (tekstvakken, vormen, lijnen, foto's, iconen, QR-codes) ----------
+  // s.elementen = [{ id, soort, x, y, w, h (procenten van de dia), draai, spiegelH, spiegelV, dekking, verborgen, vast, ..., anim }]
+  // Volgorde in de lijst = laag (de laatste ligt bovenop). s.delen = { sleutel: { x, y, s } } verschuift onderdelen van het sjabloon.
+  const ELCSS = `
+  .ix-els { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+  .ix-el { position: absolute; }
+  .ix-el.ix-hasin { opacity: 0; }
+  .ix-slide.on .ix-el.ix-hasin { opacity: 1; }
+  .ix-slide.on .ix-el { animation: var(--anim, none); }
+  .ix-em, .ix-ec { position: absolute; inset: 0; }
+  .ix-slide.on .ix-em { animation: var(--emph, none); }
+  .ix-ec > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; display: block; }
+  .ix-ec.ix-img { overflow: hidden; }
+  .ix-ec.ix-img > div, .ix-ec.ix-img img, .ix-ec.ix-img video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .ix-ec.ix-img.ix-contain img, .ix-ec.ix-img.ix-contain video { object-fit: contain; }
+  .ix-ec.ix-qrc { background: #fff; border-radius: .6cqh; }
+  .ix-ec.ix-qrc svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ix-ec.ix-t { bottom: auto; min-height: 100%; font-family: var(--body); font-weight: 400; line-height: 1.2; overflow-wrap: break-word; color: var(--gfg); }
+  .ix-ec.ix-t.ix-kopf { font-family: var(--kop); font-weight: var(--kopw); line-height: 1.05; }
+  .ix-ec.ix-t.ix-panel { padding: .45em .7em; border-radius: .35em; }
+  .ix-ec.ix-t p, .ix-ec.ix-t div { margin: 0; }
+  .ix-ec.ix-t ul, .ix-ec.ix-t ol { margin: 0; padding-left: 1.25em; }
+  .ix-ec.ix-t b, .ix-ec.ix-t strong { font-weight: 700; }
+  .ix-ec.ix-t.ix-kopf b, .ix-ec.ix-t.ix-kopf strong { font-weight: 800; }
+  .ix-ec.ix-t mark { color: inherit; padding: 0 .12em; margin: 0 -.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+                     background: linear-gradient(var(--m, #FE931F), var(--m, #FE931F)) 0 88% / 100% 48% no-repeat; }
+  .ix-slide.on .ix-hlanim mark { animation: ixMark .9s cubic-bezier(.2,.7,.2,1) var(--md, .6s) both; }
+  @keyframes ixMark { from { background-size: 0% 48%; } }
+  .ix-tsplit .ix-w { display: inline-block; opacity: 0; white-space: pre; }
+  .ix-slide.on .ix-tsplit .ix-w { animation: ixWord .6s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--tb, 0s) + var(--i, 0) * var(--ts, .08s)); }
+  .ix-slide.on .ix-tsplit.ix-typ .ix-w { animation-name: ixType; animation-duration: .01s; }
+  @keyframes ixWord { from { opacity: 0; transform: translateY(.45em); } to { opacity: 1; transform: none; } }
+  @keyframes ixType { from { opacity: 0; } to { opacity: 1; } }
+  .ix-draw .ix-s { stroke-dasharray: 1; stroke-dashoffset: 1; fill-opacity: 0; }
+  .ix-slide.on .ix-draw .ix-s { animation: ixDraw var(--dd, 1s) cubic-bezier(.45,0,.25,1) var(--dl, 0s) both, ixDrawFill .5s ease calc(var(--dl, 0s) + var(--dd, 1s) * .8) both; }
+  @keyframes ixDraw { to { stroke-dashoffset: 0; } }
+  @keyframes ixDrawFill { to { fill-opacity: 1; } }
+  @keyframes ixInFade { from { opacity: 0; } }
+  @keyframes ixInUp { from { opacity: 0; transform: translateY(7cqh); } }
+  @keyframes ixInDown { from { opacity: 0; transform: translateY(-7cqh); } }
+  @keyframes ixInL { from { opacity: 0; transform: translateX(-9cqw); } }
+  @keyframes ixInR { from { opacity: 0; transform: translateX(9cqw); } }
+  @keyframes ixInZoom { from { opacity: 0; transform: scale(.55); } }
+  @keyframes ixInPop { 0% { opacity: 0; transform: scale(.3); } 55% { opacity: 1; transform: scale(1.08); } 78% { transform: scale(.97); } 100% { transform: none; } }
+  @keyframes ixInWipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes ixOutFade { to { opacity: 0; } }
+  @keyframes ixOutAway { to { opacity: 0; transform: translateX(-9cqw); } }
+  @keyframes ixOutZoom { to { opacity: 0; transform: scale(.55); } }
+  @keyframes ixPulse { 50% { transform: scale(1.07); } }
+  @keyframes ixFloat { 50% { transform: translateY(-1.6cqh); } }
+  @keyframes ixSpin { to { transform: rotate(360deg); } }
+  @keyframes ixSwing { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+  /* Stilstaand (editor): alles meteen op zijn eindplek */
+  .ix-static, .ix-static * { transition: none !important; }
+  .ix-static *:not(.ix-el):not(.ix-em):not(.ix-w):not(.ix-s):not(mark) { animation-duration: 0s !important; animation-delay: 0s !important; }
+  .ix-static .ix-el, .ix-static .ix-em, .ix-static .ix-w, .ix-static .ix-s, .ix-static mark { animation: none !important; }
+  .ix-static .ix-el.ix-hasin, .ix-static .ix-tsplit .ix-w { opacity: 1; }
+  .ix-static .ix-draw .ix-s { stroke-dashoffset: 0; fill-opacity: 1; }
+  .ix-static .ix-progress { display: none; }
+  .ix-ghost { opacity: .3; }
+  `;
+  { const st2 = document.createElement('style'); st2.textContent = ELCSS; document.head.appendChild(st2); }
+
+  // Kleuren: een eigen hex-kleur, of een rol uit het merk zodat het meekleurt met de stijl
+  IX.colorRoles = { tekst: 'var(--gfg)', accent: 'var(--gbar)', kop: 'var(--glab)', ondergrond: 'var(--g)', kaart: 'var(--card)', wit: '#fff', zwart: '#000' };
+  const col = (c, dflt) => c === 'geen' ? 'none' : IX.colorRoles[c] || (/^#[0-9a-f]{3,8}$/i.test(c || '') ? c : (dflt || 'var(--gfg)'));
+
+  // Iconen (24x24, lijnen)
+  IX.icons = {
+    vinkje: '<path d="M20 6 9 17l-5-5"/>',
+    kruis: '<path d="M18 6 6 18M6 6l12 12"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    pijl: '<path d="M5 12h14M12 5l7 7-7 7"/>',
+    ster: '<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z"/>',
+    hart: '<path d="M12 20.5s-8.5-5-8.5-11A4.8 4.8 0 0 1 12 6.6a4.8 4.8 0 0 1 8.5 2.9c0 6-8.5 11-8.5 11z"/>',
+    info: '<circle cx="12" cy="12" r="9.5"/><path d="M12 16.5v-5M12 7.8v.1"/>',
+    klok: '<circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l3.5 2"/>',
+    kalender: '<rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/>',
+    persoon: '<circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/>',
+    mensen: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 20.5a6.5 6.5 0 0 0-3-5.5"/>',
+    telefoon: '<path d="M21 16.4v3a2 2 0 0 1-2.2 2A19.5 19.5 0 0 1 2.6 5.2 2 2 0 0 1 4.6 3h3a2 2 0 0 1 2 1.7l.5 2.8a2 2 0 0 1-.6 1.8L8.1 10.7a15 15 0 0 0 5.2 5.2l1.4-1.4a2 2 0 0 1 1.8-.6l2.8.5a2 2 0 0 1 1.7 2z"/>',
+    mail: '<rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="M3 6.5l9 6.5 9-6.5"/>',
+    locatie: '<path d="M19.5 10c0 6-7.5 12-7.5 12S4.5 16 4.5 10a7.5 7.5 0 0 1 15 0z"/><circle cx="12" cy="10" r="2.8"/>',
+    lamp: '<path d="M9 18h6M10 21.5h4M12 2.5a6.8 6.8 0 0 0-4 12.3c.7.6 1 1.4 1 2.2h6c0-.8.3-1.6 1-2.2a6.8 6.8 0 0 0-4-12.3z"/>',
+    praat: '<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    beker: '<path d="M8 21h8M12 16.5V21M7 3.5h10v5a5 5 0 0 1-10 0zM17 5h3v1.5a3.5 3.5 0 0 1-3.5 3.5M7 5H4v1.5A3.5 3.5 0 0 0 7.5 10"/>',
+    kar: '<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a1 1 0 0 0 1 .8h9.7a1 1 0 0 0 1-.8L21 7H5.9"/>',
+    cadeau: '<rect x="3" y="8" width="18" height="4.5" rx="1"/><path d="M12 8v13.5M19.5 12.5V21h-15v-8.5M12 8S10.5 3 7.8 3a2.5 2.5 0 0 0 0 5M12 8s1.5-5 4.2-5a2.5 2.5 0 0 1 0 5"/>',
+    groei: '<path d="M21.5 7l-8 8-5-5L2.5 16M15.5 7h6v6"/>',
+    wifi: '<path d="M5 12.6a10 10 0 0 1 14 0M8.5 16.1a5 5 0 0 1 7 0M2 9a14.5 14.5 0 0 1 20 0M12 20h.01"/>',
+    duim: '<path d="M7 10.5v11M15 5.9 14 10h5.8a2 2 0 0 1 1.9 2.5l-2.3 8a2 2 0 0 1-1.9 1.5H4a2 2 0 0 1-2-2v-7.5a2 2 0 0 1 2-2h2.8a2 2 0 0 0 1.8-1.1L12 2.5a3 3 0 0 1 3 3.4z"/>'
+  };
+
+  // Punten van een veelhoek of ster in een vak van W x H, met marge i
+  function polyPts(n, W, H, i, star) {
+    const cx = W / 2, cy = H / 2, rx = W / 2 - i, ry = H / 2 - i, pts = [], k = star ? n * 2 : n;
+    for (let j = 0; j < k; j++) {
+      const a = -Math.PI / 2 + j * 2 * Math.PI / k, f = star && j % 2 ? .45 : 1;
+      pts.push((cx + Math.cos(a) * rx * f).toFixed(2) + ',' + (cy + Math.sin(a) * ry * f).toFixed(2));
+    }
+    return pts.join(' ');
+  }
+  function dashOf(e, sw) {
+    if (e.streep === 'gestreept') return ' stroke-dasharray="' + (sw * 3) + ' ' + (sw * 2) + '"';
+    if (e.streep === 'gestippeld') return ' stroke-dasharray="0.01 ' + (sw * 2.2) + '" stroke-linecap="round"';
+    return '';
+  }
+  // Vorm of lijn als SVG; eenheden: de dia is 1600 x 900 (16:9)
+  function shapeSvg(e) {
+    const W = Math.max(1, e.w * 16), H = Math.max(1, e.h * 9);
+    const hasStroke = e.soort === 'lijn' || (e.rand && e.rand !== 'geen');
+    const sw = hasStroke ? Math.max(.5, (e.dikte != null ? +e.dikte : e.soort === 'lijn' ? .6 : .4) * 9) : 0, i = sw / 2;
+    const fill = e.soort === 'lijn' ? 'none' : col(e.vulling || (e.vulling === '' ? '' : 'accent'), 'var(--gbar)');
+    const st = 'style="fill:' + (e.vulling === 'geen' ? 'none' : fill) + ';stroke:' + (hasStroke ? col(e.rand, 'var(--gfg)') : 'none') + ';stroke-width:' + sw + '"';
+    const common = ' class="ix-s" pathLength="1" ' + st + dashOf(e, sw) + ' stroke-linejoin="round"';
+    let body = '';
+    if (e.soort === 'lijn') {
+      const L = Math.max(sw * 3.2, 4), y = H / 2, cap = e.uiteinde === 'recht' ? 'butt' : 'round';
+      const a2 = e.pijl === 'eind' || e.pijl === 'beide', a1 = e.pijl === 'beide';
+      const x1 = i + (a1 ? L * .8 : 0), x2 = W - i - (a2 ? L * .8 : 0);
+      body = '<path d="M' + x1 + ' ' + y + 'H' + x2 + '" class="ix-s" pathLength="1" style="fill:none;stroke:' + col(e.rand, 'var(--gfg)') + ';stroke-width:' + sw + '" stroke-linecap="' + cap + '"' + dashOf(e, sw) + '/>';
+      const head = (x, d) => '<path class="ix-s" pathLength="1" d="M' + x + ' ' + y + 'L' + (x - d * L) + ' ' + (y - L * .62) + 'L' + (x - d * L) + ' ' + (y + L * .62) + 'Z" style="fill:' + col(e.rand, 'var(--gfg)') + ';stroke:' + col(e.rand, 'var(--gfg)') + ';stroke-width:' + (sw * .5) + '" stroke-linejoin="round"/>';
+      if (a2) body += head(W - i, 1);
+      if (a1) body += head(i, -1);
+    } else {
+      const v = e.vorm || 'rechthoek';
+      if (v === 'ellips') body = '<ellipse cx="' + W / 2 + '" cy="' + H / 2 + '" rx="' + Math.max(.1, W / 2 - i) + '" ry="' + Math.max(.1, H / 2 - i) + '"' + common + '/>';
+      else if (v === 'driehoek') body = '<polygon points="' + (W / 2) + ',' + i + ' ' + (W - i) + ',' + (H - i) + ' ' + i + ',' + (H - i) + '"' + common + '/>';
+      else if (v === 'ster') body = '<polygon points="' + polyPts(+e.hoeken || 5, W, H, i, true) + '"' + common + '/>';
+      else if (v === 'zeshoek') body = '<polygon points="' + polyPts(6, W, H, i) + '"' + common + '/>';
+      else if (v === 'veelhoek') body = '<polygon points="' + polyPts(Math.max(3, Math.min(12, +e.hoeken || 5)), W, H, i) + '"' + common + '/>';
+      else if (v === 'ballon') {
+        const bh = H * .78, r = Math.min(W, bh) * .18;
+        body = '<path d="M' + (i + r) + ' ' + i + 'H' + (W - i - r) + 'Q' + (W - i) + ' ' + i + ' ' + (W - i) + ' ' + (i + r) + 'V' + (bh - r) + 'Q' + (W - i) + ' ' + bh + ' ' + (W - i - r) + ' ' + bh +
+          'H' + (W * .38) + 'L' + (W * .16) + ' ' + (H - i) + 'L' + (W * .2) + ' ' + bh + 'H' + (i + r) + 'Q' + i + ' ' + bh + ' ' + i + ' ' + (bh - r) + 'V' + (i + r) + 'Q' + i + ' ' + i + ' ' + (i + r) + ' ' + i + 'Z"' + common + '/>';
+      } else {
+        const r = v === 'afgerond' ? Math.min(W, H) * (e.radius != null ? +e.radius : 18) / 100 : (+e.radius || 0) * Math.min(W, H) / 100;
+        body = '<rect x="' + i + '" y="' + i + '" width="' + Math.max(.1, W - sw) + '" height="' + Math.max(.1, H - sw) + '" rx="' + r + '"' + common + '/>';
+      }
+    }
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">' + body + '</svg>';
+  }
+
+  // Opgemaakte tekst opschonen: alleen opmaak, geen scripts of links
+  const OK_TAGS = { B: 1, STRONG: 1, I: 1, EM: 1, U: 1, S: 1, STRIKE: 1, BR: 1, DIV: 1, P: 1, UL: 1, OL: 1, LI: 1, SPAN: 1, MARK: 1, FONT: 1 };
+  IX.cleanHtml = function (html) {
+    const box = document.createElement('div'); box.innerHTML = String(html || '');
+    const walk = n => {
+      [...n.childNodes].forEach(c => {
+        if (c.nodeType === 3) return;
+        if (c.nodeType !== 1 || !OK_TAGS[c.tagName]) { if (c.nodeType === 1 && !/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED)$/.test(c.tagName)) { walk(c); c.replaceWith(...c.childNodes); } else c.remove(); return; }
+        // Kleur en markering bewaren, de rest weg
+        let color = c.style ? c.style.color : '', bg = c.style ? c.style.backgroundColor : '', m = c.style ? c.style.getPropertyValue('--m') : '';
+        const fw = c.style ? c.style.fontWeight : '', fs = c.style ? c.style.fontStyle : '';
+        if (c.tagName === 'FONT') color = c.getAttribute('color') || color;
+        [...c.attributes].forEach(a => c.removeAttribute(a.name));
+        let out = c;
+        if (c.tagName === 'FONT') { out = document.createElement('span'); out.append(...c.childNodes); c.replaceWith(out); }
+        if (bg && bg !== 'transparent' && !/rgba\(0, 0, 0, 0\)/.test(bg)) { const mk = document.createElement('mark'); mk.append(...out.childNodes); out.append(mk); mk.style.setProperty('--m', bg); }
+        if (m && out.tagName === 'MARK') out.style.setProperty('--m', m);
+        if (color) out.style.color = color;
+        if (fw && /^(normal|bold|[1-9]00)$/.test(fw)) out.style.fontWeight = fw;
+        if (fs === 'normal' || fs === 'italic') out.style.fontStyle = fs;
+        walk(out);
+      });
+    };
+    walk(box);
+    return box.innerHTML;
+  };
+  // Tekst in woorden of letters knippen voor de tekstanimatie
+  function splitText(node, mode) {
+    let i = 0;
+    const walk = n => [...n.childNodes].forEach(c => {
+      if (c.nodeType === 1) return walk(c);
+      if (c.nodeType !== 3 || !c.textContent) return;
+      const parts = mode === 'woord' || mode === 'regel' ? c.textContent.split(/(\s+)/) : [...c.textContent];
+      const frag = document.createDocumentFragment();
+      parts.forEach(p => {
+        if (!p) return;
+        if (/^\s+$/.test(p)) { frag.append(document.createTextNode(p)); return; }
+        const w = document.createElement('span'); w.className = 'ix-w'; w.textContent = p; w.style.setProperty('--i', i++); frag.append(w);
+      });
+      c.replaceWith(frag);
+    });
+    walk(node);
+  }
+
+  const IN = { vervagen: 'ixInFade', omhoog: 'ixInUp', omlaag: 'ixInDown', links: 'ixInL', rechts: 'ixInR', zoom: 'ixInZoom', pop: 'ixInPop', vegen: 'ixInWipe' };
+  const OUT = { vervagen: 'ixOutFade', weg: 'ixOutAway', zoom: 'ixOutZoom' };
+  const EMPH = { pulseren: ['ixPulse', 1.6, 'ease-in-out'], zweven: ['ixFloat', 3, 'ease-in-out'], draaien: ['ixSpin', 8, 'linear'], schommelen: ['ixSwing', 2.4, 'ease-in-out'] };
+  const num = (v, d) => v === '' || v == null || isNaN(+v) ? d : +v;
+
+  IX.buildElement = function (e) {
+    const A = e.anim || {};
+    const el = h('div', 'ix-el'); el.dataset.id = e.id || '';
+    el.style.left = num(e.x, 10) + '%'; el.style.top = num(e.y, 10) + '%'; el.style.width = num(e.w, 30) + '%'; el.style.height = num(e.h, 10) + '%';
+    const em = h('div', 'ix-em'), ec = h('div', 'ix-ec');
+    const tf = [];
+    if (+e.draai) tf.push('rotate(' + (+e.draai) + 'deg)');
+    if (e.spiegelH) tf.push('scaleX(-1)');
+    if (e.spiegelV) tf.push('scaleY(-1)');
+    if (tf.length) ec.style.transform = tf.join(' ');
+    if (e.dekking != null && e.dekking !== '' && +e.dekking < 100) ec.style.opacity = Math.max(0, +e.dekking) / 100;
+    const svgKind = e.soort === 'vorm' || e.soort === 'lijn' || e.soort === 'icoon';
+    if (e.soort === 'vorm' || e.soort === 'lijn') ec.innerHTML = shapeSvg(e);
+    else if (e.soort === 'icoon') {
+      const sw = num(e.dikte, 1.8);
+      ec.innerHTML = '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><g class="ix-s" pathLength="1" style="fill:none;stroke:' + col(e.rand, 'var(--gbar)') + ';stroke-width:' + sw + '" stroke-linecap="round" stroke-linejoin="round">' + (IX.icons[e.icoon] || IX.icons.ster) + '</g></svg>';
+      ec.querySelectorAll('path,circle,rect').forEach(p => { p.setAttribute('pathLength', '1'); p.classList.add('ix-s'); });
+      const g = ec.querySelector('g'); g.classList.remove('ix-s'); g.removeAttribute('pathLength');
+    } else if (e.soort === 'beeld') {
+      ec.classList.add('ix-img'); if (e.passend === 'passend') ec.classList.add('ix-contain');
+      if (e.bestand) ec.appendChild(media(e.bestand, ''));
+      if (+e.radius) ec.style.borderRadius = (+e.radius) + 'cqh';
+      ec.querySelectorAll('img').forEach(i => i.classList.remove('ix-kb'));
+    } else if (e.soort === 'qr') {
+      ec.classList.add('ix-qrc'); ec.innerHTML = QR.svg(e.link || 'https://www.intermix.nl') || '';
+    } else {
+      ec.classList.add('ix-t');
+      if (e.lettertype === 'kop') ec.classList.add('ix-kopf');
+      ec.style.fontSize = num(e.grootte, 5) + 'cqh';
+      if (e.kleur) ec.style.color = col(e.kleur);
+      if (e.uitlijnen) ec.style.textAlign = { links: 'left', midden: 'center', rechts: 'right', uitvullen: 'justify' }[e.uitlijnen] || 'left';
+      if (e.regel) ec.style.lineHeight = e.regel;
+      if (e.spatie) ec.style.letterSpacing = (+e.spatie) + 'em';
+      if (e.hoofdletters) ec.style.textTransform = 'uppercase';
+      if (e.schaduw) ec.style.textShadow = '0 .06em .35em rgba(0,0,0,.55)';
+      if (e.paneel && e.paneel !== 'geen') {
+        ec.classList.add('ix-panel');
+        ec.style.background = 'color-mix(in srgb, ' + col(e.paneel, 'var(--g)') + ' ' + num(e.paneelDekking, 80) + '%, transparent)';
+      }
+      ec.innerHTML = IX.cleanHtml(e.html != null ? e.html : 'Tekst');
+      if (A.tekst && !IX.editMode) {
+        splitText(ec, A.tekst);
+        ec.classList.add('ix-tsplit'); if (A.tekst === 'typ') ec.classList.add('ix-typ');
+        if (A.tekst === 'regel') ec.dataset.lines = '1';
+        ec.style.setProperty('--tb', num(A.inVertraging, 0) + 's');
+        ec.style.setProperty('--ts', ({ woord: .09, letter: .035, typ: .055, regel: .3 })[A.tekst] + 's');
+      }
+      if (ec.querySelector('mark') && A.markeer !== 'vast') { ec.classList.add('ix-hlanim'); ec.style.setProperty('--md', (num(A.inVertraging, 0) + .6) + 's'); }
+    }
+    // Animaties: binnenkomst en vertrek op het element, nadruk op de laag daarbinnen
+    const inD = num(A.inDuur, .8), inV = num(A.inVertraging, 0), anims = [];
+    if (A.in === 'tekenen' && svgKind) {
+      ec.classList.add('ix-draw'); ec.style.setProperty('--dd', Math.max(inD, .4) + 's'); ec.style.setProperty('--dl', inV + 's');
+    } else if (A.in && IN[A.in] || (A.in === 'tekenen')) {
+      anims.push((IN[A.in] || 'ixInFade') + ' ' + inD + 's ' + (A.in === 'pop' ? 'linear' : 'cubic-bezier(.2,.7,.2,1)') + ' ' + inV + 's both');
+      el.classList.add('ix-hasin');
+    }
+    if (A.uit && OUT[A.uit]) { const d = num(A.uitDuur, .6); anims.push(OUT[A.uit] + ' ' + d + 's ease-in calc(var(--dur, 12s) - ' + (d + .35) + 's) forwards'); }
+    if (anims.length) el.style.setProperty('--anim', anims.join(', '));
+    if (A.nadruk && EMPH[A.nadruk]) {
+      const [k, d, ease] = EMPH[A.nadruk];
+      em.style.setProperty('--emph', k + ' ' + d + 's ' + ease + ' ' + (inV + (A.in ? inD : 0)) + 's ' + (A.nadrukHerhaal === 'een' ? 1 : 'infinite'));
+    }
+    em.appendChild(ec); el.appendChild(em);
+    return el;
+  };
+
+  IX.renderElements = function (el, s) {
+    const list = (s._pp || s).elementen;
+    el.querySelectorAll(':scope > .ix-els').forEach(x => x.remove());
+    if (!Array.isArray(list) || !list.length) return;
+    const layer = h('div', 'ix-els');
+    list.forEach(e => {
+      if (e.verborgen && !IX.showHidden) return;
+      let n; try { n = IX.buildElement(e); } catch (er) { console.error(er); return; }
+      if (e.verborgen) n.classList.add('ix-ghost');
+      layer.appendChild(n);
+    });
+    el.appendChild(layer);
+  };
+
+  // Onderdelen van het sjabloon (titel, tekst, foto, logo) vinden, om ze te verschuiven of te bewerken
+  const NOT_PARTS = /^(type|map|palet|uitvoering|achtergrondFoto|logoPlek|logoMaat|overgang|snelheid|accent|kleur|passend|bron|feed|leeg|ics|link|weergave|url|van|tot|vanTijd|totTijd|aan|id|datum|tijd|ruimte)$/;
+  IX.parts = function (el, s) {
+    const o = s._pp || s, out = [], used = new Set();
+    const isFile = v => /\.(jpe?g|png|webp|gif|mp4|webm)$/i.test(v);
+    const tops = n => { while (n.parentElement && n.parentElement !== el) n = n.parentElement; return n; };
+    const leaves = [...el.querySelectorAll('*')].filter(n => !n.closest('.ix-els, .ix-bgown, .ix-foot') && !n.children.length && n.textContent.trim());
+    Object.keys(o).forEach(k => {
+      const v = o[k];
+      if (NOT_PARTS.test(k) || typeof v !== 'string' || !v.trim() || v.length > 400) return;
+      if (isFile(v)) {
+        const m = [...el.querySelectorAll('img, video')].find(n => { if (n.closest('.ix-els, .ix-bgown')) return false; try { return decodeURIComponent((n.getAttribute('src') || '').split('/').pop()) === v; } catch (e) { return false; } });
+        if (m) { const t = tops(m); if (!used.has(t) && t !== el) { used.add(t); out.push({ key: k, node: t, kind: 'foto' }); } }
+        return;
+      }
+      const n = leaves.find(x => !used.has(x) && x.textContent.trim() === v.trim());
+      if (n) { used.add(n); out.push({ key: k, node: n, kind: 'tekst' }); }
+    });
+    const lg = el.querySelector('img.ix-logo');
+    if (lg && !lg.closest('.ix-els')) out.push({ key: '_logo', node: lg, kind: 'logo' });
+    return out;
+  };
+  IX.applyParts = function (el, s) {
+    const D = (s._pp || s).delen; if (!D) return;
+    IX.parts(el, s).forEach(p => {
+      const d = D[p.key]; if (!d) return;
+      if (d.x || d.y) p.node.style.translate = (+d.x || 0) + 'cqw ' + (+d.y || 0) + 'cqh';
+      if (d.s && +d.s !== 1) p.node.style.scale = d.s;
+      if (d.verborgen) p.node.style.visibility = IX.showHidden ? '' : 'hidden';
+    });
+  };
+  // Na het plaatsen: woorden per regel nummeren (regel-animatie heeft de opmaak nodig)
+  IX.afterAppend = function (el) {
+    el.querySelectorAll('.ix-ec[data-lines]').forEach(ec => {
+      let line = -1, last = null;
+      ec.querySelectorAll('.ix-w').forEach(w => { const t = w.offsetTop; if (last === null || Math.abs(t - last) > 2) { line++; last = t; } w.style.setProperty('--i', line); });
+    });
+  };
+
+  // Eigen ontwerp: een lege dia met alleen de ondergrond; alles staat in de elementen
+  T.ontwerp = function (s) { return { el: h('div', 'ix-slide ix-ontwerp'), seconds: s.seconden || 12 }; };
+
   // ---------- Het hele scherm ----------
   // Bouwt het scherm op: een vlak voor de dia's, eventueel een klok in een hoek en een nieuwsregel onderin.
   // cfg = doc.scherm: { hoek: { soort, plek }, lichtkrant: { aan, berichten, nieuws, snelheid, label } }.
@@ -1788,33 +2106,51 @@
   };
 
   // ---------- Afspelen ----------
+  function shrink(n) {
+    // lange namen/titels kleiner tot alles past
+    let size = parseFloat(getComputedStyle(n).fontSize);
+    const max = () => size * 3.3;
+    let guard = 60;
+    while (guard-- > 0 && size > 12 && (n.scrollWidth > n.clientWidth + 1 || n.offsetHeight > max())) { size *= 0.95; n.style.fontSize = size + 'px'; }
+  }
+  // Een gebouwde dia stijl geven en op het podium zetten (nog onzichtbaar)
+  IX.prepareSlide = function (stage, s, r) {
+    const el = r.el;
+    IX.applyStyle(el, s);
+    el.style.setProperty('--dur', (r.seconds || 12) + 's');
+    if (r.seconds) el.appendChild(h('div', 'ix-progress'));
+    stage.appendChild(el);
+    if (r.fit) shrink(r.fit);
+    const title = el.querySelector('.ix-title'); if (title) shrink(title);
+    IX.afterAppend(el);
+  };
+  // Eén dia stilstaand tonen (de editor bij het ontwerpen): alles staat meteen op zijn eindplek
+  IX.render = function (stage, s, opts) {
+    opts = opts || {};
+    stage.classList.add('ix-stage');
+    stage.querySelectorAll(':scope > .ix-slide').forEach(e => e.remove());
+    const make = T[s.type] || T.media;
+    let r; try { r = make(s); } catch (e) { console.error(e); return null; }
+    if (!r) return null;
+    if (opts.still) r.el.classList.add('ix-static');
+    IX.prepareSlide(stage, s, r);
+    r.el.style.transition = 'none'; r.el.classList.add('on');
+    if (r.video) { r.video.loop = true; r.video.play().catch(() => {}); }
+    return r.el;
+  };
+
   // Speelt een lijst dia's af op een podium. Geeft een stop-functie terug.
   IX.play = function (stage, slides, opts) {
     opts = opts || {};
     let i = -1, cur = null, timer = null, stopped = false;
     stage.classList.add('ix-stage');
-    function shrink(n) {
-      // lange namen/titels kleiner tot alles past
-      let size = parseFloat(getComputedStyle(n).fontSize);
-      const max = () => size * 3.3;
-      let guard = 60;
-      while (guard-- > 0 && size > 12 && (n.scrollWidth > n.clientWidth + 1 || n.offsetHeight > max())) { size *= 0.95; n.style.fontSize = size + 'px'; }
-    }
     const vis = opts.visible || (() => true);
     let skips = 0, hold = false, holdTimer = null;
     // De volgende dia van tevoren klaarzetten als het een live webpagina is: die laadt dan onzichtbaar,
     // en staat er meteen als hij aan de beurt is
     let pre = null, preTimer = null;
     function drop() { clearTimeout(preTimer); if (pre) { pre.r.el.remove(); pre = null; } }
-    function prepare(s, r) {
-      const el = r.el;
-      IX.applyStyle(el, s);
-      el.style.setProperty('--dur', (r.seconds || 12) + 's');
-      if (r.seconds) el.appendChild(h('div', 'ix-progress'));
-      stage.appendChild(el);
-      if (r.fit) shrink(r.fit);
-      const title = el.querySelector('.ix-title'); if (title) shrink(title);
-    }
+    function prepare(s, r) { IX.prepareSlide(stage, s, r); }
     function preload() {
       if (stopped || pre || !slides.length) return;
       let k = i, found = -1;

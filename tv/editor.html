@@ -150,6 +150,44 @@
   .focuslist { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--muted); }
   .focuslist div { display: flex; align-items: center; gap: 8px; } .focuslist span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .focuslist button { font-size: 12px; padding: 3px 10px; }
+  #stagewrap { position: relative; flex: none; width: 100%; }
+  #dlayer { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+  .dbox { position: absolute; outline: 1.5px solid var(--blauw); box-shadow: 0 0 0 3px rgba(255,255,255,.5); transform-origin: 50% 50%; }
+  .dbox.part { outline-style: dashed; }
+  .dbox.locked { outline-color: #8a9a9e; }
+  .dbox.typing { outline-style: dotted; box-shadow: none; }
+  .dh { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; background: #fff; border: 1.5px solid var(--blauw); border-radius: 3px; pointer-events: auto; touch-action: none; }
+  .h-nw { left: 0; top: 0; cursor: nwse-resize; } .h-n { left: 50%; top: 0; cursor: ns-resize; } .h-ne { left: 100%; top: 0; cursor: nesw-resize; }
+  .h-e { left: 100%; top: 50%; cursor: ew-resize; } .h-se { left: 100%; top: 100%; cursor: nwse-resize; } .h-s { left: 50%; top: 100%; cursor: ns-resize; }
+  .h-sw { left: 0; top: 100%; cursor: nesw-resize; } .h-w { left: 0; top: 50%; cursor: ew-resize; }
+  .dh.rot { left: 50%; top: -26px; border-radius: 50%; cursor: grab; }
+  .dguide { position: absolute; background: var(--oranje, #FE931F); }
+  #stage .ix-editing .ix-el { pointer-events: auto; cursor: move; }
+  #stage .ix-editing [contenteditable=true], #stage .ix-editing [contenteditable=plaintext-only] { cursor: text; outline: none; }
+  #stage .ix-editing .ix-ec.ix-img:empty { background: repeating-linear-gradient(45deg, rgba(255,255,255,.14) 0 10px, rgba(255,255,255,.05) 10px 20px); outline: 1px dashed rgba(255,255,255,.55); outline-offset: -1px; }
+  .addgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 18px; }
+  .addb { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px 7px; font-size: 12px; border-radius: 10px; }
+  .dhead { margin: 2px 0 8px; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .acts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .acts button { font-size: 12px; padding: 4px 11px; }
+  .acts button[aria-pressed=true] { border-color: var(--blauw); background: var(--sel); }
+  .tbar { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 4px; }
+  .tbar button { min-width: 36px; height: 32px; padding: 0 10px; border-radius: 8px; font-size: 14px; }
+  .nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+  .nums label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 3px; white-space: nowrap; }
+  .nums input { width: 100%; font: inherit; padding: 6px 8px; border: 1px solid rgba(6,39,46,.18); border-radius: 8px; }
+  .icongrid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-bottom: 14px; }
+  .icongrid .ib { aspect-ratio: 1; padding: 0; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; }
+  .icongrid .ib[aria-pressed=true] { border: 2px solid var(--blauw); background: var(--sel); }
+  .cpick { width: 34px; height: 30px; padding: 2px; border: 1px solid var(--line); border-radius: 999px; background: #fff; cursor: pointer; }
+  .layers { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .layers li { display: flex; align-items: center; gap: 4px; }
+  .layers .lname { flex: 1; min-width: 0; text-align: left; font-size: 13px; padding: 6px 10px; border-radius: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .layers .lname[aria-pressed=true] { border: 2px solid var(--blauw); background: var(--sel); padding: 5px 9px; }
+  .layers .lname.off { color: var(--muted); text-decoration: line-through; }
+  .layers .li { width: 32px; height: 32px; padding: 0; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); }
+  .layers .li[aria-pressed=true] { color: var(--text); }
+  .keys { margin-top: 14px !important; line-height: 1.5; }
   #stage.picking { cursor: crosshair; outline: 3px dashed var(--blauw); outline-offset: 3px; }
   button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--blauw); outline-offset: 2px; }
 
@@ -230,7 +268,7 @@
   <span class="where" id="where"></span>
   <span class="sp"></span>
   <span class="state" id="state">Alles staat op de tv</span>
-  <button type="button" class="hbtn" id="undo" disabled title="Ongedaan maken (Ctrl+Z)">Ongedaan maken</button>
+  <button type="button" class="hbtn" id="undo" disabled title="Ongedaan maken (Ctrl+Z)">Ongedaan maken</button><button type="button" class="hbtn" id="redo" disabled title="Opnieuw doen (Ctrl+Y)" aria-label="Opnieuw doen">↷</button>
   <button type="button" class="hbtn" id="tvsbtn" title="Hoe de tv's ervoor staan">Tv's<span class="dot" id="tvsdot"></span></button>
   <button type="button" class="hbtn" id="histbtn" title="Eerdere versies terugzetten">Geschiedenis</button>
   <a id="old" href="#" title="De editor zoals hij was, met dezelfde dia's">Oude editor</a>
@@ -254,7 +292,7 @@
     <button id="replay">Opnieuw afspelen</button>
     <button id="playall">Alles afspelen</button>
   </div>
-  <div id="stage"></div>
+  <div id="stagewrap"><div id="stage"></div><div id="dlayer" aria-hidden="true"></div></div>
   <p class="tip"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="#5d6f73" fill="none"/><path d="M8 5v4M8 11v.5" stroke="#5d6f73" stroke-width="1.5"/></svg>
     <span id="tip">Wat je verandert, zie je meteen hier. Met <b>Op de tv zetten</b> staat het binnen een minuut op de tv. De tv speelt de mappen van boven naar beneden; slepen in de afspeellijst verandert de volgorde.</span></p>
 </main>
@@ -263,6 +301,7 @@
   <div class="phead"><div class="pt" id="ptype"></div><div class="pn" id="pname"></div></div>
   <div class="tabs" role="tablist" id="tabs">
     <button type="button" role="tab" data-tab="inhoud">Inhoud</button>
+    <button type="button" role="tab" data-tab="ontwerp">Ontwerp</button>
     <button type="button" role="tab" data-tab="stijl">Stijl</button>
     <button type="button" role="tab" data-tab="plan">Wanneer en waar</button>
   </div>
@@ -315,6 +354,11 @@ let doc = { versie: 2, mappen: [{ id: 'algemeen', naam: 'Algemeen' }], dias: [] 
 const $ = id => document.getElementById(id);
 $('old').href = 'editor-oud.html?t=' + encodeURIComponent(TOKEN);
 const DEFAULTS = {
+  ontwerp: { seconden: 12, elementen: [
+    { soort: 'tekst', lettertype: 'kop', html: 'Jouw <mark>titel</mark> hier', x: 8, y: 26, w: 72, h: 16, grootte: 11, anim: { in: 'omhoog' } },
+    { soort: 'lijn', x: 8.3, y: 49, w: 14, h: 2, rand: 'accent', dikte: .9, anim: { in: 'tekenen', inVertraging: .5 } },
+    { soort: 'tekst', html: 'Dubbelklik om te typen. Voeg vormen, foto\'s en iconen toe in het tabblad Ontwerp.', x: 8, y: 56, w: 56, h: 12, grootte: 4.2, anim: { in: 'vervagen', inVertraging: .8 } }
+  ] },
   nieuws: { label: 'Intern nieuws', titel: '', tekst: '', afbeelding: '', seconden: 12 },
   evenement: { titel: '', datum: '', tijd: '', locatie: '', tekst: '', afbeelding: '', link: '', seconden: 14 },
   verjaardag: { label: 'Vandaag jarig', naam: '', datum: '', jaarlijks: true, tekst: '', afbeelding: '', seconden: 12 },
@@ -352,7 +396,7 @@ const DEFAULTS = {
 };
 // De galerij bij "Nieuwe dia": drie groepen met een korte uitleg per soort
 const KINDS = [
-  ['Zelf invullen', 'je typt de tekst', [['nieuws', 'Bericht met foto'], ['evenement', 'Datum, plaats en QR-code'], ['vacature', 'Functie en punten'], ['tekst', 'Eén korte boodschap'],
+  ['Zelf invullen', 'je typt de tekst', [['ontwerp', 'Leeg vel, zelf vormgeven'], ['nieuws', 'Bericht met foto'], ['evenement', 'Datum, plaats en QR-code'], ['vacature', 'Functie en punten'], ['tekst', 'Eén korte boodschap'],
     ['welkom', 'Voor bezoek, met logo'], ['weetje', 'Elke ronde een weetje'], ['cijfers', 'Drie getallen'], ['aftellen', 'Live naar een datum'], ['referentie', 'Quote van een klant'], ['verjaardag', 'Alleen op de dag zelf'],
     ['collega', 'Naam, functie en foto'], ['stappen', 'Drie of vier stappen'], ['lijst', 'Tot acht punten'], ['vergelijk', 'Twee kolommen naast elkaar'],
     ['tijdlijn', 'Jaartallen op een lijn'], ['programma', 'Tijden en onderdelen'], ['quiz', 'Vraag, dan het antwoord'], ['webpagina', 'Een website, live']]],
@@ -369,28 +413,41 @@ function toast(msg, err) { const t = $('toast'); t.textContent = msg; t.classNam
 function setDirty(d) { dirty = d; if (d) noteChange(); $('save').disabled = !d; if (!otherSaved) { $('state').textContent = d ? 'Nog niet op de tv' : 'Alles staat op de tv'; $('state').className = 'state' + (d ? ' dirty' : ''); } }
 // ---------- Ongedaan maken ----------
 // Vlak voor elke reeks wijzigingen wordt de toestand bewaard (maximaal 60 stappen terug)
-let undoStack = [], lastSnap = null, snapTimer = null, restoring = false, savedSnap = null;
+let undoStack = [], redoStack = [], lastSnap = null, snapTimer = null, restoring = false, savedSnap = null;
 const snap = () => JSON.stringify({ mappen: doc.mappen, dias: doc.dias, volgorde: doc.volgorde || '', scherm: doc.scherm || null });
 // Instellingen van de hele afspeellijst die mee moeten bij opslaan, ongedaan maken en geschiedenis
 const setOrder = (o) => { if (o && o.volgorde) doc.volgorde = o.volgorde; else delete doc.volgorde; if (o && o.scherm) doc.scherm = o.scherm; else delete doc.scherm; };
-function resetUndo() { undoStack = []; clearTimeout(snapTimer); snapTimer = null; lastSnap = snap(); savedSnap = dirty ? null : lastSnap; $('undo').disabled = true; }
+function resetUndo() { undoStack = []; redoStack = []; $('redo').disabled = true; clearTimeout(snapTimer); snapTimer = null; lastSnap = snap(); savedSnap = dirty ? null : lastSnap; $('undo').disabled = true; }
 function noteChange() {
   if (restoring || lastSnap === null) return;
-  if (!snapTimer) { undoStack.push(lastSnap); if (undoStack.length > 60) undoStack.shift(); $('undo').disabled = false; }
+  if (!snapTimer) { undoStack.push(lastSnap); if (undoStack.length > 60) undoStack.shift(); $('undo').disabled = false; redoStack = []; $('redo').disabled = true; }
   clearTimeout(snapTimer); snapTimer = setTimeout(() => { snapTimer = null; lastSnap = snap(); }, 700);
+}
+function restoreSnap(str) {
+  const o = JSON.parse(str);
+  restoring = true; doc.mappen = o.mappen; doc.dias = o.dias; setOrder(o); lastSnap = str; setDirty(str !== savedSnap); restoring = false;
+  $('undo').disabled = !undoStack.length; $('redo').disabled = !redoStack.length;
+  if (selFolder && !folder(selFolder)) selFolder = null;
+  sel = Math.max(0, Math.min(sel, doc.dias.length - 1));
+  renderList(); renderPanel(); preview();
 }
 function undo() {
   if (!undoStack.length) return;
+  if (textEdit) endTextEdit();
   clearTimeout(snapTimer); snapTimer = null;
-  const prev = undoStack.pop(), o = JSON.parse(prev);
-  restoring = true; doc.mappen = o.mappen; doc.dias = o.dias; setOrder(o); lastSnap = prev; setDirty(prev !== savedSnap); restoring = false;
-  $('undo').disabled = !undoStack.length;
-  if (selFolder && !folder(selFolder)) selFolder = null;
-  sel = Math.max(0, Math.min(sel, doc.dias.length - 1));
-  renderList(); renderPanel(); preview(); toast('Ongedaan gemaakt');
+  redoStack.push(snap());
+  restoreSnap(undoStack.pop()); toast('Ongedaan gemaakt');
+}
+function redo() {
+  if (!redoStack.length) return;
+  if (textEdit) endTextEdit();
+  clearTimeout(snapTimer); snapTimer = null;
+  undoStack.push(snap());
+  restoreSnap(redoStack.pop()); toast('Opnieuw gedaan');
 }
 function changed() { setDirty(true); renderList(); renderHead(); schedule(); }
 function title(s) {
+  if (s.type === 'ontwerp') { const t = (s.elementen || []).find(e => e.soort === 'tekst' && plain(e.html)); return t ? plain(t.html).slice(0, 60) : 'Eigen ontwerp'; }
   if (s.type === 'nieuws') return s.titel || 'Nieuws zonder titel';
   if (s.type === 'referentie') return s.bedrijf || s.naam || (s.quote ? s.quote.slice(0, 40) : 'Referentie zonder quote');
   if (s.type === 'weer') return 'Weer in ' + (window.WEATHER_PLACE || 'Sliedrecht');
@@ -597,8 +654,8 @@ function move(i, d) {
   setDirty(true); renderList(); renderPanel();
 }
 function stopPicking() { if (focusTarget) { focusTarget = null; $('stage').classList.remove('picking'); $('tip').innerHTML = TIP_HTML; } }
-function select(i) { sel = i; selFolder = null; selScreen = false; all = false; stopPicking(); renderList(); renderPanel(); preview(); }
-function selectFolder(id) { selFolder = id; selScreen = false; all = false; stopPicking(); renderList(); renderPanel(); preview(); }
+function select(i) { if (textEdit) endTextEdit(); if (i !== sel) dsel = null; sel = i; selFolder = null; selScreen = false; all = false; designPlay = false; stopPicking(); renderList(); renderPanel(); preview(); }
+function selectFolder(id) { if (textEdit) endTextEdit(); dsel = null; designPlay = false; selFolder = id; selScreen = false; all = false; stopPicking(); renderList(); renderPanel(); preview(); }
 // Vorige/volgende in de volgorde van de afspeellijst
 function order() { const out = []; doc.mappen.forEach(m => doc.dias.forEach((x, i) => { if (folderOf(x) === m.id) out.push(i); })); return out; }
 function step(d) {
@@ -709,7 +766,7 @@ function optButton(text, on, onclick, cls) {
 function sec(f, text) { const h = document.createElement('div'); h.className = 'sec'; h.textContent = text; f.append(h); }
 
 // ---------- Paneel ----------
-document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { tab = b.dataset.tab; renderPanel(); });
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { if (textEdit) endTextEdit(); const was = designing(); tab = b.dataset.tab; designPlay = false; renderPanel(); if (was || designing()) preview(); });
 function renderHead() {
   if (selScreen) { $('ptype').textContent = 'Scherm'; $('pname').textContent = TV || 'Alle tv\'s'; return; }
   if (selFolder) { const m = folder(selFolder); $('ptype').textContent = 'Map'; $('pname').textContent = m ? m.naam : ''; return; }
@@ -730,6 +787,7 @@ function renderForm() {
   const s = doc.dias[sel];
   if (!s) { f.innerHTML = '<p class="empty">Kies links een dia, of maak er een met <b>Nieuwe dia</b>.</p>'; return; }
   if (tab === 'stijl') renderStyle(f, s, false);
+  else if (tab === 'ontwerp') renderDesign(f, s);
   else if (tab === 'plan') renderPlan(f, s);
   else renderContent(f, s);
   const dup = document.createElement('button'); dup.type = 'button'; dup.textContent = 'Dupliceren';
@@ -991,6 +1049,10 @@ function renderContent(f, s) {
              input(s, 'feiten', { label: 'Weetjes (één per regel)', area: true, max: 1200, ph: 'Eén weetje per regel' }),
              filePicker(s, 'afbeelding', 'Foto (optioneel)', IMG));
     hint(f, 'Elke keer dat deze dia langskomt, staat het volgende weetje in beeld.');
+  } else if (s.type === 'ontwerp') {
+    hint(f, 'Deze dia is een leeg vel. Zet er koppen, tekst, vormen, lijnen, foto\'s, iconen en QR-codes op in het tabblad Ontwerp, en laat ze binnenkomen zoals je wilt.');
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'wide'; b.textContent = 'Naar Ontwerp';
+    b.onclick = () => { tab = 'ontwerp'; renderPanel(); preview(); }; f.append(b);
   } else if (s.type === 'weer') {
     hint(f, 'Het weer wordt elk half uur vanzelf bijgewerkt. Je hoeft hier niets in te vullen.');
     f.append(input(s, 'titel', { label: 'Kop (optioneel)', ph: 'Het weer in ' + (window.WEATHER_PLACE || 'Sliedrecht') }));
@@ -1244,7 +1306,7 @@ function renderScreenForm(f) {
     hint(g2, 'De dia\'s schuiven iets omhoog, zodat de nieuwsregel niets afdekt.');
   }
 }
-function selectScreen() { selScreen = true; selFolder = null; all = false; setFocusMode(null); renderList(); renderPanel(); preview(); }
+function selectScreen() { if (textEdit) endTextEdit(); dsel = null; designPlay = false; selScreen = true; selFolder = null; all = false; setFocusMode(null); renderList(); renderPanel(); preview(); }
 $('screenbtn').onclick = selectScreen;
 
 // Wanneer en waar: periode, tv's, map, aan/uit
@@ -1364,11 +1426,661 @@ function upload(done, kinds) {
   inp.click();
 }
 
+// ---------- Ontwerpen: zelf elementen op de dia zetten, slepen, schalen, draaien en typen ----------
+let dsel = null;            // gekozen ding op de dia: { el: id } of { part: sleutel }
+let designPlay = false;     // even afspelen terwijl het tabblad Ontwerp open is
+let textEdit = null;        // { id | part, ec }
+let panelStale = false;
+const SNAP_PX = 7;
+const r2 = v => Math.round(v * 100) / 100;
+const SHAPES = [['rechthoek', 'Rechthoek'], ['afgerond', 'Afgerond'], ['ellips', 'Cirkel'], ['driehoek', 'Driehoek'], ['ster', 'Ster'], ['zeshoek', 'Zeshoek'], ['veelhoek', 'Veelhoek'], ['ballon', 'Tekstballon']];
+const BRAND_HEX = [['#06272E', 'Donker petrol'], ['#265566', 'Royal navy'], ['#00AEC7', 'Intermix-blauw'], ['#FE931F', 'Écht oranje'], ['#FFFFFF', 'Wit'], ['#F6F6F6', 'Lichtgrijs'], ['#333333', 'Antraciet']];
+const MARKS = [['#FE931F', 'Oranje'], ['#00AEC7', 'Blauw'], ['#FFD84D', 'Geel'], ['#9BE3C3', 'Groen'], ['#F5A3C7', 'Roze']];
+const ROLES = [['tekst', 'Tekstkleur van de dia', '--gfg'], ['accent', 'Accentkleur van de dia', '--gbar'], ['kop', 'Kleur van de kopjes', '--glab'], ['ondergrond', 'Achtergrondkleur van de dia', '--g']];
+const PART_NAMES = { label: 'Kopje', titel: 'Titel', tekst: 'Tekst', naam: 'Naam', functie: 'Functie', bedrijf: 'Bedrijf', quote: 'Quote', afbeelding: 'Foto', bestand: 'Foto', datum: 'Datum', tijd: 'Tijd', locatie: 'Plaats', _logo: 'Logo' };
+const ICO = p => '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+const ADDS = [
+  ['kop', 'Kop', ICO('<path d="M5 4v12M15 4v12M5 10h10"/>')],
+  ['tekst', 'Tekst', ICO('<path d="M4 5h12M10 5v11"/>')],
+  ['rechthoek', 'Vlak', ICO('<rect x="3" y="5" width="14" height="10" rx="2.5"/>')],
+  ['cirkel', 'Cirkel', ICO('<circle cx="10" cy="10" r="6.5"/>')],
+  ['driehoek', 'Driehoek', ICO('<path d="M10 3.5 17 16H3z"/>')],
+  ['ster', 'Ster', ICO('<path d="m10 3 2.1 4.4 4.8.6-3.5 3.3.9 4.7-4.3-2.3L5.7 16l.9-4.7L3.1 8l4.8-.6z"/>')],
+  ['lijn', 'Lijn', ICO('<path d="M3 15 17 5"/>')],
+  ['pijl', 'Pijl', ICO('<path d="M3 10h13M12 6l4 4-4 4"/>')],
+  ['ballon', 'Ballon', ICO('<path d="M3.5 4h13v8.5H9l-4 3.5v-3.5H3.5z"/>')],
+  ['icoon', 'Icoon', ICO('<circle cx="10" cy="10" r="7"/><path d="M7 11.5a4 4 0 0 0 6 0M7.5 8h.01M12.5 8h.01"/>')],
+  ['foto', 'Foto', ICO('<rect x="3" y="4" width="14" height="12" rx="2"/><circle cx="7.5" cy="8.5" r="1.5"/><path d="m17 13-4-4-8 7"/>')],
+  ['qr', 'QR-code', ICO('<path d="M3 3h5v5H3zM12 3h5v5h-5zM3 12h5v5H3zM12 12h2M16 12v2M12 16h5"/>')]
+];
+const NEW_EL = {
+  kop: () => ({ soort: 'tekst', lettertype: 'kop', html: 'Een sterke kop', x: 8, y: 26, w: 60, h: 14, grootte: 9, anim: { in: 'omhoog' } }),
+  tekst: () => ({ soort: 'tekst', html: 'Typ hier je tekst', x: 8, y: 58, w: 50, h: 8, grootte: 4.5, anim: { in: 'vervagen', inVertraging: .3 } }),
+  rechthoek: () => ({ soort: 'vorm', vorm: 'afgerond', x: 40, y: 32, w: 20, h: 36, vulling: 'accent', anim: { in: 'zoom' } }),
+  cirkel: () => ({ soort: 'vorm', vorm: 'ellips', x: 43, y: 37, w: 14, h: 24.9, vulling: 'accent', anim: { in: 'pop' } }),
+  driehoek: () => ({ soort: 'vorm', vorm: 'driehoek', x: 43, y: 37, w: 14, h: 24.9, vulling: 'accent', anim: { in: 'pop' } }),
+  ster: () => ({ soort: 'vorm', vorm: 'ster', hoeken: 5, x: 43, y: 37, w: 14, h: 24.9, vulling: '#FE931F', anim: { in: 'pop', nadruk: 'schommelen' } }),
+  lijn: () => ({ soort: 'lijn', x: 8, y: 49, w: 30, h: 2, rand: 'accent', dikte: .7, anim: { in: 'tekenen' } }),
+  pijl: () => ({ soort: 'lijn', pijl: 'eind', x: 35, y: 49, w: 30, h: 4, rand: 'accent', dikte: .7, anim: { in: 'tekenen' } }),
+  ballon: () => ({ soort: 'vorm', vorm: 'ballon', x: 55, y: 20, w: 28, h: 34, vulling: 'wit', anim: { in: 'pop' } }),
+  icoon: () => ({ soort: 'icoon', icoon: 'ster', x: 45, y: 41, w: 10, h: 17.8, rand: 'accent', anim: { in: 'tekenen' } }),
+  foto: () => ({ soort: 'beeld', bestand: '', x: 55, y: 14, w: 36, h: 64, radius: 1.5, anim: { in: 'vervagen' } }),
+  qr: () => ({ soort: 'qr', link: 'https://www.intermix.nl', x: 82, y: 60, w: 12, h: 21.3 })
+};
+
+function designing() { const s = doc.dias[sel]; return tab === 'ontwerp' && !all && !selFolder && !selScreen && !designPlay && !!s && s.type !== 'powerpoint'; }
+function curSlide() { return doc.dias[sel]; }
+function elsOf(s) { if (!Array.isArray(s.elementen)) s.elementen = []; s.elementen.forEach(e => { if (!e.id) e.id = newId(); }); return s.elementen; }
+function selEl() { const s = curSlide(); return s && dsel && dsel.el ? (s.elementen || []).find(e => e.id === dsel.el) || null : null; }
+function slideNode() { return $('stage').querySelector('.ix-slide.ix-editing'); }
+function elNode(id) { const sl = slideNode(); return sl ? [...sl.querySelectorAll('.ix-el')].find(n => n.dataset.id === id) : null; }
+function partOf(key) { const sl = slideNode(); return sl ? IX.parts(sl, curSlide()).find(p => p.key === key) : null; }
+function touch() { setDirty(true); renderList(); renderHead(); }
+function upd() { touch(); designStage(); renderForm(); }
+function plain(html) { const d = document.createElement('div'); d.innerHTML = html || ''; return d.textContent.replace(/\s+/g, ' ').trim(); }
+function elName(e) {
+  if (e.soort === 'tekst') return (e.lettertype === 'kop' ? 'Kop: ' : 'Tekst: ') + (plain(e.html).slice(0, 30) || 'leeg');
+  if (e.soort === 'vorm') return (SHAPES.find(x => x[0] === (e.vorm || 'rechthoek')) || [0, 'Vorm'])[1];
+  if (e.soort === 'lijn') return e.pijl && e.pijl !== 'geen' ? 'Pijl' : 'Lijn';
+  if (e.soort === 'icoon') return 'Icoon: ' + (e.icoon || 'ster');
+  if (e.soort === 'beeld') return 'Foto' + (e.bestand ? ': ' + e.bestand : ' (nog kiezen)');
+  if (e.soort === 'qr') return 'QR-code';
+  return 'Element';
+}
+function partName(k) { return PART_NAMES[k] || (k.charAt(0).toUpperCase() + k.slice(1)); }
+
+// De dia stilstaand tekenen, met alles op zijn eindplek
+function designStage() {
+  const s = curSlide(); if (!s) return;
+  if (player) { player.stop(); player = null; }
+  elsOf(s);
+  IX.all = doc.dias; IX.inherit(doc);
+  const area = IX.screen($('stage'), doc.scherm);
+  IX.editMode = true; IX.showHidden = true;
+  let el = null;
+  try { el = IX.render(area, s, { still: true }); } finally { IX.editMode = false; IX.showHidden = false; }
+  $('mode').textContent = 'Ontwerpen: klik om iets te kiezen, sleep om te verplaatsen, dubbelklik om te typen';
+  $('playall').textContent = 'Alles afspelen';
+  $('replay').textContent = 'Afspelen';
+  if (!el) { drawSel(); return; }
+  el.classList.add('ix-editing'); el._ixs = s;
+  const D = s.delen || {};
+  IX.parts(el, s).forEach(p => { if (D[p.key] && D[p.key].verborgen) p.node.classList.add('ix-ghost'); });
+  el.querySelectorAll('img').forEach(i => i.addEventListener('load', () => drawSel(), { once: true }));
+  drawSel();
+  if (panelStale) { panelStale = false; renderForm(); }
+}
+function rebuildEl(e) {
+  const n = elNode(e.id); if (!n) return null;
+  IX.editMode = true; let nn;
+  try { nn = IX.buildElement(e); } finally { IX.editMode = false; }
+  if (e.verborgen) nn.classList.add('ix-ghost');
+  n.replaceWith(nn); return nn;
+}
+
+// ---------- Selectiekader, handgrepen en hulplijnen ----------
+function slideRect() { const sl = slideNode(); return sl ? sl.getBoundingClientRect() : null; }
+function heightPct(o) {
+  const n = elNode(o.id), sr = slideRect();
+  if (n && sr && sr.height) return Math.max(+o.h || 0, n.querySelector('.ix-ec').offsetHeight / sr.height * 100);
+  return +o.h || 0;
+}
+function boxOf(t) {
+  const wrap = $('stagewrap').getBoundingClientRect(), sr = slideRect(); if (!sr) return null;
+  if (t.el) {
+    const n = elNode(t.el); if (!n) return null;
+    const ec = n.querySelector('.ix-ec'), e = selEl();
+    return { x: sr.left - wrap.left + n.offsetLeft, y: sr.top - wrap.top + n.offsetTop, w: n.offsetWidth, h: Math.max(n.offsetHeight, ec.offsetHeight), rot: +(e && e.draai) || 0 };
+  }
+  const p = partOf(t.part); if (!p) return null;
+  const r = p.node.getBoundingClientRect();
+  return { x: r.left - wrap.left, y: r.top - wrap.top, w: r.width, h: r.height, rot: 0 };
+}
+function drawSel(guides) {
+  const L = $('dlayer'); L.innerHTML = '';
+  if (!designing() || !dsel) return;
+  const b = boxOf(dsel); if (!b) return;
+  const e = selEl(), locked = e && e.vast;
+  const box = document.createElement('div');
+  box.className = 'dbox' + (dsel.part ? ' part' : '') + (locked ? ' locked' : '') + (textEdit ? ' typing' : '');
+  Object.assign(box.style, { left: b.x + 'px', top: b.y + 'px', width: b.w + 'px', height: b.h + 'px', transform: b.rot ? 'rotate(' + b.rot + 'deg)' : '' });
+  if (!locked && !textEdit) {
+    const hs = dsel.part ? ['nw', 'ne', 'se', 'sw'] : e.soort === 'lijn' ? ['w', 'e'] : ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
+    hs.forEach(k => { const h = document.createElement('div'); h.className = 'dh h-' + k; h.addEventListener('pointerdown', ev => startResize(ev, k)); box.append(h); });
+    if (dsel.el) { const r = document.createElement('div'); r.className = 'dh rot'; r.title = 'Draaien (Shift: per 15 graden)'; r.addEventListener('pointerdown', startRotate); box.append(r); }
+  }
+  L.append(box);
+  const sr = slideRect(), wrap = $('stagewrap').getBoundingClientRect();
+  (guides || []).forEach(g => {
+    const d = document.createElement('div'); d.className = 'dguide';
+    if (g.x != null) Object.assign(d.style, { left: (sr.left - wrap.left + g.x / 100 * sr.width) + 'px', top: (sr.top - wrap.top) + 'px', width: '1px', height: sr.height + 'px' });
+    else Object.assign(d.style, { top: (sr.top - wrap.top + g.y / 100 * sr.height) + 'px', left: (sr.left - wrap.left) + 'px', height: '1px', width: sr.width + 'px' });
+    L.append(d);
+  });
+}
+function snapLines(s, skipId) {
+  const xs = [0, 5, 50, 95, 100], ys = [0, 5, 50, 95, 100];
+  elsOf(s).forEach(o => { if (o.id === skipId || o.verborgen) return; const hh = heightPct(o); xs.push(+o.x, +o.x + o.w / 2, +o.x + +o.w); ys.push(+o.y, +o.y + hh / 2, +o.y + hh); });
+  return { xs, ys };
+}
+function snapAxis(pos, size, lines, tol) {
+  let best = null;
+  [0, size / 2, size].forEach(off => lines.forEach(l => { const d = l - (pos + off); if (Math.abs(d) <= tol && (!best || Math.abs(d) < Math.abs(best.d))) best = { d, line: l }; }));
+  return best;
+}
+function nearest(v, lines, tol) { let b = null; lines.forEach(l => { if (Math.abs(l - v) <= tol && (b === null || Math.abs(l - v) < Math.abs(b - v))) b = l; }); return b; }
+const keepsRatio = e => e.soort === 'icoon' || e.soort === 'qr';
+
+// ---------- Slepen, schalen en draaien ----------
+function drag(onmove, ondone) {
+  const mv = m => onmove(m);
+  const up = m => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); ondone(m); };
+  window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+}
+function startMove(ev, t) {
+  const s = curSlide(), sr = slideRect(); if (!sr) return;
+  const e = t.el ? elsOf(s).find(x => x.id === t.el) : null;
+  if (e && e.vast) return;
+  const p = t.part ? partOf(t.part) : null; if (!e && !p) return;
+  const sx = ev.clientX, sy = ev.clientY;
+  const D = p ? Object.assign({}, (s.delen || {})[t.part]) : null;
+  const start = e ? { x: +e.x || 0, y: +e.y || 0 } : { x: +D.x || 0, y: +D.y || 0 };
+  const node = e ? elNode(e.id) : p.node, hp = e ? heightPct(e) : 0, lines = e ? snapLines(s, e.id) : null;
+  const pr0 = p ? p.node.getBoundingClientRect() : null;
+  let moved = false;
+  drag(m => {
+    if (!moved && Math.hypot(m.clientX - sx, m.clientY - sy) < 4) return;
+    moved = true;
+    let dx = (m.clientX - sx) / sr.width * 100, dy = (m.clientY - sy) / sr.height * 100;
+    if (m.shiftKey) { if (Math.abs(dx) > Math.abs(dy)) dy = 0; else dx = 0; }
+    let nx = start.x + dx, ny = start.y + dy; const guides = [];
+    const tx = SNAP_PX / sr.width * 100, ty = SNAP_PX / sr.height * 100;
+    if (e) {
+      if (!m.altKey) {
+        const bx = snapAxis(nx, +e.w, lines.xs, tx), by = snapAxis(ny, hp, lines.ys, ty);
+        if (bx) { nx += bx.d; guides.push({ x: bx.line }); }
+        if (by) { ny += by.d; guides.push({ y: by.line }); }
+      }
+      e.x = r2(nx); e.y = r2(ny);
+      node.style.left = e.x + '%'; node.style.top = e.y + '%';
+    } else {
+      if (!m.altKey) {
+        const cx = (pr0.left + pr0.width / 2 - sr.left) / sr.width * 100 + dx;
+        if (Math.abs(cx - 50) < tx) { nx += 50 - cx; guides.push({ x: 50 }); }
+      }
+      D.x = r2(nx); D.y = r2(ny);
+      node.style.translate = D.x + 'cqw ' + D.y + 'cqh';
+    }
+    drawSel(guides);
+  }, () => {
+    if (!moved) return;
+    if (D) setPartVals(t.part, { x: D.x || '', y: D.y || '' }, true);
+    touch(); drawSel(); renderForm();
+  });
+}
+function startResize(ev, k) {
+  ev.preventDefault(); ev.stopPropagation();
+  const s = curSlide(), sr = slideRect(); if (!sr || !dsel) return;
+  const sx = ev.clientX, sy = ev.clientY;
+  if (dsel.part) {
+    const key = dsel.part, p = partOf(key); if (!p) return;
+    const s0 = +((s.delen || {})[key] || {}).s || 1, r = p.node.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2, d0 = Math.max(4, Math.hypot(sx - cx, sy - cy));
+    let val = s0;
+    drag(m => { val = Math.max(.3, Math.min(3, r2(s0 * Math.hypot(m.clientX - cx, m.clientY - cy) / d0))); p.node.style.scale = val; drawSel(); },
+         () => { setPartVals(key, { s: val === 1 ? '' : val }, true); touch(); drawSel(); renderForm(); });
+    return;
+  }
+  const e = selEl(); if (!e || e.vast) return;
+  const st = { x: +e.x, y: +e.y, w: +e.w, h: +e.h }, a = (+e.draai || 0) * Math.PI / 180;
+  const ratio = (st.w * sr.width) / Math.max(1, st.h * sr.height), lines = snapLines(s, e.id);
+  const tx = SNAP_PX / sr.width * 100, ty = SNAP_PX / sr.height * 100;
+  drag(m => {
+    const dxp = m.clientX - sx, dyp = m.clientY - sy;
+    const lx = dxp * Math.cos(a) + dyp * Math.sin(a), ly = -dxp * Math.sin(a) + dyp * Math.cos(a);
+    const dx = lx / sr.width * 100, dy = ly / sr.height * 100;
+    let { x, y, w, h } = st;
+    if (k.includes('e')) w = st.w + dx;
+    if (k.includes('w')) { w = st.w - dx; x = st.x + dx; }
+    if (k.includes('s')) h = st.h + dy;
+    if (k.includes('n')) { h = st.h - dy; y = st.y + dy; }
+    if (!a && !m.altKey) {
+      let b;
+      if (k.includes('e') && (b = nearest(x + w, lines.xs, tx)) !== null) w = b - x;
+      if (k.includes('w') && (b = nearest(x, lines.xs, tx)) !== null) { w += x - b; x = b; }
+      if (k.includes('s') && (b = nearest(y + h, lines.ys, ty)) !== null) h = b - y;
+      if (k.includes('n') && (b = nearest(y, lines.ys, ty)) !== null) { h += y - b; y = b; }
+    }
+    if (k.length === 2 && (keepsRatio(e) !== !!m.shiftKey)) {
+      const hn = w * sr.width / ratio / sr.height;
+      if (k.includes('n')) y = st.y + st.h - hn;
+      h = hn;
+    }
+    if (w < 1) { if (k.includes('w')) x -= 1 - w; w = 1; }
+    if (h < .5) { if (k.includes('n')) y -= .5 - h; h = .5; }
+    Object.assign(e, { x: r2(x), y: r2(y), w: r2(w), h: r2(h) });
+    rebuildEl(e); drawSel();
+  }, () => { touch(); drawSel(); renderForm(); });
+}
+function startRotate(ev) {
+  ev.preventDefault(); ev.stopPropagation();
+  const e = selEl(), b = boxOf(dsel); if (!e || !b) return;
+  const wr = $('stagewrap').getBoundingClientRect(), cx = wr.left + b.x + b.w / 2, cy = wr.top + b.y + b.h / 2;
+  drag(m => {
+    let ang = Math.atan2(m.clientY - cy, m.clientX - cx) * 180 / Math.PI + 90;
+    if (m.shiftKey) ang = Math.round(ang / 15) * 15;
+    else { const nb = Math.round(ang / 90) * 90; if (Math.abs(ang - nb) < 4) ang = nb; }
+    ang = ((Math.round(ang) % 360) + 360) % 360; if (ang > 180) ang -= 360;
+    if (ang) e.draai = ang; else delete e.draai;
+    rebuildEl(e); drawSel();
+  }, () => { touch(); drawSel(); renderForm(); });
+}
+
+// ---------- Kiezen en typen op de dia ----------
+$('stage').addEventListener('pointerdown', ev => {
+  if (designPlay && tab === 'ontwerp') { designPlay = false; preview(); return; }
+  if (!designing() || ev.button !== 0 || focusTarget) return;
+  if (ev.target.closest('[contenteditable="true"], [contenteditable="plaintext-only"]')) return;
+  const s = curSlide(), sl = slideNode(); if (!sl) return;
+  const n = ev.target.closest('.ix-el');
+  let t = null;
+  if (n && sl.contains(n)) t = { el: n.dataset.id };
+  else { const p = IX.parts(sl, s).find(p => p.node === ev.target || p.node.contains(ev.target)); if (p) t = { part: p.key }; }
+  if (textEdit) endTextEdit();
+  if (!t) { if (dsel) { dsel = null; drawSel(); renderForm(); } return; }
+  const changedSel = JSON.stringify(t) !== JSON.stringify(dsel);
+  dsel = t; drawSel(); if (changedSel) renderForm();
+  ev.preventDefault();
+  startMove(ev, t);
+});
+$('stage').addEventListener('dblclick', ev => {
+  if (!designing()) return;
+  const sl = slideNode(); if (!sl) return;
+  const n = ev.target.closest('.ix-el');
+  if (n && sl.contains(n)) { startTextEdit(n.dataset.id, false); caretAt(ev); return; }
+  const p = IX.parts(sl, curSlide()).find(p => p.kind === 'tekst' && (p.node === ev.target || p.node.contains(ev.target)));
+  if (p) { startPartEdit(p.key); caretAt(ev); }
+});
+function caretAt(ev) {
+  if (!textEdit || !document.caretRangeFromPoint) return;
+  const r = document.caretRangeFromPoint(ev.clientX, ev.clientY);
+  if (r && textEdit.ec.contains(r.startContainer)) { const g = getSelection(); g.removeAllRanges(); g.addRange(r); }
+}
+function wireEditable(ec, oninput) {
+  ec.addEventListener('input', oninput);
+  ec.addEventListener('paste', pe => { pe.preventDefault(); document.execCommand('insertText', false, (pe.clipboardData || window.clipboardData).getData('text/plain')); });
+  ec.addEventListener('blur', () => setTimeout(() => { if (textEdit && textEdit.ec === ec && document.activeElement !== ec) endTextEdit(); }, 0));
+  ec.addEventListener('keydown', k => { if (k.key === 'Escape') { k.preventDefault(); endTextEdit(); } });
+}
+function startTextEdit(id, selectAll) {
+  const e = elsOf(curSlide()).find(x => x.id === id);
+  if (!e || e.soort !== 'tekst' || e.vast) return;
+  if (textEdit) endTextEdit();
+  dsel = { el: id };
+  const n = elNode(id); if (!n) return;
+  const ec = n.querySelector('.ix-ec');
+  textEdit = { id, ec };
+  ec.contentEditable = 'true'; ec.spellcheck = true; ec.setAttribute('role', 'textbox'); ec.setAttribute('aria-label', 'Tekst op de dia');
+  wireEditable(ec, () => { e.html = IX.cleanHtml(ec.innerHTML); touch(); drawSel(); });
+  ec.focus();
+  if (selectAll) { const r = document.createRange(); r.selectNodeContents(ec); const g = getSelection(); g.removeAllRanges(); g.addRange(r); }
+  drawSel(); renderForm();
+}
+function startPartEdit(key) {
+  const s = curSlide(), p = partOf(key); if (!p) return;
+  if (textEdit) endTextEdit();
+  dsel = { part: key };
+  const ec = p.node; textEdit = { part: key, ec };
+  ec.contentEditable = 'plaintext-only';
+  wireEditable(ec, () => { s[key] = ec.textContent; touch(); drawSel(); });
+  ec.focus(); drawSel(); renderForm();
+}
+function endTextEdit() {
+  const t = textEdit; if (!t) return;
+  textEdit = null;
+  if (t.id) { const e = elsOf(curSlide()).find(x => x.id === t.id); if (e) e.html = IX.cleanHtml(t.ec.innerHTML); }
+  t.ec.contentEditable = 'false';
+  if (designing()) designStage();
+  renderForm();
+}
+// Opmaak op de gekozen woorden (of de hele tekst als er niets gekozen is)
+function fmtText(cmd, val) {
+  const e = selEl(); if (!e || e.soort !== 'tekst') return;
+  if (!textEdit) startTextEdit(e.id, true);
+  if (!textEdit) return;
+  document.execCommand('styleWithCSS', false, cmd === 'foreColor' || cmd === 'hiliteColor');
+  document.execCommand(cmd, false, val);
+  e.html = IX.cleanHtml(textEdit.ec.innerHTML); touch(); drawSel();
+}
+function unwrapIn(test) {
+  const e = selEl(); if (!e) return;
+  if (!textEdit) startTextEdit(e.id, true);
+  if (!textEdit) return;
+  const g = getSelection(), r = g.rangeCount ? g.getRangeAt(0) : null, whole = !r || r.collapsed;
+  textEdit.ec.querySelectorAll('mark, span').forEach(m => { if (!whole && !r.intersectsNode(m)) return; test(m); });
+  e.html = IX.cleanHtml(textEdit.ec.innerHTML); touch();
+}
+const unmark = () => unwrapIn(m => { if (m.tagName === 'MARK') m.replaceWith(...m.childNodes); else m.style.backgroundColor = ''; });
+const uncolor = () => unwrapIn(m => { m.style.color = ''; });
+
+// ---------- Elementen toevoegen, kopiëren en ordenen ----------
+function addElement(k) {
+  const s = curSlide(); if (!s) return;
+  const list = elsOf(s), e = Object.assign({ id: newId() }, NEW_EL[k]());
+  while (list.some(o => Math.abs(o.x - e.x) < .5 && Math.abs(o.y - e.y) < .5)) { e.x += 2; e.y += 3; }
+  list.push(e); dsel = { el: e.id };
+  touch(); designStage(); renderForm();
+  if (e.soort === 'tekst') startTextEdit(e.id, true);
+  else announce(elName(e) + ' toegevoegd');
+}
+function announce(msg) { toast(msg); }
+function removeEl(e) {
+  const s = curSlide(), list = elsOf(s), i = list.indexOf(e); if (i < 0) return;
+  list.splice(i, 1); dsel = null; upd(); announce(elName(e) + ' verwijderd. Ctrl+Z zet het terug.');
+}
+function cloneEl(e, dx) { const c = JSON.parse(JSON.stringify(e)); c.id = newId(); c.x = r2(+c.x + (dx || 0)); c.y = r2(+c.y + (dx ? dx * 1.6 : 0)); delete c.vast; return c; }
+function duplicateEl(e) { const s = curSlide(), list = elsOf(s), c = cloneEl(e, 2); list.splice(list.indexOf(e) + 1, 0, c); dsel = { el: c.id }; upd(); }
+function copyEl(e) { try { localStorage.setItem('ix-klembord', JSON.stringify(e)); } catch (x) { /* niet erg */ } announce('Gekopieerd. Plak met Ctrl+V, ook op een andere dia.'); }
+function pasteEl() {
+  let e = null; try { e = JSON.parse(localStorage.getItem('ix-klembord') || 'null'); } catch (x) { e = null; }
+  if (!e || !e.soort) { announce('Er is nog niets gekopieerd'); return; }
+  const s = curSlide(), list = elsOf(s), c = cloneEl(e, list.some(o => o.x === e.x && o.y === e.y) ? 2 : 0);
+  list.push(c); dsel = { el: c.id }; upd(); announce('Geplakt');
+}
+function layer(e, d) {
+  const list = elsOf(curSlide()), i = list.indexOf(e), j = d === 'top' ? list.length - 1 : d === 'bottom' ? 0 : i + d;
+  if (j < 0 || j >= list.length || j === i) return;
+  list.splice(i, 1); list.splice(j, 0, e); upd();
+}
+function setPartVals(key, vals, quiet) {
+  const s = curSlide(); s.delen = s.delen || {};
+  const D = s.delen[key] = Object.assign({}, s.delen[key]);
+  Object.keys(vals).forEach(k => { if (vals[k] === '' || vals[k] == null || vals[k] === false) delete D[k]; else D[k] = vals[k]; });
+  if (!Object.keys(D).length) delete s.delen[key];
+  if (!Object.keys(s.delen).length) delete s.delen;
+  if (!quiet) upd();
+}
+function playDesign() { if (textEdit) endTextEdit(); designPlay = true; $('dlayer').innerHTML = ''; preview(); $('mode').textContent = 'Zo speelt deze dia af. Klik op de dia om verder te ontwerpen.'; $('replay').textContent = 'Opnieuw afspelen'; }
+
+// ---------- Het paneel Ontwerp ----------
+function renderDesign(f, s) {
+  if (s.type === 'powerpoint') { hint(f, 'Een PowerPoint-dia kun je hier niet ontwerpen. Kies Nieuwe dia en dan Eigen ontwerp om zelf een dia te maken.'); return; }
+  elsOf(s);
+  const sl = slideNode(); if (!sl || sl._ixs !== s) panelStale = true;
+  sec(f, 'Toevoegen');
+  const add = document.createElement('div'); add.className = 'addgrid'; add.setAttribute('role', 'group'); add.setAttribute('aria-label', 'Toevoegen aan de dia');
+  ADDS.forEach(([k, label, svg]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'addb'; b.innerHTML = svg + '<span>' + label + '</span>'; b.onclick = () => addElement(k); add.append(b); });
+  f.append(add);
+  const e = selEl();
+  if (dsel && dsel.el && !e) dsel = null;
+  if (e) renderElProps(f, s, e);
+  else if (dsel && dsel.part) renderPartProps(f, s, dsel.part);
+  else hint(f, 'Klik op de dia op iets om het te kiezen: ook de titel, tekst, foto en het logo van het sjabloon. Sleep om te verplaatsen, sleep een hoekje voor de maat, dubbelklik op tekst om te typen. Houd Alt ingedrukt om niet uit te lijnen, Shift om recht te slepen.');
+  renderLayers(f, s);
+  const k = document.createElement('p'); k.className = 'hint keys';
+  k.innerHTML = '<b>Toetsen</b>: pijltjes verschuiven (met Shift verder), Delete verwijdert, Ctrl+C / Ctrl+V kopiëren en plakken (ook naar een andere dia), Ctrl+D dupliceren, Ctrl+] en Ctrl+[ naar voren of achteren, Enter om te typen, Esc om los te laten, Ctrl+Z en Ctrl+Y ongedaan maken en opnieuw doen.';
+  f.append(k);
+}
+function row(cls) { const d = document.createElement('div'); d.className = cls || 'acts'; return d; }
+function btn(text, onclick, opt) {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.onclick = onclick;
+  if (opt && opt.title) b.title = opt.title;
+  if (opt && opt.pressed != null) b.setAttribute('aria-pressed', opt.pressed ? 'true' : 'false');
+  if (opt && opt.keep) b.addEventListener('mousedown', ev => ev.preventDefault());
+  if (opt && opt.cls) b.className = opt.cls;
+  return b;
+}
+function numBox(label, val, onval, opt) {
+  const w = document.createElement('div'); const id = 'n-' + label.replace(/\W+/g, '').toLowerCase();
+  const l = document.createElement('label'); l.textContent = label; l.htmlFor = id;
+  const i = document.createElement('input'); i.type = 'number'; i.id = id; i.step = (opt && opt.step) || 'any'; i.value = val == null || val === '' ? '' : val;
+  if (opt && opt.min != null) i.min = opt.min; if (opt && opt.max != null) i.max = opt.max;
+  i.oninput = () => { if (i.value === '' || isNaN(+i.value)) return; onval(+i.value); touch(); designStage(); };
+  w.append(l, i); return w;
+}
+function rangeRow(label, val, min, max, step, onval, fmtv) {
+  const d = document.createElement('div'); d.className = 'f';
+  const id = 'r-' + label.replace(/\W+/g, '').toLowerCase();
+  const l = document.createElement('label'); l.htmlFor = id; d.append(l);
+  const i = document.createElement('input'); i.type = 'range'; i.id = id; i.min = min; i.max = max; i.step = step; i.value = val; i.style.width = '100%';
+  const show = () => { l.textContent = label + ': ' + (fmtv ? fmtv(+i.value) : i.value); };
+  i.oninput = () => { show(); onval(+i.value); touch(); designStage(); };
+  show(); d.append(i); return d;
+}
+function roleColor(r) { const sl = slideNode(), v = (ROLES.find(x => x[0] === r) || [])[2]; return sl && v ? getComputedStyle(sl).getPropertyValue(v).trim() || '#ccc' : '#ccc'; }
+function colorRow(label, cur, onpick, opt) {
+  opt = opt || {};
+  const d = document.createElement('div'); d.className = 'f';
+  const l = document.createElement('div'); l.className = 'lbl'; l.textContent = label; d.append(l);
+  const r = document.createElement('div'); r.className = 'chips'; r.style.marginTop = '0'; r.setAttribute('role', 'group'); r.setAttribute('aria-label', label);
+  const dot = (val, name, bg) => {
+    const b = optButton('', (cur || '') === val, () => onpick(val), 'chip dotbtn');
+    const i = document.createElement('i'); i.style.background = bg; b.append(i); b.title = name; b.setAttribute('aria-label', name);
+    if (opt.keep) b.addEventListener('mousedown', ev => ev.preventDefault());
+    r.append(b);
+  };
+  if (opt.none) { const b = optButton('Geen', cur === 'geen', () => onpick('geen'), 'chip'); r.append(b); }
+  if (opt.dflt) { const b = optButton(opt.dflt, !cur, () => onpick(''), 'chip'); if (opt.keep) b.addEventListener('mousedown', ev => ev.preventDefault()); r.append(b); }
+  if (!opt.noRoles) ROLES.forEach(([k, name]) => dot(k, name, roleColor(k)));
+  (opt.list || BRAND_HEX).forEach(([hex, name]) => dot(hex, name, hex));
+  if (!opt.keep) {
+    const c = document.createElement('input'); c.type = 'color'; c.className = 'cpick'; c.title = 'Eigen kleur'; c.setAttribute('aria-label', 'Eigen kleur kiezen');
+    c.value = /^#[0-9a-f]{6}$/i.test(cur || '') ? cur : '#00aec7';
+    c.onchange = () => onpick(c.value);
+    r.append(c);
+  }
+  d.append(r); return d;
+}
+function renderElProps(f, s, e) {
+  const set = (k, v) => { if (v === '' || v == null || v === false) delete e[k]; else e[k] = v; upd(); };
+  const h = document.createElement('div'); h.className = 'dhead'; const b = document.createElement('b'); b.textContent = elName(e); h.append(b); f.append(h);
+  const a = row();
+  a.append(btn('Dupliceren', () => duplicateEl(e), { title: 'Ctrl+D' }), btn('Naar voren', () => layer(e, 1), { title: 'Ctrl+]' }), btn('Naar achteren', () => layer(e, -1), { title: 'Ctrl+[' }),
+    btn(e.vast ? 'Losmaken' : 'Vastzetten', () => set('vast', !e.vast), { title: 'Vastgezet kun je het niet per ongeluk verschuiven' }),
+    btn(e.verborgen ? 'Tonen' : 'Verbergen', () => set('verborgen', !e.verborgen)), btn('Verwijderen', () => removeEl(e), { title: 'Delete' }));
+  f.append(a);
+
+  if (e.soort === 'tekst') {
+    sec(f, 'Tekst');
+    const tb = row('tbar'); tb.setAttribute('role', 'toolbar'); tb.setAttribute('aria-label', 'Opmaak van de tekst');
+    [['B', 'bold', 'Vet (Ctrl+B)', 'font-weight:700'], ['I', 'italic', 'Schuin (Ctrl+I)', 'font-style:italic'], ['U', 'underline', 'Onderstrepen (Ctrl+U)', 'text-decoration:underline'], ['S', 'strikeThrough', 'Doorhalen', 'text-decoration:line-through']].forEach(([t, cmd, title, css]) => {
+      const x = btn('', () => fmtText(cmd), { title, keep: true }); x.innerHTML = '<span style="' + css + '">' + t + '</span>'; x.setAttribute('aria-label', title); tb.append(x);
+    });
+    tb.append(btn('• Lijst', () => fmtText('insertUnorderedList'), { keep: true, title: 'Opsomming' }), btn('1. Lijst', () => fmtText('insertOrderedList'), { keep: true, title: 'Genummerd' }));
+    f.append(tb);
+    hint(f, 'Kies eerst woorden op de dia (dubbelklik om te typen). Zonder keuze geldt het voor de hele tekst.');
+    f.append(colorRow('Markeren', '', v => v ? fmtText('hiliteColor', v) : unmark(), { keep: true, noRoles: true, list: MARKS, dflt: 'Geen' }));
+    f.append(colorRow('Kleur van de gekozen woorden', '', v => v ? fmtText('foreColor', v) : uncolor(), { keep: true, noRoles: true, dflt: 'Standaard' }));
+    f.append(choiceRow('Lettertype', [['kop', 'Kop'], ['', 'Gewone tekst']], e.lettertype || '', v => set('lettertype', v)));
+    const n = row('nums'); n.append(numBox('Grootte', e.grootte != null ? e.grootte : 5, v => { e.grootte = Math.max(1, v); }, { min: 1, max: 40, step: .5 })); f.append(n);
+    f.append(choiceRow('Snel kiezen', [['3', 'Klein'], ['4.5', 'Normaal'], ['7', 'Groot'], ['11', 'Heel groot'], ['16', 'Enorm']], String(e.grootte || ''), v => set('grootte', +v)));
+    f.append(colorRow('Kleur van de hele tekst', e.kleur || '', v => set('kleur', v), { dflt: 'Standaard' }));
+    f.append(choiceRow('Uitlijnen', [['', 'Links'], ['midden', 'Midden'], ['rechts', 'Rechts'], ['uitvullen', 'Uitvullen']], e.uitlijnen || '', v => set('uitlijnen', v)));
+    f.append(choiceRow('Regelafstand', [['1', 'Krap'], ['', 'Normaal'], ['1.5', 'Ruim']], String(e.regel || ''), v => set('regel', v ? +v : '')));
+    f.append(choiceRow('Letterafstand', [['-0.02', 'Smal'], ['', 'Normaal'], ['0.06', 'Breed'], ['0.15', 'Heel breed']], String(e.spatie || ''), v => set('spatie', v ? +v : '')));
+    const c = document.createElement('div'); c.className = 'f checks';
+    c.append(check('Hoofdletters', () => !!e.hoofdletters, v => { if (v) e.hoofdletters = true; else delete e.hoofdletters; }),
+             check('Schaduw (leesbaar op een foto)', () => !!e.schaduw, v => { if (v) e.schaduw = true; else delete e.schaduw; }));
+    f.append(c);
+    f.append(colorRow('Vlak achter de tekst', e.paneel || 'geen', v => set('paneel', v === 'geen' ? '' : v), { none: true }));
+    if (e.paneel) f.append(rangeRow('Dekking van het vlak', e.paneelDekking != null ? e.paneelDekking : 80, 10, 100, 5, v => { e.paneelDekking = v; }, v => v + '%'));
+  } else if (e.soort === 'vorm') {
+    sec(f, 'Vorm');
+    f.append(choiceRow('Soort', SHAPES, e.vorm || 'rechthoek', v => set('vorm', v)));
+    if (e.vorm === 'ster' || e.vorm === 'veelhoek') { const n = row('nums'); n.append(numBox(e.vorm === 'ster' ? 'Punten' : 'Hoeken', e.hoeken || 5, v => { e.hoeken = Math.max(3, Math.min(12, Math.round(v))); }, { min: 3, max: 12, step: 1 })); f.append(n); }
+    if (!e.vorm || e.vorm === 'rechthoek' || e.vorm === 'afgerond') f.append(rangeRow('Ronde hoeken', e.radius != null ? e.radius : (e.vorm === 'afgerond' ? 18 : 0), 0, 50, 1, v => { e.radius = v; if (v && e.vorm !== 'afgerond') e.vorm = 'rechthoek'; }, v => v + '%'));
+    f.append(colorRow('Vulling', e.vulling === undefined ? 'accent' : e.vulling, v => { e.vulling = v; upd(); }, { none: true }));
+    f.append(colorRow('Rand', e.rand || 'geen', v => set('rand', v === 'geen' ? '' : v), { none: true }));
+    if (e.rand && e.rand !== 'geen') {
+      f.append(rangeRow('Dikte van de rand', e.dikte != null ? e.dikte : .4, .1, 3, .1, v => { e.dikte = v; }));
+      f.append(choiceRow('Streep', [['', 'Doorgetrokken'], ['gestreept', 'Gestreept'], ['gestippeld', 'Gestippeld']], e.streep || '', v => set('streep', v)));
+    }
+  } else if (e.soort === 'lijn') {
+    sec(f, 'Lijn');
+    f.append(choiceRow('Pijlpunt', [['', 'Geen'], ['eind', 'Aan het eind'], ['beide', 'Beide kanten']], e.pijl || '', v => set('pijl', v)));
+    f.append(colorRow('Kleur', e.rand || '', v => set('rand', v), { dflt: 'Standaard' }));
+    f.append(rangeRow('Dikte', e.dikte != null ? e.dikte : .6, .1, 3, .1, v => { e.dikte = v; }));
+    f.append(choiceRow('Streep', [['', 'Doorgetrokken'], ['gestreept', 'Gestreept'], ['gestippeld', 'Gestippeld']], e.streep || '', v => set('streep', v)));
+    f.append(choiceRow('Uiteinden', [['', 'Rond'], ['recht', 'Recht']], e.uiteinde || '', v => set('uiteinde', v)));
+    hint(f, 'Schuin zetten doe je met het rondje boven de lijn (Shift: per 15 graden).');
+  } else if (e.soort === 'icoon') {
+    sec(f, 'Icoon');
+    const g = document.createElement('div'); g.className = 'icongrid'; g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'Kies een icoon');
+    Object.keys(IX.icons).forEach(k => {
+      const x = optButton('', (e.icoon || 'ster') === k, () => set('icoon', k), 'ib'); x.title = k; x.setAttribute('aria-label', k);
+      x.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IX.icons[k] + '</svg>';
+      g.append(x);
+    });
+    f.append(g);
+    f.append(colorRow('Kleur', e.rand || 'accent', v => set('rand', v)));
+    f.append(rangeRow('Dikte', e.dikte != null ? e.dikte : 1.8, .5, 3, .1, v => { e.dikte = v; }));
+  } else if (e.soort === 'beeld') {
+    sec(f, 'Foto of video');
+    const pick = document.createElement('div'); pick.className = 'pick';
+    const sel2 = document.createElement('select'); sel2.id = 'f-elbeeld';
+    sel2.innerHTML = '<option value="">Kies een bestand</option>';
+    files.filter(x => /\.(jpe?g|png|webp|gif|mp4|webm)$/i.test(x)).forEach(x => { const o = document.createElement('option'); o.value = o.textContent = x; sel2.append(o); });
+    sel2.value = e.bestand || ''; sel2.onchange = () => set('bestand', sel2.value);
+    const up = btn('Uploaden', () => upload(n => set('bestand', n), /\.(jpe?g|png|webp|gif|mp4|webm)$/i));
+    pick.append(sel2, up);
+    const pf = field('Bestand', pick); pf.querySelector('label').htmlFor = 'f-elbeeld'; f.append(pf);
+    f.append(choiceRow('Weergave', [['', 'Vlak vullen'], ['passend', 'Helemaal tonen']], e.passend || '', v => set('passend', v)));
+    f.append(rangeRow('Ronde hoeken', e.radius || 0, 0, 20, .5, v => { e.radius = v; }));
+  } else if (e.soort === 'qr') {
+    sec(f, 'QR-code');
+    const i = document.createElement('input'); i.type = 'text'; i.id = 'f-elqr'; i.value = e.link || ''; i.placeholder = 'https://…';
+    i.oninput = () => { e.link = i.value.trim(); touch(); schedule(); };
+    const qf = field('Link', i); qf.querySelector('label').htmlFor = 'f-elqr'; f.append(qf);
+  }
+
+  sec(f, 'Plaats en maat');
+  const n = row('nums');
+  n.append(numBox('Links', e.x, v => { e.x = r2(v); }, { step: .5 }), numBox('Boven', e.y, v => { e.y = r2(v); }, { step: .5 }),
+           numBox('Breedte', e.w, v => { e.w = Math.max(1, r2(v)); }, { step: .5, min: 1 }), numBox('Hoogte', e.h, v => { e.h = Math.max(.5, r2(v)); }, { step: .5, min: .5 }));
+  f.append(n);
+  const n2 = row('nums');
+  n2.append(numBox('Draaien', e.draai || 0, v => { if (v) e.draai = ((Math.round(v) + 540) % 360) - 180; else delete e.draai; }, { step: 1, min: -180, max: 180 }));
+  f.append(n2);
+  hint(f, 'In procenten van de dia. Links 0 is de linkerrand, Boven 0 de bovenkant.');
+  f.append(rangeRow('Dekking', e.dekking != null ? e.dekking : 100, 0, 100, 5, v => { if (v >= 100) delete e.dekking; else e.dekking = v; }, v => v + '%'));
+  const fl = row(); fl.append(btn('Spiegelen ↔', () => set('spiegelH', !e.spiegelH), { pressed: !!e.spiegelH }), btn('Spiegelen ↕', () => set('spiegelV', !e.spiegelV), { pressed: !!e.spiegelV }));
+  f.append(fl);
+  const al = document.createElement('div'); al.className = 'f';
+  const all2 = document.createElement('div'); all2.className = 'lbl'; all2.textContent = 'Uitlijnen op de dia'; al.append(all2);
+  const ar = row(); ar.setAttribute('role', 'group'); ar.setAttribute('aria-label', 'Uitlijnen op de dia');
+  const hp = () => heightPct(e);
+  [['Links', () => { e.x = 5; }], ['Midden', () => { e.x = r2(50 - e.w / 2); }], ['Rechts', () => { e.x = r2(95 - e.w); }],
+   ['Boven', () => { e.y = 5; }], ['Midden ↕', () => { e.y = r2(50 - hp() / 2); }], ['Onder', () => { e.y = r2(95 - hp()); }]].forEach(([t, fn]) => ar.append(btn(t, () => { if (e.vast) return; fn(); upd(); }, { title: 'Met wat ruimte tot de rand van de tv' })));
+  al.append(ar); f.append(al);
+
+  renderAnim(f, e);
+}
+function renderAnim(f, e) {
+  const A = e.anim || {};
+  const setA = (k, v) => { const B = e.anim = Object.assign({}, e.anim); if (v === '' || v == null) delete B[k]; else B[k] = v; if (!Object.keys(B).length) delete e.anim; upd(); };
+  sec(f, 'Animatie');
+  const drawable = e.soort === 'vorm' || e.soort === 'lijn' || e.soort === 'icoon';
+  const ins = [['', 'Geen'], ['vervagen', 'Vervagen'], ['omhoog', 'Omhoog'], ['omlaag', 'Omlaag'], ['links', 'Van links'], ['rechts', 'Van rechts'], ['zoom', 'Zoomen'], ['pop', 'Ploppen'], ['vegen', 'Vegen']];
+  if (drawable) ins.push(['tekenen', 'Tekenen']);
+  f.append(choiceRow('Binnenkomen', ins, A.in || '', v => setA('in', v)));
+  if (A.in || A.tekst) {
+    const n = row('nums');
+    n.append(numBox('Na (seconden)', A.inVertraging || 0, v => { const B = e.anim = Object.assign({}, e.anim); if (v > 0) B.inVertraging = Math.min(30, r2(v)); else delete B.inVertraging; }, { step: .1, min: 0, max: 30 }));
+    f.append(n);
+    f.append(choiceRow('Snelheid', [['0.5', 'Snel'], ['', 'Normaal'], ['1.4', 'Rustig']], String(A.inDuur || ''), v => setA('inDuur', v ? +v : '')));
+  }
+  if (e.soort === 'tekst') {
+    f.append(choiceRow('Tekst laten verschijnen', [['', 'In één keer'], ['regel', 'Per regel'], ['woord', 'Per woord'], ['letter', 'Per letter'], ['typ', 'Typen']], A.tekst || '', v => setA('tekst', v)));
+    if (/<mark/i.test(e.html || '')) f.append(choiceRow('Markering', [['', 'Wordt getekend'], ['vast', 'Staat er meteen']], A.markeer || '', v => setA('markeer', v)));
+  }
+  f.append(choiceRow('Blijven bewegen', [['', 'Nee'], ['pulseren', 'Kloppen'], ['zweven', 'Zweven'], ['draaien', 'Draaien'], ['schommelen', 'Schommelen']], A.nadruk || '', v => setA('nadruk', v)));
+  if (A.nadruk) f.append(choiceRow('Hoe vaak', [['', 'Steeds'], ['een', 'Eén keer']], A.nadrukHerhaal || '', v => setA('nadrukHerhaal', v)));
+  f.append(choiceRow('Verdwijnen aan het eind', [['', 'Nee'], ['vervagen', 'Vervagen'], ['weg', 'Wegschuiven'], ['zoom', 'Zoomen']], A.uit || '', v => setA('uit', v)));
+  const p = row(); p.append(btn('Speel de dia af', playDesign, { cls: 'primary' })); f.append(p);
+}
+function renderPartProps(f, s, key) {
+  const D = (s.delen || {})[key] || {};
+  const h = document.createElement('div'); h.className = 'dhead'; const b = document.createElement('b'); b.textContent = partName(key) + ' (uit het sjabloon)'; h.append(b); f.append(h);
+  hint(f, key === '_logo' ? 'Het logo kun je verschuiven of groter maken. Een vaste hoek kies je bij Stijl.' : 'Dit hoort bij het sjabloon. Je kunt het verschuiven, groter of kleiner maken of verbergen.' + (partOf(key) && partOf(key).kind === 'tekst' ? ' Dubbelklik erop om de tekst te veranderen.' : ''));
+  f.append(rangeRow('Grootte', Math.round((D.s || 1) * 100), 30, 300, 5, v => setPartVals(key, { s: v === 100 ? '' : v / 100 }, true), v => v + '%'));
+  const a = row();
+  a.append(btn('Terug naar de eigen plek', () => setPartVals(key, { x: '', y: '', s: '' }), { title: 'Plek en grootte zoals in het sjabloon' }),
+           btn(D.verborgen ? 'Weer tonen' : 'Verbergen', () => setPartVals(key, { verborgen: !D.verborgen })));
+  f.append(a);
+}
+function renderLayers(f, s) {
+  sec(f, 'Lagen');
+  const ul = document.createElement('ul'); ul.className = 'layers'; ul.setAttribute('aria-label', 'Lagen, bovenste eerst');
+  const list = elsOf(s);
+  if (!list.length) { const li = document.createElement('li'); li.className = 'hint'; li.textContent = 'Nog geen eigen elementen. Voeg hierboven iets toe.'; ul.append(li); }
+  list.slice().reverse().forEach(e => {
+    const li = document.createElement('li');
+    const nm = btn(elName(e), () => { if (textEdit) endTextEdit(); dsel = { el: e.id }; drawSel(); renderForm(); }, { pressed: !!(dsel && dsel.el === e.id), cls: 'lname' });
+    if (e.verborgen) nm.classList.add('off');
+    const eye = btn('', () => { if (e.verborgen) delete e.verborgen; else e.verborgen = true; upd(); }, { pressed: !e.verborgen, cls: 'li', title: e.verborgen ? 'Tonen' : 'Verbergen' });
+    eye.setAttribute('aria-label', (e.verborgen ? 'Tonen: ' : 'Verbergen: ') + elName(e));
+    eye.innerHTML = e.verborgen ? ICO('<path d="M3 3l14 14M8.6 8.7a2 2 0 0 0 2.8 2.8M6 6.2C4.3 7.3 3 10 3 10s2.5 5 7 5c1.4 0 2.6-.4 3.6-1M10 5c4.5 0 7 5 7 5s-.6 1.2-1.7 2.4"/>') : ICO('<path d="M3 10s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="10" cy="10" r="2"/>');
+    const lock = btn('', () => { if (e.vast) delete e.vast; else e.vast = true; upd(); }, { pressed: !!e.vast, cls: 'li', title: e.vast ? 'Losmaken' : 'Vastzetten' });
+    lock.setAttribute('aria-label', (e.vast ? 'Losmaken: ' : 'Vastzetten: ') + elName(e));
+    lock.innerHTML = e.vast ? ICO('<rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/>') : ICO('<rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 0 1 5.8-1"/>');
+    li.append(nm, eye, lock); ul.append(li);
+  });
+  f.append(ul);
+  const sl = slideNode(), parts = sl && sl._ixs === s ? IX.parts(sl, s) : [];
+  if (parts.length) {
+    const l = document.createElement('div'); l.className = 'lbl'; l.style.margin = '12px 0 6px'; l.textContent = 'Uit het sjabloon'; f.append(l);
+    const u2 = document.createElement('ul'); u2.className = 'layers';
+    parts.forEach(p => {
+      const D = (s.delen || {})[p.key] || {}, li = document.createElement('li');
+      const nm = btn(partName(p.key), () => { if (textEdit) endTextEdit(); dsel = { part: p.key }; drawSel(); renderForm(); }, { pressed: !!(dsel && dsel.part === p.key), cls: 'lname' });
+      if (D.verborgen) nm.classList.add('off');
+      const eye = btn('', () => setPartVals(p.key, { verborgen: !D.verborgen }), { pressed: !D.verborgen, cls: 'li', title: D.verborgen ? 'Tonen' : 'Verbergen' });
+      eye.setAttribute('aria-label', (D.verborgen ? 'Tonen: ' : 'Verbergen: ') + partName(p.key));
+      eye.innerHTML = D.verborgen ? ICO('<path d="M3 3l14 14M8.6 8.7a2 2 0 0 0 2.8 2.8M6 6.2C4.3 7.3 3 10 3 10s2.5 5 7 5c1.4 0 2.6-.4 3.6-1M10 5c4.5 0 7 5 7 5s-.6 1.2-1.7 2.4"/>') : ICO('<path d="M3 10s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="10" cy="10" r="2"/>');
+      li.append(nm, eye); u2.append(li);
+    });
+    f.append(u2);
+  }
+}
+
+// Toetsen tijdens het ontwerpen
+document.addEventListener('keydown', ev => {
+  if (!designing()) return;
+  const a = document.activeElement;
+  if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return;
+  if (document.querySelector('.modal:not(.hidden)')) return;
+  const mod = ev.ctrlKey || ev.metaKey, k = ev.key, s = curSlide();
+  if (mod && k.toLowerCase() === 'v') { ev.preventDefault(); pasteEl(); return; }
+  if (!dsel) return;
+  if (k === 'Escape') { dsel = null; drawSel(); renderForm(); return; }
+  const stepv = ev.shiftKey ? 2 : .25;
+  const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+  if (dsel.part) {
+    const D = (s.delen || {})[dsel.part] || {};
+    if (arrows[k]) { ev.preventDefault(); const [dx, dy] = arrows[k]; setPartVals(dsel.part, { x: r2((+D.x || 0) + dx * stepv) || '', y: r2((+D.y || 0) + dy * stepv) || '' }, true); touch(); designStage(); }
+    else if (k === 'Enter') { const p = partOf(dsel.part); if (p && p.kind === 'tekst') { ev.preventDefault(); startPartEdit(dsel.part); } }
+    return;
+  }
+  const e = selEl(); if (!e) return;
+  if (k === 'Delete' || k === 'Backspace') { ev.preventDefault(); removeEl(e); }
+  else if (arrows[k]) { ev.preventDefault(); if (e.vast) return; const [dx, dy] = arrows[k]; e.x = r2(+e.x + dx * stepv); e.y = r2(+e.y + dy * stepv); const n = elNode(e.id); if (n) { n.style.left = e.x + '%'; n.style.top = e.y + '%'; } touch(); drawSel(); }
+  else if (mod && k.toLowerCase() === 'c') { copyEl(e); }
+  else if (mod && k.toLowerCase() === 'x') { copyEl(e); removeEl(e); }
+  else if (mod && k.toLowerCase() === 'd') { ev.preventDefault(); duplicateEl(e); }
+  else if (mod && k === ']') { ev.preventDefault(); layer(e, ev.shiftKey ? 'top' : 1); }
+  else if (mod && k === '[') { ev.preventDefault(); layer(e, ev.shiftKey ? 'bottom' : -1); }
+  else if (k === 'Enter' && e.soort === 'tekst') { ev.preventDefault(); startTextEdit(e.id, true); }
+});
+window.addEventListener('resize', () => { if (designing()) drawSel(); });
+
 // ---------- Voorbeeld ----------
 let tm = null;
 function schedule() { clearTimeout(tm); tm = setTimeout(preview, 450); }
 function preview() {
   if (player) player.stop();
+  if (designing()) { designStage(); return; }
+  $('dlayer').innerHTML = '';
+  $('replay').textContent = 'Opnieuw afspelen';
   const stage = $('stage');
   let list;
   IX.all = doc.dias;
@@ -1386,8 +2098,8 @@ function preview() {
   if (!list.length) { player = null; return; }
   player = IX.play(area, list, { loopSingle: true, transition: doc.scherm || {}, reshuffle: shuffle ? last => IX.shuffled(doc, '', null, last && (last._pp || last).map).filter(x => IX.visible(x)) : null, onSlide: all ? (i, s) => { const k = doc.dias.indexOf(s._pp || s); if (k >= 0 && k !== sel) { sel = k; selFolder = null; renderList(); renderPanel(); } } : null });
 }
-$('replay').onclick = preview;
-$('playall').onclick = () => { all = !all; preview(); };
+$('replay').onclick = () => { if (tab === 'ontwerp' && !all && !selFolder && !selScreen && doc.dias[sel] && doc.dias[sel].type !== 'powerpoint') playDesign(); else preview(); };
+$('playall').onclick = () => { if (textEdit) endTextEdit(); all = !all; designPlay = false; preview(); };
 
 // ---------- Nieuwe dia ----------
 function openGallery() {
@@ -1421,7 +2133,7 @@ function addSlide(t, fid) {
   if (at < 0) at = doc.dias.length;
   doc.dias.splice(at, 0, s);
   $('gallery').classList.add('hidden');
-  tab = 'inhoud'; setDirty(true); select(at);
+  tab = t === 'ontwerp' ? 'ontwerp' : 'inhoud'; setDirty(true); select(at);
   const first = $('form').querySelector('input, textarea, select'); if (first) first.focus();
 }
 
@@ -1583,11 +2295,14 @@ loadOverview(); setInterval(loadOverview, 120000);
 $('hclose').onclick = () => $('history').classList.add('hidden');
 $('history').addEventListener('click', e => { if (e.target === $('history')) $('history').classList.add('hidden'); });
 $('undo').onclick = undo;
+$('redo').onclick = redo;
 $('save').onclick = () => save();
 document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); if (dirty) save(); }
   // Ctrl+Z buiten een tekstveld: de laatste wijziging aan de dia's terugdraaien (in een tekstveld doet de browser het zelf)
-  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); undo(); }
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '') || (document.activeElement && document.activeElement.isContentEditable);
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); undo(); }
+  if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z')) && !typing) { e.preventDefault(); redo(); }
   if (e.key === 'Escape' && !$('gallery').classList.contains('hidden')) closeGallery();
   if (e.key === 'Escape') { $('history').classList.add('hidden'); if (!$('overview').classList.contains('hidden')) $('oclose').onclick(); }
 });
