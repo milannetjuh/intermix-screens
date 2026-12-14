@@ -46,10 +46,58 @@
   .ix-gb { --g: var(--brand); --gfg: var(--onbrand); --glab: var(--labbrand); --gbar: var(--barbrand); --card: var(--dark); --cardfg: var(--ondark); --cardlab: var(--labdark); --chip: var(--chipbrand); --onchip: var(--onchipbrand); --gname: var(--namebrand); }
   .ix-gh { --g: var(--hl); --gfg: var(--onhl); --glab: var(--onhl); --gbar: var(--barhl); --card: var(--dark); --cardfg: var(--ondark); --cardlab: var(--labdark); --chip: var(--dark); --onchip: var(--ondark); --gname: var(--gfg); }
 
-  .ix-slide { position: absolute; inset: 0; opacity: 0; transition: opacity .9s cubic-bezier(.2,.7,.2,1);
+  .ix-slide { position: absolute; inset: 0; opacity: 0;
+              transition: opacity var(--trs, .9s) cubic-bezier(.2,.7,.2,1), transform var(--trs, .9s) cubic-bezier(.65,0,.35,1);
               font-family: var(--body); font-weight: var(--bodyw); color: var(--gfg, #fff); background: var(--g, #06272E); overflow: hidden; }
   .ix-slide.on { opacity: 1; }
   .ix-slide.out { opacity: 0; transition-delay: .25s; }
+
+  /* Overgangen tussen dia's (zonder klasse: vervagen) */
+  .ix-tr-schuif { opacity: 1; transform: translateX(100%); }
+  .ix-tr-omhoog { opacity: 1; transform: translateY(100%); }
+  .ix-tr-zoom { transform: scale(1.12); }
+  .ix-tr-schuif.on, .ix-tr-omhoog.on, .ix-tr-zoom.on { transform: none; }
+  .ix-tr-schuif.out { opacity: 1; transform: translateX(-100%); transition-delay: 0s; }
+  .ix-tr-omhoog.out { opacity: 1; transform: translateY(-100%); transition-delay: 0s; }
+  .ix-tr-zoom.out { transform: scale(.94); transition-delay: 0s; }
+  .ix-tr-geen, .ix-tr-geen.out { transition: none; }
+
+  /* Eigen achtergrond achter elke dia, met een laag in de ondergrondkleur om te dimmen */
+  .ix-hasbg { isolation: isolate; }
+  .ix-bgown { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+  .ix-bgown > div, .ix-bgown img, .ix-bgown video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .ix-bgown .ix-bgdim { background: var(--g); }
+
+  /* Logo op een eigen plek */
+  .ix-cl { position: absolute; z-index: 6; height: 4.6cqh; }
+  .ix-p-ijzersterk .ix-cl { height: 8cqh; }
+  .ix-p-ezmix .ix-cl { height: 5.6cqh; }
+  .ix-cl-lb { left: 6cqw; top: 5cqh; } .ix-cl-rb { right: 6cqw; top: 5cqh; }
+  .ix-cl-lo { left: 6cqw; bottom: 5cqh; } .ix-cl-ro { right: 6cqw; bottom: 5cqh; }
+  .ix-logo-moved .ix-foot { justify-content: flex-end; }
+  .ix-logo-moved.ix-logo-ro .ix-foot { justify-content: flex-start; }
+  .ix-logo-geen .ix-foot img.ix-logo { visibility: hidden; }
+
+  /* Het hele scherm: dia's, klok in een hoek en een nieuwsregel onderin */
+  .ix-area { position: absolute; inset: 0; }
+  .ix-hastick > .ix-area { bottom: 6.4cqmin; }
+  .ix-corner { position: absolute; z-index: 30; display: flex; align-items: center; gap: 1.2cqmin; padding: 1.1cqmin 2.2cqmin;
+               border-radius: 6cqmin; background: rgba(6,39,46,.78); color: #fff; font: 500 2.6cqmin/1 "Segoe UI", Arial, sans-serif;
+               font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ix-corner svg { width: 3.2cqmin; height: 3.2cqmin; }
+  .ix-corner .ix-sep { width: .3cqmin; height: 2.4cqmin; background: rgba(255,255,255,.35); }
+  .ix-c-lb { left: 2.5cqmin; top: 2.5cqmin; } .ix-c-rb { right: 2.5cqmin; top: 2.5cqmin; }
+  .ix-c-lo { left: 2.5cqmin; bottom: 2.5cqmin; } .ix-c-ro { right: 2.5cqmin; bottom: 2.5cqmin; }
+  .ix-hastick > .ix-c-lo, .ix-hastick > .ix-c-ro { bottom: 8.9cqmin; }
+  .ix-ticker { position: absolute; left: 0; right: 0; bottom: 0; height: 6.4cqmin; z-index: 30; display: flex; align-items: center; overflow: hidden;
+               background: #06272E; color: #fff; font: 400 2.7cqmin/1 "Segoe UI", Arial, sans-serif; }
+  .ix-ticker .ix-tlabel { flex: none; align-self: stretch; display: flex; align-items: center; padding: 0 2.4cqmin; background: #FE931F; color: #06272E;
+                          font-weight: 600; position: relative; z-index: 1; }
+  .ix-ticker .ix-tview { flex: 1; overflow: hidden; height: 100%; display: flex; align-items: center; }
+  .ix-ticker .ix-track { display: flex; white-space: nowrap; will-change: transform; animation: ixTick var(--tkd, 60s) linear infinite; }
+  .ix-ticker .ix-track span { padding: 0 2.4cqmin; display: flex; align-items: center; }
+  .ix-ticker .ix-track span::after { content: ""; width: 1cqmin; height: 1cqmin; border-radius: 50%; background: #00AEC7; margin-left: 4.8cqmin; }
+  @keyframes ixTick { to { transform: translateX(-50%); } }
   .ix-kop { font-family: var(--kop); font-weight: var(--kopw); line-height: 1; }
 
   /* Binnenkomst: elementen schuiven na elkaar omhoog in beeld */
@@ -1542,11 +1590,22 @@
     const ms = (doc && doc.mappen) || [], ids = ms.map(m => m.id);
     ((doc && doc.dias) || []).forEach(s => { const m = ms[Math.max(0, ids.indexOf(s.map))]; if (m) IX.folderStyle.set(s, m); });
   };
+  // Stijlinstellingen die een dia van zijn map overneemt als hij ze zelf niet heeft
+  IX.styleKeys = ['palet', 'uitvoering', 'achtergrondFoto', 'dimmen', 'accent', 'logoPlek', 'logoMaat', 'overgang', 'snelheid'];
   IX.styleOf = function (s) {
-    const f = IX.folderStyle.get(s._pp || s) || {};
+    const f = IX.folderStyle.get(s._pp || s) || {}, o = s._pp || s;
+    const pick = k => o[k] != null && o[k] !== '' ? o[k] : f[k] != null && f[k] !== '' ? f[k] : '';
     const palet = IX.palettes[s.palet] ? s.palet : IX.palettes[f.palet] ? f.palet : 'intermix';
     const v = s.uitvoering || f.uitvoering;
-    return { palet, kind: IX.variants[v] || IX.baseKind(s) };
+    return { palet, kind: IX.variants[v] || IX.baseKind(s), bg: pick('achtergrondFoto'), dim: pick('dimmen'), accent: pick('accent'),
+             logo: pick('logoPlek'), logoMaat: pick('logoMaat'), overgang: pick('overgang'), snelheid: pick('snelheid') };
+  };
+  const LOGO_ZOOM = { klein: .72, groot: 1.5 };
+  // Leesbare tekstkleur op een kleur (wit of donker)
+  IX.onColor = function (hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return '#fff';
+    const n = parseInt(m[1], 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });
+    return .2126 * c[0] + .7152 * c[1] + .0722 * c[2] > .4 ? '#06272E' : '#fff';
   };
   IX.applyStyle = function (el, s) {
     const st = IX.styleOf(s), P = IX.palettes[st.palet];
@@ -1556,6 +1615,44 @@
     if (st.palet !== 'intermix') el.classList.add('ix-p-' + st.palet);
     el.querySelectorAll('img.ix-logo').forEach(i => { i.src = IX.asset + P.logo[st.kind]; });
     el.querySelectorAll('img.ix-mark').forEach(i => { if (!P.mark) i.remove(); else i.src = IX.asset + (st.kind === 'l' ? 'icoon.png' : 'icoon-wit.png'); });
+    // Accentkleur: streepjes, kopjes en datumblokken
+    if (/^#[0-9a-f]{6}$/i.test(st.accent)) {
+      ['--gbar', '--glab', '--chip', '--barbrand', '--labdark', '--lablight', '--labmid'].forEach(k => el.style.setProperty(k, st.accent));
+      el.style.setProperty('--onchip', IX.onColor(st.accent));
+    }
+    // Eigen achtergrond (foto of video), gedimd met de ondergrondkleur
+    if (st.bg && s.type !== 'powerpoint') {
+      const bg = h('div', 'ix-bgown'); bg.appendChild(media(st.bg, ''));
+      const dim = h('div', 'ix-bgdim'); dim.style.opacity = Math.max(0, Math.min(90, st.dim === '' ? 45 : +st.dim)) / 100;
+      bg.appendChild(dim); el.insertBefore(bg, el.firstChild); el.classList.add('ix-hasbg');
+    }
+    // Logo: andere hoek, andere maat of weg
+    const lg = el.querySelector('.ix-foot img.ix-logo');
+    if (st.logo === 'geen') el.classList.add('ix-logo-geen');
+    else if (/^(lb|rb|lo|ro)$/.test(st.logo)) {
+      const i = lg || img(IX.asset + P.logo[st.kind], 'ix-logo');
+      i.classList.add('ix-cl', 'ix-cl-' + st.logo);
+      el.appendChild(i); el.classList.add('ix-logo-moved', 'ix-logo-' + st.logo);
+    }
+    const z = LOGO_ZOOM[st.logoMaat]; if (z) el.querySelectorAll('img.ix-logo').forEach(i => { i.style.zoom = z; });
+    // Focuspunt per foto: dat deel blijft in beeld bij bijsnijden
+    const fs = IX.folderStyle.get(s._pp || s) || {}, F = Object.assign({}, fs.focus, (s._pp || s).focus);
+    if (Object.keys(F).length) el.querySelectorAll('img, video').forEach(m => {
+      let name = ''; try { name = decodeURIComponent((m.getAttribute('src') || '').split('/').pop()); } catch (e) { return; }
+      if (F[name]) { m.style.objectPosition = F[name]; m.style.transformOrigin = F[name]; }
+    });
+  };
+  // Welke overgang en hoe snel, voor een dia (eigen, dan de map, dan het scherm)
+  const TR_SECS = { snel: .5, normaal: .9, langzaam: 1.6 };
+  IX.transitionOf = function (s, def) {
+    const st = IX.styleOf(s); def = def || {};
+    const name = st.overgang || def.overgang || 'vervagen', speed = st.snelheid || def.snelheid || 'normaal';
+    return { name, secs: name === 'geen' ? 0 : (TR_SECS[speed] || .9) * (name === 'vervagen' ? 1 : 1.1) };
+  };
+  IX.setTransition = function (el, tr) {
+    ['schuif', 'omhoog', 'zoom', 'geen'].forEach(n => el.classList.remove('ix-tr-' + n));
+    if (tr.name !== 'vervagen') el.classList.add('ix-tr-' + tr.name);
+    el.style.setProperty('--trs', tr.secs + 's');
   };
 
   IX.types = {
@@ -1631,6 +1728,65 @@
     return [].concat(...g.map(x => x.dias));
   };
 
+  // ---------- Het hele scherm ----------
+  // Bouwt het scherm op: een vlak voor de dia's, eventueel een klok in een hoek en een nieuwsregel onderin.
+  // cfg = doc.scherm: { hoek: { soort, plek }, lichtkrant: { aan, berichten, nieuws, snelheid, label } }.
+  // Geeft het vlak terug waarop IX.play de dia's afspeelt.
+  IX.screen = function (outer, cfg) {
+    cfg = cfg || {};
+    outer.querySelectorAll(':scope > .ix-area, :scope > .ix-corner, :scope > .ix-ticker').forEach(e => { if (e._stop) e._stop(); e.remove(); });
+    outer.classList.add('ix-stage');
+    outer.classList.remove('ix-hastick');
+    const area = h('div', 'ix-area ix-stage'); outer.appendChild(area);
+
+    const K = cfg.lichtkrant || {};
+    if (K.aan) {
+      const items = (Array.isArray(K.berichten) ? K.berichten : String(K.berichten || '').split('\n')).map(t => String(t).trim()).filter(Boolean);
+      if (K.nieuws) (window.NEWS || []).slice(0, 8).forEach(n => { if (n && n.titel) items.push(n.titel); });
+      if (!items.length && IX.editing) items.push(K.nieuws ? 'Hier komen de koppen van het nieuws, zodra de tv ze heeft opgehaald' : 'Typ een bericht voor de nieuwsregel');
+      if (items.length) {
+        outer.classList.add('ix-hastick');
+        const t = h('div', 'ix-ticker');
+        t.setAttribute('role', 'marquee'); t.setAttribute('aria-label', 'Nieuwsregel');
+        if (K.label) t.appendChild(txt('div', 'ix-tlabel', K.label));
+        const view = h('div', 'ix-tview'), track = h('div', 'ix-track');
+        for (let k = 0; k < 2; k++) items.forEach(x => track.appendChild(txt('span', '', x)));
+        view.appendChild(track); t.appendChild(view); outer.appendChild(t);
+        // Snelheid in schermhoogtes per seconde, zodat het op elk scherm even rustig loopt
+        const v = { langzaam: 6, normaal: 9, snel: 13 }[K.snelheid] || 9;
+        const fit = () => {
+          const unit = Math.min(outer.clientWidth, outer.clientHeight) / 100, half = track.scrollWidth / 2;
+          if (unit > 0 && half > 0) track.style.setProperty('--tkd', Math.max(8, half / (unit * v)).toFixed(1) + 's');
+        };
+        fit(); if (document.fonts) document.fonts.ready.then(fit);
+      }
+    }
+
+    const C = cfg.hoek || {};
+    if (C.soort && C.soort !== 'geen') {
+      const c = h('div', 'ix-corner ix-c-' + (/^(lb|rb|lo|ro)$/.test(C.plek) ? C.plek : 'rb'));
+      c.setAttribute('aria-hidden', 'true');
+      const draw = () => {
+        const d = new Date(), parts = [];
+        const time = d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+        const date = d.toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '');
+        if (C.soort === 'datum') parts.push(date);
+        else if (C.soort === 'klokdatum') parts.push(date, time);
+        else if (C.soort === 'klokweer') {
+          const w = IX.weather(window.WEATHER);
+          if (w) parts.push(IX.icon(w.i) + '<span>' + w.temp + '°</span>');
+          parts.push(time);
+        } else parts.push(time);
+        c.innerHTML = parts.map(p => p.charAt(0) === '<' ? p : '<span>' + p.replace(/</g, '&lt;') + '</span>').join('<i class="ix-sep"></i>');
+      };
+      draw();
+      const iv = setInterval(() => { if (!c.isConnected) clearInterval(iv); else draw(); }, 10000);
+      c._stop = () => clearInterval(iv);
+      outer.appendChild(c);
+    }
+    return area;
+  };
+
   // ---------- Afspelen ----------
   // Speelt een lijst dia's af op een podium. Geeft een stop-functie terug.
   IX.play = function (stage, slides, opts) {
@@ -1699,11 +1855,18 @@
       }
       skips = 0;
       const el = r.el;
-      el.getBoundingClientRect();
+      // Overgang van deze dia; de vorige dia gaat er op dezelfde manier uit
+      const tr = cur ? IX.transitionOf(s, opts.transition) : { name: 'vervagen', secs: .9 };
+      el.style.transition = 'none'; IX.setTransition(el, tr);
+      el.getBoundingClientRect(); el.style.transition = '';
       setTimeout(() => { el.classList.add('on'); if (el._shown) el._shown(); }, 30);
       clearTimeout(preTimer); preTimer = setTimeout(preload, 2500);
       const old = cur; cur = el;
-      if (old) { old.classList.add('out'); old.classList.remove('on'); setTimeout(() => old.remove(), 1400); }
+      if (old) {
+        IX.setTransition(old, tr);
+        old.classList.add('out'); old.classList.remove('on');
+        setTimeout(() => old.remove(), Math.max(1400, tr.secs * 1000 + 500));
+      }
       if (opts.onSlide) opts.onSlide(i, s);
       const auto = !opts.manual && !hold;
       if (r.video) {

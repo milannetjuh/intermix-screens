@@ -66,7 +66,11 @@
   const slideName = s => s.type === 'vergadering' ? (s.ruimte || 'Vergaderruimte') : (s.titel || s.naam || s.kop || s.label || s.url || s.bestand || '');
   opts.onSlide = (i, s) => { window.IX_NOW = { type: IX.types[s.type] || s.type, naam: String(slideName(s._pp || s)).slice(0, 80), sinds: new Date().toISOString() }; if (before) before(i, s); document.title = s.type === 'webpagina' && s.weergave === 'beeld' && IX.webUrl(s.url) ? 'IXWEB|' + IX.webUrl(s.url) + '|' : 'Intermix TV'; };
   let show = null;
-  const go = () => { show = IX.play(stage, slides, opts); };
+  // Klok in een hoek, nieuwsregel en standaardovergang van dit scherm (uit de editor); niet bij presenteren
+  const scherm = (window.DIAS && window.DIAS.scherm) || {};
+  const area = P ? stage : IX.screen(stage, scherm);
+  if (!P) opts.transition = scherm;
+  const go = () => { show = IX.play(area, slides, opts); };
   if (/[?&]intro\b/.test(location.search)) {
     // Eerst het Intermix-beeld (het programma laat zijn afdekscherm daar overheen wegfaden), dan de eerste dia met zijn eigen entree
     const intro = document.createElement('div'); intro.id = 'intro';
