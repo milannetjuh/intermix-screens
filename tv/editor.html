@@ -187,7 +187,22 @@
   .layers .lname.off { color: var(--muted); text-decoration: line-through; }
   .layers .li { width: 32px; height: 32px; padding: 0; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); }
   .layers .li[aria-pressed=true] { color: var(--text); }
-  .keys { margin-top: 14px !important; line-height: 1.5; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  #stage:focus-visible { outline: 3px solid var(--blauw); outline-offset: 3px; }
+  .tabs .badge { display: inline-block; min-width: 18px; height: 18px; line-height: 18px; margin-left: 5px; padding: 0 5px; border-radius: 9px; background: var(--oranje); color: var(--petrol); font-size: 11px; font-weight: 700; text-align: center; }
+  .readbox { margin-bottom: 14px; }
+  .readbox .ok { margin: 0; }
+  .issues { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .issues li { background: #FFF4E6; border-radius: 10px; padding: 10px 12px 2px; }
+  .issues p { margin: 0 0 8px; font-size: 13px; line-height: 1.4; }
+  .issues .acts { margin-bottom: 8px; }
+  .tpl { position: relative; display: flex; }
+  .tpl > button:first-child { flex: 1; min-width: 0; }
+  .tpl .tplx { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; padding: 0; border-radius: 50%; font-size: 16px; line-height: 1; color: var(--muted); }
+  .keylist { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 14px 0 0; font-size: 14px; }
+  .keylist dt { color: var(--muted); } .keylist dd { margin: 0; }
+  kbd { font: inherit; font-size: 12px; border: 1px solid rgba(6,39,46,.25); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; background: #fff; }
+  .acts button:disabled { opacity: .45; cursor: default; }
   #stage.picking { cursor: crosshair; outline: 3px dashed var(--blauw); outline-offset: 3px; }
   button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--blauw); outline-offset: 2px; }
 
@@ -292,7 +307,7 @@
     <button id="replay">Opnieuw afspelen</button>
     <button id="playall">Alles afspelen</button>
   </div>
-  <div id="stagewrap"><div id="stage"></div><div id="dlayer" aria-hidden="true"></div></div>
+  <div id="stagewrap"><div id="stage" tabindex="0" role="group" aria-label="Voorbeeld van de dia. In het tabblad Ontwerp: Tab gaat langs de onderdelen, vraagteken toont alle toetsen."></div><div id="dlayer" aria-hidden="true"></div></div>
   <p class="tip"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="#5d6f73" fill="none"/><path d="M8 5v4M8 11v.5" stroke="#5d6f73" stroke-width="1.5"/></svg>
     <span id="tip">Wat je verandert, zie je meteen hier. Met <b>Op de tv zetten</b> staat het binnen een minuut op de tv. De tv speelt de mappen van boven naar beneden; slepen in de afspeellijst verandert de volgorde.</span></p>
 </main>
@@ -305,7 +320,7 @@
     <button type="button" role="tab" data-tab="stijl">Stijl</button>
     <button type="button" role="tab" data-tab="plan">Wanneer en waar</button>
   </div>
-  <form id="form" autocomplete="off" onsubmit="return false"></form>
+  <form id="form" autocomplete="off" onsubmit="return false" role="tabpanel" aria-label="Instellingen"></form>
   <div class="pfoot" id="pfoot"></div>
 </section>
 
@@ -341,6 +356,29 @@
 
 <input type="file" id="file" accept=".jpg,.jpeg,.png,.webp,.mp4,.webm,.pptx" class="hidden">
 <div class="toast" id="toast" role="status"></div>
+<div id="sr" class="sr-only" aria-live="polite"></div>
+<div class="modal hidden" id="keys" role="dialog" aria-modal="true" aria-labelledby="ktitle">
+  <div class="box small">
+    <div class="top"><h2 id="ktitle">Sneltoetsen voor het ontwerpen</h2><span style="flex:1"></span><button type="button" class="round" id="kclose" aria-label="Sluiten">×</button></div>
+    <dl class="keylist">
+      <dt><kbd>Tab</kbd> op het voorbeeld</dt><dd>Van onderdeel naar onderdeel</dd>
+      <dt><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Verschuiven (met <kbd>Shift</kbd> verder)</dd>
+      <dt><kbd>Alt</kbd> + pijltjes</dt><dd>Breder, smaller, hoger, lager</dd>
+      <dt><kbd>R</kbd> / <kbd>Shift</kbd>+<kbd>R</kbd></dt><dd>Draaien per 15 graden</dd>
+      <dt><kbd>Enter</kbd></dt><dd>Tekst typen; <kbd>Esc</kbd> om te stoppen</dd>
+      <dt><kbd>Ctrl</kbd>+<kbd>B</kbd> / <kbd>I</kbd> / <kbd>U</kbd></dt><dd>Vet, schuin, onderstreept (tijdens het typen)</dd>
+      <dt><kbd>Delete</kbd></dt><dd>Verwijderen</dd>
+      <dt><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>V</kbd> / <kbd>X</kbd></dt><dd>Kopiëren, plakken, knippen (ook naar een andere dia)</dd>
+      <dt><kbd>Ctrl</kbd>+<kbd>D</kbd></dt><dd>Dupliceren</dd>
+      <dt><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>C</kbd> / <kbd>V</kbd></dt><dd>Opmaak kopiëren en plakken</dd>
+      <dt><kbd>Ctrl</kbd>+<kbd>]</kbd> / <kbd>[</kbd></dt><dd>Naar voren of naar achteren (met <kbd>Shift</kbd> helemaal)</dd>
+      <dt><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Y</kbd></dt><dd>Ongedaan maken, opnieuw doen</dd>
+      <dt><kbd>Ctrl</kbd>+<kbd>S</kbd></dt><dd>Op de tv zetten</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Niets meer gekozen</dd>
+      <dt>Met de muis</dt><dd><kbd>Shift</kbd> recht slepen of de verhouding houden, <kbd>Alt</kbd> niet uitlijnen</dd>
+    </dl>
+  </div>
+</div>
 
 <script>
 const TOKEN = new URLSearchParams(location.search).get('t') || '';
@@ -414,9 +452,9 @@ function setDirty(d) { dirty = d; if (d) noteChange(); $('save').disabled = !d; 
 // ---------- Ongedaan maken ----------
 // Vlak voor elke reeks wijzigingen wordt de toestand bewaard (maximaal 60 stappen terug)
 let undoStack = [], redoStack = [], lastSnap = null, snapTimer = null, restoring = false, savedSnap = null;
-const snap = () => JSON.stringify({ mappen: doc.mappen, dias: doc.dias, volgorde: doc.volgorde || '', scherm: doc.scherm || null });
+const snap = () => JSON.stringify({ mappen: doc.mappen, dias: doc.dias, volgorde: doc.volgorde || '', scherm: doc.scherm || null, sjablonen: doc.sjablonen || null });
 // Instellingen van de hele afspeellijst die mee moeten bij opslaan, ongedaan maken en geschiedenis
-const setOrder = (o) => { if (o && o.volgorde) doc.volgorde = o.volgorde; else delete doc.volgorde; if (o && o.scherm) doc.scherm = o.scherm; else delete doc.scherm; };
+const setOrder = (o) => { if (o && o.volgorde) doc.volgorde = o.volgorde; else delete doc.volgorde; if (o && o.scherm) doc.scherm = o.scherm; else delete doc.scherm; if (o && o.sjablonen && o.sjablonen.length) doc.sjablonen = o.sjablonen; else delete doc.sjablonen; };
 function resetUndo() { undoStack = []; redoStack = []; $('redo').disabled = true; clearTimeout(snapTimer); snapTimer = null; lastSnap = snap(); savedSnap = dirty ? null : lastSnap; $('undo').disabled = true; }
 function noteChange() {
   if (restoring || lastSnap === null) return;
@@ -654,7 +692,7 @@ function move(i, d) {
   setDirty(true); renderList(); renderPanel();
 }
 function stopPicking() { if (focusTarget) { focusTarget = null; $('stage').classList.remove('picking'); $('tip').innerHTML = TIP_HTML; } }
-function select(i) { if (textEdit) endTextEdit(); if (i !== sel) dsel = null; sel = i; selFolder = null; selScreen = false; all = false; designPlay = false; stopPicking(); renderList(); renderPanel(); preview(); }
+function select(i) { if (textEdit) endTextEdit(); if (i !== sel) { dsel = null; lastIssues = []; const ot = document.querySelector('#tabs [data-tab=ontwerp]'); if (ot) ot.textContent = 'Ontwerp'; } sel = i; selFolder = null; selScreen = false; all = false; designPlay = false; stopPicking(); renderList(); renderPanel(); preview(); }
 function selectFolder(id) { if (textEdit) endTextEdit(); dsel = null; designPlay = false; selFolder = id; selScreen = false; all = false; stopPicking(); renderList(); renderPanel(); preview(); }
 // Vorige/volgende in de volgorde van de afspeellijst
 function order() { const out = []; doc.mappen.forEach(m => doc.dias.forEach((x, i) => { if (folderOf(x) === m.id) out.push(i); })); return out; }
@@ -777,7 +815,7 @@ function renderPanel() {
   renderHead();
   const showTabs = !selFolder && !selScreen && !!doc.dias[sel];
   $('tabs').classList.toggle('hidden', !showTabs);
-  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab ? 'true' : 'false'));
+  document.querySelectorAll('#tabs button').forEach(b => { const on = b.dataset.tab === tab; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; b.setAttribute('aria-controls', 'form'); });
   renderForm();
 }
 function renderForm() {
@@ -786,7 +824,7 @@ function renderForm() {
   if (selFolder) { const m = folder(selFolder); if (m) { renderFolderForm(f, foot, m); return; } selFolder = null; }
   const s = doc.dias[sel];
   if (!s) { f.innerHTML = '<p class="empty">Kies links een dia, of maak er een met <b>Nieuwe dia</b>.</p>'; return; }
-  if (tab === 'stijl') renderStyle(f, s, false);
+  if (tab === 'stijl') { renderStyle(f, s, false); styleCopyRow(f, s); }
   else if (tab === 'ontwerp') renderDesign(f, s);
   else if (tab === 'plan') renderPlan(f, s);
   else renderContent(f, s);
@@ -797,7 +835,9 @@ function renderForm() {
     if (!confirm('Deze dia verwijderen?')) return;
     doc.dias.splice(sel, 1); sel = Math.max(0, Math.min(sel, doc.dias.length - 1)); setDirty(true); renderList(); renderPanel(); preview();
   };
-  foot.append(dup, del);
+  const tpl = document.createElement('button'); tpl.type = 'button'; tpl.textContent = 'Als sjabloon bewaren'; tpl.title = 'Deze dia met opmaak en al bewaren, om later bij Nieuwe dia opnieuw te gebruiken';
+  tpl.onclick = () => saveTemplate(s);
+  foot.append(dup, tpl, del);
 }
 
 // Inhoud: de velden per soort dia
@@ -1509,6 +1549,7 @@ function designStage() {
   el.querySelectorAll('img').forEach(i => i.addEventListener('load', () => drawSel(), { once: true }));
   drawSel();
   if (panelStale) { panelStale = false; renderForm(); }
+  updateReadability();
 }
 function rebuildEl(e) {
   const n = elNode(e.id); if (!n) return null;
@@ -1689,7 +1730,7 @@ $('stage').addEventListener('pointerdown', ev => {
   if (textEdit) endTextEdit();
   if (!t) { if (dsel) { dsel = null; drawSel(); renderForm(); } return; }
   const changedSel = JSON.stringify(t) !== JSON.stringify(dsel);
-  dsel = t; drawSel(); if (changedSel) renderForm();
+  dsel = t; drawSel(); if (changedSel) { renderForm(); say('Gekozen: ' + (t.el ? elName(selEl()) : partName(t.part))); }
   ev.preventDefault();
   startMove(ev, t);
 });
@@ -1807,6 +1848,7 @@ function renderDesign(f, s) {
   if (s.type === 'powerpoint') { hint(f, 'Een PowerPoint-dia kun je hier niet ontwerpen. Kies Nieuwe dia en dan Eigen ontwerp om zelf een dia te maken.'); return; }
   elsOf(s);
   const sl = slideNode(); if (!sl || sl._ixs !== s) panelStale = true;
+  const rb = document.createElement('div'); rb.id = 'readbox'; rb.className = 'readbox'; fillReadBox(rb); f.append(rb);
   sec(f, 'Toevoegen');
   const add = document.createElement('div'); add.className = 'addgrid'; add.setAttribute('role', 'group'); add.setAttribute('aria-label', 'Toevoegen aan de dia');
   ADDS.forEach(([k, label, svg]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'addb'; b.innerHTML = svg + '<span>' + label + '</span>'; b.onclick = () => addElement(k); add.append(b); });
@@ -1817,9 +1859,7 @@ function renderDesign(f, s) {
   else if (dsel && dsel.part) renderPartProps(f, s, dsel.part);
   else hint(f, 'Klik op de dia op iets om het te kiezen: ook de titel, tekst, foto en het logo van het sjabloon. Sleep om te verplaatsen, sleep een hoekje voor de maat, dubbelklik op tekst om te typen. Houd Alt ingedrukt om niet uit te lijnen, Shift om recht te slepen.');
   renderLayers(f, s);
-  const k = document.createElement('p'); k.className = 'hint keys';
-  k.innerHTML = '<b>Toetsen</b>: pijltjes verschuiven (met Shift verder), Delete verwijdert, Ctrl+C / Ctrl+V kopiëren en plakken (ook naar een andere dia), Ctrl+D dupliceren, Ctrl+] en Ctrl+[ naar voren of achteren, Enter om te typen, Esc om los te laten, Ctrl+Z en Ctrl+Y ongedaan maken en opnieuw doen.';
-  f.append(k);
+  const k = row(); k.style.marginTop = '14px'; k.append(btn('Sneltoetsen (?)', openKeys, { title: 'Alle toetsen om zonder muis te ontwerpen' })); f.append(k);
 }
 function row(cls) { const d = document.createElement('div'); d.className = cls || 'acts'; return d; }
 function btn(text, onclick, opt) {
@@ -1878,6 +1918,8 @@ function renderElProps(f, s, e) {
   a.append(btn('Dupliceren', () => duplicateEl(e), { title: 'Ctrl+D' }), btn('Naar voren', () => layer(e, 1), { title: 'Ctrl+]' }), btn('Naar achteren', () => layer(e, -1), { title: 'Ctrl+[' }),
     btn(e.vast ? 'Losmaken' : 'Vastzetten', () => set('vast', !e.vast), { title: 'Vastgezet kun je het niet per ongeluk verschuiven' }),
     btn(e.verborgen ? 'Tonen' : 'Verbergen', () => set('verborgen', !e.verborgen)), btn('Verwijderen', () => removeEl(e), { title: 'Delete' }));
+  const pf = btn('Opmaak plakken', () => pasteFormat(e), { title: 'Ctrl+Alt+V' }); pf.disabled = !formatClip();
+  a.append(btn('Opmaak kopiëren', () => copyFormat(e), { title: 'Kleuren, lettertype, rand en animatie onthouden (Ctrl+Alt+C)' }), pf);
   f.append(a);
 
   if (e.soort === 'tekst') {
@@ -2015,7 +2057,7 @@ function renderLayers(f, s) {
   if (!list.length) { const li = document.createElement('li'); li.className = 'hint'; li.textContent = 'Nog geen eigen elementen. Voeg hierboven iets toe.'; ul.append(li); }
   list.slice().reverse().forEach(e => {
     const li = document.createElement('li');
-    const nm = btn(elName(e), () => { if (textEdit) endTextEdit(); dsel = { el: e.id }; drawSel(); renderForm(); }, { pressed: !!(dsel && dsel.el === e.id), cls: 'lname' });
+    const nm = btn(elName(e), () => { if (textEdit) endTextEdit(); dsel = { el: e.id }; drawSel(); renderForm(); say('Gekozen: ' + elName(e) + '. Pijltjes verschuiven, Alt met pijltjes verandert de maat.'); const q = document.querySelector('.layers .lname[aria-pressed=true]'); if (q) q.focus(); }, { pressed: !!(dsel && dsel.el === e.id), cls: 'lname' });
     if (e.verborgen) nm.classList.add('off');
     const eye = btn('', () => { if (e.verborgen) delete e.verborgen; else e.verborgen = true; upd(); }, { pressed: !e.verborgen, cls: 'li', title: e.verborgen ? 'Tonen' : 'Verbergen' });
     eye.setAttribute('aria-label', (e.verborgen ? 'Tonen: ' : 'Verbergen: ') + elName(e));
@@ -2050,6 +2092,17 @@ document.addEventListener('keydown', ev => {
   if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return;
   if (document.querySelector('.modal:not(.hidden)')) return;
   const mod = ev.ctrlKey || ev.metaKey, k = ev.key, s = curSlide();
+  // Tab op het voorbeeld: van element naar element (na het laatste gaat Tab gewoon verder)
+  if (k === 'Tab' && a === $('stage')) {
+    const sl = slideNode(), order = elsOf(s).slice().reverse().filter(e => !e.verborgen).map(e => ({ el: e.id })).concat(sl ? IX.parts(sl, s).map(p => ({ part: p.key })) : []);
+    const cur = order.findIndex(o => dsel && (o.el ? o.el === dsel.el : o.part === dsel.part)), nx = cur + (ev.shiftKey ? -1 : 1);
+    if (nx < 0 || nx >= order.length || (cur < 0 && ev.shiftKey)) { dsel = null; drawSel(); renderForm(); $('stage').focus(); return; }
+    ev.preventDefault(); dsel = order[cur < 0 ? 0 : nx]; drawSel(); renderForm(); $('stage').focus();
+    say((dsel.el ? elName(selEl()) : partName(dsel.part) + ', uit het sjabloon') + '. ' + (cur < 0 ? 'Pijltjes verschuiven, Alt met pijltjes verandert de maat, R draait, Enter om te typen, vraagteken voor alle toetsen.' : ''));
+    return;
+  }
+  if (mod && ev.altKey && k.toLowerCase() === 'c') { const e0 = selEl(); if (e0) { ev.preventDefault(); copyFormat(e0); } return; }
+  if (mod && ev.altKey && k.toLowerCase() === 'v') { const e0 = selEl(); if (e0) { ev.preventDefault(); pasteFormat(e0); } return; }
   if (mod && k.toLowerCase() === 'v') { ev.preventDefault(); pasteEl(); return; }
   if (!dsel) return;
   if (k === 'Escape') { dsel = null; drawSel(); renderForm(); return; }
@@ -2063,7 +2116,9 @@ document.addEventListener('keydown', ev => {
   }
   const e = selEl(); if (!e) return;
   if (k === 'Delete' || k === 'Backspace') { ev.preventDefault(); removeEl(e); }
-  else if (arrows[k]) { ev.preventDefault(); if (e.vast) return; const [dx, dy] = arrows[k]; e.x = r2(+e.x + dx * stepv); e.y = r2(+e.y + dy * stepv); const n = elNode(e.id); if (n) { n.style.left = e.x + '%'; n.style.top = e.y + '%'; } touch(); drawSel(); }
+  else if (arrows[k] && ev.altKey) { ev.preventDefault(); if (e.vast) return; const [dx, dy] = arrows[k]; e.w = Math.max(1, r2(+e.w + dx * stepv * 2)); e.h = Math.max(.5, r2(+e.h - dy * stepv * 2)); rebuildEl(e); touch(); drawSel(); sayPos(e); }
+  else if (arrows[k]) { ev.preventDefault(); if (e.vast) return; const [dx, dy] = arrows[k]; e.x = r2(+e.x + dx * stepv); e.y = r2(+e.y + dy * stepv); const n = elNode(e.id); if (n) { n.style.left = e.x + '%'; n.style.top = e.y + '%'; } touch(); drawSel(); sayPos(e); }
+  else if ((k === 'r' || k === 'R') && !mod && !ev.altKey) { ev.preventDefault(); if (e.vast) return; let d = ((+e.draai || 0) + (k === 'R' ? -15 : 15) + 540) % 360 - 180; if (d) e.draai = d; else delete e.draai; rebuildEl(e); touch(); drawSel(); sayPos(e); }
   else if (mod && k.toLowerCase() === 'c') { copyEl(e); }
   else if (mod && k.toLowerCase() === 'x') { copyEl(e); removeEl(e); }
   else if (mod && k.toLowerCase() === 'd') { ev.preventDefault(); duplicateEl(e); }
@@ -2072,6 +2127,205 @@ document.addEventListener('keydown', ev => {
   else if (k === 'Enter' && e.soort === 'tekst') { ev.preventDefault(); startTextEdit(e.id, true); }
 });
 window.addEventListener('resize', () => { if (designing()) drawSel(); });
+
+// ---------- Eigen sjablonen: een dia bewaren en later opnieuw gebruiken ----------
+const NOT_IN_TEMPLATE = ['map', 'van', 'tot', 'vanTijd', 'totTijd', 'aan', 'tvs', '_periode', '_kies'];
+let sharedTemplates = [];   // sjablonen van Alle tv's, zichtbaar als je één tv bewerkt
+function templateOf(s) { const c = JSON.parse(JSON.stringify(s)); NOT_IN_TEMPLATE.forEach(k => delete c[k]); (c.elementen || []).forEach(e => delete e.id); return c; }
+function saveTemplate(s) {
+  const naam = prompt('Naam van het sjabloon', title(s)); if (!naam || !naam.trim()) return;
+  doc.sjablonen = (doc.sjablonen || []).concat([{ id: newId(), naam: naam.trim().slice(0, 60), dia: templateOf(s) }]);
+  setDirty(true); toast('Bewaard als sjabloon "' + naam.trim() + '". Je vindt het bij Nieuwe dia.');
+}
+async function loadShared() {
+  sharedTemplates = [];
+  if (!TV) return;
+  try { const d = await (await fetch('/api/dias', { cache: 'no-store', headers: { 'X-Token': TOKEN } })).json(); sharedTemplates = Array.isArray(d && d.sjablonen) ? d.sjablonen : []; } catch (e) { sharedTemplates = []; }
+}
+function insertSlide(s, fid, tabName) {
+  let at = -1;
+  if (!selFolder && doc.dias[sel] && folderOf(doc.dias[sel]) === fid) at = sel + 1;
+  else doc.dias.forEach((x, k) => { if (folderOf(x) === fid) at = k + 1; });
+  if (at < 0) at = doc.dias.length;
+  doc.dias.splice(at, 0, s);
+  $('gallery').classList.add('hidden');
+  tab = tabName; setDirty(true); select(at);
+  const first = $('form').querySelector('input, textarea, select'); if (first && tabName === 'inhoud') first.focus();
+}
+function useTemplate(t, fid) {
+  const s = Object.assign(JSON.parse(JSON.stringify(t.dia)), { map: fid });
+  if (Array.isArray(s.elementen)) elsOf(s);
+  insertSlide(s, fid, s.type === 'ontwerp' ? 'ontwerp' : 'inhoud');
+  toast('Nieuwe dia van sjabloon "' + t.naam + '"');
+}
+function templateGroup(box, fs) {
+  const mine = (doc.sjablonen || []).map(t => [t, false]).concat(sharedTemplates.filter(t => !(doc.sjablonen || []).some(m => m.id === t.id)).map(t => [t, true]));
+  if (!mine.length) return;
+  const h = document.createElement('div'); h.className = 'grp'; h.textContent = 'Eigen sjablonen  ';
+  const sp = document.createElement('span'); sp.textContent = 'zelf bewaard, met opmaak en al'; h.append(sp);
+  const g = document.createElement('div'); g.className = 'kinds';
+  mine.forEach(([t, shared]) => {
+    const w = document.createElement('div'); w.className = 'tpl';
+    const b = document.createElement('button'); b.type = 'button';
+    const n = document.createElement('b'); n.textContent = t.naam;
+    const d = document.createElement('span'); d.textContent = (IX.types[t.dia && t.dia.type] || 'Dia') + (shared ? ' · van Alle tv\'s' : '');
+    b.append(n, d); b.onclick = () => useTemplate(t, fs.value); w.append(b);
+    if (!shared) {
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'tplx'; x.textContent = '×';
+      x.title = 'Sjabloon verwijderen'; x.setAttribute('aria-label', 'Sjabloon ' + t.naam + ' verwijderen');
+      x.onclick = () => { if (!confirm('Sjabloon "' + t.naam + '" verwijderen? Dia\'s die je ermee maakte blijven gewoon staan.')) return; doc.sjablonen = doc.sjablonen.filter(m => m !== t); if (!doc.sjablonen.length) delete doc.sjablonen; setDirty(true); openGallery(); };
+      w.append(x);
+    }
+    g.append(w);
+  });
+  box.append(h, g);
+}
+
+// ---------- Opmaak kopiëren en plakken ----------
+const FMT_SKIP = ['id', 'x', 'y', 'w', 'h', 'html', 'bestand', 'link', 'icoon', 'soort', 'vorm', 'hoeken', 'vast', 'verborgen'];
+const FMT_ANY = ['anim', 'dekking', 'draai', 'spiegelH', 'spiegelV'];
+const kindOf = e => e.soort === 'tekst' ? 'tekst' : e.soort === 'beeld' || e.soort === 'qr' ? e.soort : 'teken';
+function copyFormat(e) {
+  const vals = {}; Object.keys(e).forEach(k => { if (FMT_SKIP.indexOf(k) < 0) vals[k] = JSON.parse(JSON.stringify(e[k])); });
+  try { localStorage.setItem('ix-opmaak', JSON.stringify({ soort: e.soort, vals })); } catch (x) { /* niet erg */ }
+  toast('Opmaak gekopieerd. Kies iets anders en klik Opmaak plakken (Ctrl+Alt+V).'); renderForm();
+}
+function formatClip() { try { return JSON.parse(localStorage.getItem('ix-opmaak') || 'null'); } catch (x) { return null; } }
+function pasteFormat(e) {
+  const c = formatClip(); if (!c || !c.vals) { toast('Er is nog geen opmaak gekopieerd'); return; }
+  if (e.vast) { toast('Dit staat vast. Maak het eerst los.'); return; }
+  const same = kindOf({ soort: c.soort }) === kindOf(e);
+  Object.keys(e).forEach(k => { if (FMT_SKIP.indexOf(k) < 0 && (same || FMT_ANY.indexOf(k) >= 0) && !(k in c.vals)) delete e[k]; });
+  Object.keys(c.vals).forEach(k => { if (same || FMT_ANY.indexOf(k) >= 0) e[k] = JSON.parse(JSON.stringify(c.vals[k])); });
+  if (e.soort === 'lijn') { delete e.vorm; delete e.vulling; }
+  if (e.soort !== 'lijn') delete e.pijl;
+  upd(); toast(same ? 'Opmaak geplakt' : 'Animatie en dekking geplakt (de rest past niet bij dit soort element)');
+}
+// Stijl van een hele dia (merk, uitvoering, achtergrond, accent, logo, overgang)
+function styleCopyRow(f, s) {
+  const r = row(); r.style.marginTop = '18px';
+  r.append(btn('Stijl kopiëren', () => {
+    const vals = {}; IX.styleKeys.concat(['focus', 'kleur']).forEach(k => { if (s[k] !== undefined) vals[k] = JSON.parse(JSON.stringify(s[k])); });
+    try { localStorage.setItem('ix-diastijl', JSON.stringify(vals)); } catch (x) { /* niet erg */ }
+    toast('Stijl gekopieerd. Kies een andere dia en klik Stijl plakken.'); renderForm();
+  }, { title: 'Merk, uitvoering, achtergrond, accent, logo en overgang van deze dia onthouden' }));
+  let clip = null; try { clip = JSON.parse(localStorage.getItem('ix-diastijl') || 'null'); } catch (x) { clip = null; }
+  const p = btn('Stijl plakken', () => {
+    IX.styleKeys.concat(['focus']).forEach(k => delete s[k]);
+    Object.keys(clip).forEach(k => { if (k !== 'kleur' || s.type === 'tekst') s[k] = JSON.parse(JSON.stringify(clip[k])); });
+    IX.inherit(doc); changed(); renderForm(); toast('Stijl geplakt');
+  }, { title: 'De gekopieerde stijl op deze dia zetten' });
+  p.disabled = !clip; r.append(p);
+  f.append(r);
+}
+
+// ---------- Leesbaarheid ----------
+function parseCol(str) {
+  let m = /rgba?\(([^)]+)\)/.exec(str || '');
+  if (m) { const p = m[1].split(/[\s,/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p[3] == null ? 1 : p[3]]; }
+  m = /color\(srgb ([^)]+)\)/.exec(str || '');
+  if (m) { const p = m[1].split(/[\s/]+/).filter(Boolean).map(Number); return [p[0] * 255, p[1] * 255, p[2] * 255, p[3] == null ? 1 : p[3]]; }
+  return null;
+}
+const blend = (t, b) => [0, 1, 2].map(i => t[i] * t[3] + b[i] * (1 - t[3])).concat(1);
+function lumi(c) { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); }
+function contrast(a, b) { const x = lumi(a), y = lumi(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
+const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+let lastIssues = [];
+function readability(s) {
+  const out = [], sl = slideNode(); if (!sl || sl._ixs !== s) return out;
+  const bg = parseCol(getComputedStyle(sl).backgroundColor) || [6, 39, 46, 1];
+  const own = sl.querySelector('.ix-bgown'), dimEl = own && own.querySelector('.ix-bgdim');
+  const dim = dimEl ? +getComputedStyle(dimEl).opacity : 1;
+  const secs = +s.seconden || 12;
+  if (own && dim < .3) out.push({ text: 'De achtergrondfoto is weinig donker gemaakt; tekst erop is lastig te lezen.', fix: ['Donkerder maken', () => { s.dimmen = 45; upd(); }] });
+  const list = elsOf(s);
+  list.forEach((e, i) => {
+    if (e.verborgen) return;
+    const n = elNode(e.id); if (!n) return;
+    const name = elName(e), pick = () => { dsel = { el: e.id }; drawSel(); renderForm(); say('Gekozen: ' + name); };
+    const box = { x: +e.x, y: +e.y, w: +e.w, h: e.soort === 'tekst' ? heightPct(e) : +e.h };
+    if (box.x < -.5 || box.y < -.5 || box.x + box.w > 100.5 || box.y + box.h > 100.5) {
+      out.push({ el: e, pick, text: name + ' valt (deels) buiten beeld.', fix: ['Binnen beeld zetten', () => { e.w = Math.min(e.w, 100); e.x = r2(Math.max(0, Math.min(e.x, 100 - e.w))); e.y = r2(Math.max(0, Math.min(e.y, 100 - Math.min(box.h, 100)))); upd(); }] });
+    } else if (e.soort === 'tekst' && (box.x < 2 || box.x + box.w > 98 || box.y < 2 || box.y + box.h > 98)) {
+      out.push({ el: e, pick, text: name + ' staat heel dicht tegen de rand. Sommige tv\'s snijden de rand een beetje af.', fix: ['Iets naar binnen', () => { e.x = r2(Math.max(3, Math.min(e.x, 97 - e.w))); e.y = r2(Math.max(3, Math.min(e.y, 97 - box.h))); upd(); }] });
+    }
+    if (e.soort !== 'tekst') return;
+    const words = plain(e.html).split(' ').filter(Boolean).length;
+    if ((+e.grootte || 5) < 2.8) out.push({ el: e, pick, text: name + ' is klein: op een paar meter afstand lastig te lezen.', fix: ['Groter maken', () => { e.grootte = 3.2; upd(); }] });
+    const need = Math.ceil(words / 3 + 2 + (+(e.anim && e.anim.inVertraging) || 0));
+    if (words > 8 && need > secs) out.push({ el: e, pick, text: 'Er staat meer tekst dan je in ' + secs + ' seconden leest (' + words + ' woorden).', fix: ['Langer in beeld (' + need + ' sec)', () => { s.seconden = Math.min(120, need); upd(); }] });
+    if (e.anim && +e.anim.inVertraging > secs - 2.5) out.push({ el: e, pick, text: name + ' komt pas binnen als de dia bijna weg is.', fix: ['Eerder laten komen', () => { e.anim.inVertraging = Math.max(0, r2(secs - 4)); upd(); }] });
+    // Kleurcontrast met wat erachter ligt
+    const ec = n.querySelector('.ix-ec');
+    let under = bg, photo = !!own && dim < .6;
+    list.slice(0, i).forEach(o => {
+      if (o.verborgen || !overlap(box, { x: +o.x, y: +o.y, w: +o.w, h: +o.h })) return;
+      if (o.soort === 'beeld' && o.bestand) photo = true;
+      if (o.soort === 'vorm' && o.vulling !== 'geen') { const on = elNode(o.id), sh = on && on.querySelector('.ix-s'); const c = sh && parseCol(getComputedStyle(sh).fill); if (c && (o.dekking == null || +o.dekking >= 90)) { under = blend(c, under); photo = false; } }
+    });
+    if (e.paneel) { const c = parseCol(getComputedStyle(ec).backgroundColor); if (c) { under = blend(c, photo ? [128, 128, 128, 1] : under); photo = (c[3] < .7) && photo; } }
+    if (photo && !e.schaduw && !e.paneel) { out.push({ el: e, pick, text: name + ' staat op een foto. Een schaduw of een vlak erachter maakt het beter leesbaar.', fix: ['Schaduw aanzetten', () => { e.schaduw = true; upd(); }] }); return; }
+    if (photo) return;
+    let fg = parseCol(getComputedStyle(ec).color); if (!fg) return;
+    fg = fg.slice(); fg[3] = (fg[3] == null ? 1 : fg[3]) * (e.dekking != null ? +e.dekking / 100 : 1);
+    const ratio = contrast(blend(fg, under), under), big = (+e.grootte || 5) >= 6;
+    if (ratio < (big ? 3 : 4.5)) {
+      const better = contrast([255, 255, 255, 1], under) >= contrast([6, 39, 46, 1], under) ? ['#FFFFFF', 'wit'] : ['#06272E', 'donker petrol'];
+      out.push({ el: e, pick, text: name + ': te weinig verschil met de achtergrond (' + ratio.toFixed(1) + ' : 1, minimaal ' + (big ? 3 : 4.5) + ').', fix: ['Tekst ' + better[1] + ' maken', () => { e.kleur = better[0]; if (e.dekking != null && e.dekking < 100) delete e.dekking; upd(); }] });
+    }
+  });
+  return out;
+}
+function updateReadability() {
+  const s = curSlide(); lastIssues = s ? readability(s) : [];
+  const t = document.querySelector('#tabs [data-tab=ontwerp]');
+  if (t) t.innerHTML = 'Ontwerp' + (lastIssues.length ? ' <span class="badge" title="Tips voor leesbaarheid">' + lastIssues.length + '<span class="sr-only"> ' + (lastIssues.length === 1 ? 'tip' : 'tips') + ' voor leesbaarheid</span></span>' : '');
+  const box = $('readbox'); if (box) fillReadBox(box);
+}
+function fillReadBox(box) {
+  box.innerHTML = '';
+  const h = document.createElement('div'); h.className = 'sec'; h.textContent = 'Leesbaarheid'; box.append(h);
+  if (!lastIssues.length) { const p = document.createElement('p'); p.className = 'hint ok'; p.textContent = 'Alles op deze dia is goed te lezen.'; box.append(p); return; }
+  const ul = document.createElement('ul'); ul.className = 'issues';
+  lastIssues.forEach(i => {
+    const li = document.createElement('li'); const p = document.createElement('p'); p.textContent = i.text; li.append(p);
+    const r = row(); if (i.pick) r.append(btn('Laat zien', i.pick)); if (i.fix) r.append(btn(i.fix[0], i.fix[1], { cls: 'primary' }));
+    li.append(r); ul.append(li);
+  });
+  box.append(ul);
+}
+
+// ---------- Toegankelijkheid: voorlezen, sneltoetsen en focus ----------
+function say(msg) { const r = $('sr'); r.textContent = ''; setTimeout(() => { r.textContent = msg; }, 30); }
+let sayTimer = null;
+function sayPos(e) { clearTimeout(sayTimer); sayTimer = setTimeout(() => say(elName(e) + ': links ' + Math.round(e.x) + ', boven ' + Math.round(e.y) + ', breedte ' + Math.round(e.w) + ', hoogte ' + Math.round(e.h) + ' procent' + (e.draai ? ', gedraaid ' + e.draai + ' graden' : '')), 350); }
+function openKeys() { const m = $('keys'); m.classList.remove('hidden'); m._back = document.activeElement; $('kclose').focus(); }
+function closeKeys() { const m = $('keys'); m.classList.add('hidden'); if (m._back && m._back.focus) m._back.focus(); }
+// Tab binnen een open venster houden
+document.addEventListener('keydown', ev => {
+  if (ev.key !== 'Tab') return;
+  const m = document.querySelector('.modal:not(.hidden)'); if (!m) return;
+  const f = [...m.querySelectorAll('button, select, input, textarea, a[href], [tabindex="0"]')].filter(x => !x.disabled && x.offsetParent !== null);
+  if (!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if (!m.contains(document.activeElement)) { ev.preventDefault(); first.focus(); }
+  else if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+  else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+});
+// Tabbladen met de pijltjes
+$('tabs').addEventListener('keydown', ev => {
+  const bs = [...document.querySelectorAll('#tabs button')], i = bs.indexOf(document.activeElement); if (i < 0) return;
+  let j = null;
+  if (ev.key === 'ArrowRight') j = (i + 1) % bs.length; else if (ev.key === 'ArrowLeft') j = (i - 1 + bs.length) % bs.length; else if (ev.key === 'Home') j = 0; else if (ev.key === 'End') j = bs.length - 1;
+  if (j === null) return;
+  ev.preventDefault(); bs[j].click(); document.querySelectorAll('#tabs button')[j].focus();
+});
+document.addEventListener('keydown', ev => {
+  const a = document.activeElement, typing = a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable);
+  if ((ev.key === '?' || (ev.key === '/' && ev.shiftKey)) && !ev.ctrlKey && !typing && !document.querySelector('.modal:not(.hidden)')) { ev.preventDefault(); openKeys(); }
+  if (ev.key === 'Escape' && !$('keys').classList.contains('hidden')) closeKeys();
+});
 
 // ---------- Voorbeeld ----------
 let tm = null;
@@ -2107,6 +2361,7 @@ function openGallery() {
   doc.mappen.forEach(m => { const o = document.createElement('option'); o.value = m.id; o.textContent = m.naam; fs.append(o); });
   fs.value = currentFolder();
   const box = $('kinds'); box.innerHTML = '';
+  templateGroup(box, fs);
   KINDS.forEach(([grp, sub, list]) => {
     const h = document.createElement('div'); h.className = 'grp'; h.textContent = grp + '  '; const sp = document.createElement('span'); sp.textContent = sub; h.append(sp);
     const g = document.createElement('div'); g.className = 'kinds';
@@ -2125,16 +2380,8 @@ $('addbtn').onclick = openGallery;
 $('gclose').onclick = closeGallery;
 $('gallery').addEventListener('click', e => { if (e.target === $('gallery')) closeGallery(); });
 function addSlide(t, fid) {
-  const s = Object.assign({ type: t, map: fid }, JSON.parse(JSON.stringify(DEFAULTS[t])));
   // achter de gekozen dia, of anders achteraan in de map
-  let at = -1;
-  if (!selFolder && doc.dias[sel] && folderOf(doc.dias[sel]) === fid) at = sel + 1;
-  else doc.dias.forEach((x, k) => { if (folderOf(x) === fid) at = k + 1; });
-  if (at < 0) at = doc.dias.length;
-  doc.dias.splice(at, 0, s);
-  $('gallery').classList.add('hidden');
-  tab = t === 'ontwerp' ? 'ontwerp' : 'inhoud'; setDirty(true); select(at);
-  const first = $('form').querySelector('input, textarea, select'); if (first) first.focus();
+  insertSlide(Object.assign({ type: t, map: fid }, JSON.parse(JSON.stringify(DEFAULTS[t]))), fid, t === 'ontwerp' ? 'ontwerp' : 'inhoud');
 }
 
 // ---------- Opslaan ----------
@@ -2142,7 +2389,7 @@ function clean(o) { const c = Object.assign({}, o); delete c._periode; delete c.
 async function save(force) {
   try {
     const q = '/api/dias?versie=' + encodeURIComponent(ver ? ver.versie : '') + (force ? '&forceer=1' : '');
-    const r = await fetch(withTv(q), { method: 'POST', cache: 'no-store', headers: { 'X-Token': TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ versie: 2 }, doc.volgorde ? { volgorde: doc.volgorde } : {}, doc.scherm ? { scherm: doc.scherm } : {}, { mappen: doc.mappen.map(clean), dias: doc.dias.map(clean) }), null, 2) });
+    const r = await fetch(withTv(q), { method: 'POST', cache: 'no-store', headers: { 'X-Token': TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ versie: 2 }, doc.volgorde ? { volgorde: doc.volgorde } : {}, doc.scherm ? { scherm: doc.scherm } : {}, doc.sjablonen && doc.sjablonen.length ? { sjablonen: doc.sjablonen } : {}, { mappen: doc.mappen.map(clean), dias: doc.dias.map(clean) }), null, 2) });
     if (r.status === 409) { conflict(await r.json()); return; }
     if (!r.ok) throw new Error(await r.text() || r.statusText);
     ver = await r.json(); otherSaved = false; savedSnap = snap();
@@ -2295,6 +2542,8 @@ loadOverview(); setInterval(loadOverview, 120000);
 $('hclose').onclick = () => $('history').classList.add('hidden');
 $('history').addEventListener('click', e => { if (e.target === $('history')) $('history').classList.add('hidden'); });
 $('undo').onclick = undo;
+$('kclose').onclick = closeKeys;
+$('keys').addEventListener('click', e => { if (e.target === $('keys')) closeKeys(); });
 $('redo').onclick = redo;
 $('save').onclick = () => save();
 document.addEventListener('keydown', e => {
@@ -2336,6 +2585,7 @@ async function loadDoc() {
     await Promise.all([loadFiles(), loadDecks(), api('/api/fotofeed').then(r => r.json()).then(p => window.PHOTOS = p).catch(() => {})]);
     const nieuw = d && d.nieuw;
     doc = normalize(d);
+    loadShared();
     if (nieuw) {
       // Eerste keer: alles wat nu al in de map staat wordt een dia, zodat er niets van de tv verdwijnt.
       doc.dias = files.map(f => ({ type: 'media', bestand: f, passend: 'passend', seconden: 10, map: doc.mappen[0].id }));
