@@ -271,49 +271,174 @@
   .tvcard details { font-size: 12px; color: var(--muted); margin-top: 4px; }
   .tvcard details summary { cursor: pointer; }
   .tvcard details div { font-family: Consolas, monospace; font-size: 11px; white-space: pre-wrap; word-break: break-word; margin-top: 6px; line-height: 1.5; }
+
+  /* ---------- Vormgeving (uit de mockup): rustige kop, monitor in een rand, tijdlijn van de ronde ---------- */
+  :root { --bg: #F3F5F5; --card: #FFFFFF; --raised: #ECF1F1; --sel: #E3F5F8; --text-2: #3D575C; --muted: #5D6F73;
+          --line: rgba(6,39,46,.09); --line-2: rgba(6,39,46,.16); --ease: cubic-bezier(.2,.7,.2,1); }
+  body { grid-template-columns: 304px minmax(0, 1fr) 384px; grid-template-rows: 56px minmax(0, 1fr); overflow: hidden; font-family: "Segoe UI", system-ui, sans-serif; }
+  * { scrollbar-width: thin; scrollbar-color: rgba(6,39,46,.2) transparent; }
+  ::selection { background: rgba(0,174,199,.22); }
+  svg.i { width: 16px; height: 16px; stroke: currentColor; stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  button { border-radius: 8px; border-color: var(--line-2); padding: 6px 12px; transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease); }
+  button:hover { background: var(--raised); border-color: var(--line-2); }
+  button:active:not(:disabled) { transform: scale(.98); }
+  button.primary { border-radius: 8px; }
+  button.primary:hover { background: #12bdd5; }
+  .chip, .opt, .card, .wide { border-radius: 8px; }
+  .f input[type=text], .f input[type=number], .f input[type=date], .f input[type=time], .f select, .f textarea { border-color: var(--line-2); }
+  .f > label, .f .lbl { font-weight: 600; color: var(--text); }
+  .sec { font-size: 12px; text-transform: none; color: var(--text-2); }
+  /* Kop */
+  header { background: var(--card); color: var(--text); border-bottom: 1px solid var(--line); gap: 12px; padding: 0 16px 0 20px; }
+  header img.logo { height: 20px; }
+  header .sep { width: 1px; height: 24px; background: var(--line-2); flex: none; }
+  .tvpick { display: flex; align-items: center; gap: 4px; padding: 3px 3px 3px 10px; background: var(--raised); border-radius: 10px; }
+  .tvpick label { font-size: 13px; color: var(--text-2); }
+  header select { background: var(--card); color: var(--text); border: 0; border-radius: 7px; height: 28px; padding: 0 8px; font-weight: 600; box-shadow: 0 1px 2px rgba(6,39,46,.12); }
+  header .where { color: var(--muted); font-size: 12px; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  header .state { color: var(--muted); font-size: 13px; white-space: nowrap; }
+  header .state.dirty { color: #9a5a00; font-weight: 600; }
+  header .state.warn { color: #fff; }
+  .hbtn, header .hbtn { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border: 1px solid transparent; background: transparent; color: var(--text-2); font-size: 13px; border-radius: 8px; text-decoration: none; white-space: nowrap; }
+  .hbtn:hover, header .hbtn:hover { background: var(--raised); color: var(--text); border-color: transparent; }
+  .hbtn.icon { width: 32px; padding: 0; justify-content: center; }
+  .hbtn:disabled, header .hbtn:disabled { opacity: .4; cursor: default; background: transparent; }
+  header a.hbtn { color: var(--text-2); }
+  header a.hbtn:hover { text-decoration: none; }
+  header button.primary { height: 32px; padding: 0 14px; }
+  header .hbtn .dot { margin-left: 0; }
+  /* Afspeellijst */
+  .ahead { padding: 16px 16px 12px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--line); }
+  .arow { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .atitle { font-size: 16px; font-weight: 600; margin: 0; }
+  .ahead .sum { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 2px; }
+  aside .order { padding: 0; gap: 8px; font-size: 13px; color: var(--text-2); }
+  aside .order span { margin: 0; }
+  aside .order button { height: 28px; padding: 0 10px; border-radius: 6px; border: 0; background: var(--raised); color: var(--text-2); font-size: 12px; }
+  aside .order button + button { margin-left: -6px; }
+  aside .order button[aria-pressed="true"] { background: var(--card); color: var(--text); font-weight: 600; box-shadow: inset 0 0 0 1px var(--line-2); }
+  .screenbtn { margin: 0; border-radius: 8px; padding: 6px 10px; font-size: 13px; border-color: var(--line-2); color: var(--text-2); }
+  .screenbtn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .screenbtn[aria-pressed=true] { border: 1px solid rgba(0,174,199,.5); background: var(--sel); padding: 6px 10px; color: var(--text); }
+  #list { padding: 8px 8px 16px; }
+  #list li { border-radius: 8px; border: 0; }
+  #list li.folder { padding: 14px 8px 6px; gap: 8px; color: var(--muted); }
+  #list li.folder .fdot { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+  #list li.folder .fmeta { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #list li.folder.sel { background: var(--sel); box-shadow: inset 0 0 0 1px rgba(0,174,199,.35); }
+  #list li.folder:hover { background: var(--raised); }
+  #list li.folder .tools, #list li.dia .tools { display: none; }
+  #list li.folder:hover .tools, #list li.folder.sel .tools, #list li.dia:hover .tools, #list li.dia.sel .tools { display: flex; }
+  #list li.folder:hover .fmeta, #list li.folder.sel .fmeta { display: none; }
+  #list li.dia { grid-template-columns: 80px minmax(0, 1fr) auto; gap: 12px; padding: 6px 8px; margin: 2px 0 0; transition: background-color .15s var(--ease); }
+  #list li.dia:hover { background: var(--raised); }
+  #list li.dia.sel { background: var(--sel); box-shadow: inset 0 0 0 1px rgba(0,174,199,.35); }
+  #list .t { font-size: 13px; line-height: 1.3; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  #list .st { margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .th { width: 80px; height: 45px; border-radius: 4px; box-shadow: none; background: var(--petrol); }
+  .th .b1 { top: 14px; left: 9px; width: 38px; } .th .b2 { top: 25px; left: 9px; width: 20px; }
+  .th.live > div { position: absolute; inset: 0; pointer-events: none; }
+  .th.live .ix-progress, .th.live .ix-ticker, .th.live .ix-corner { display: none; }
+  .addwrap { padding: 12px 16px 16px; display: flex; gap: 8px; }
+  #addbtn { flex: 1; height: 36px; padding: 0 12px; border-radius: 8px; background: var(--blauw); color: var(--petrol); font-size: 14px; gap: 8px; }
+  #addbtn:hover { background: #12bdd5; }
+  #newpres { width: auto; margin: 0; height: 36px; padding: 0 14px; border: 1px solid var(--line-2); background: var(--card); color: var(--text); font-size: 14px; }
+  #newpres:hover { background: var(--raised); text-decoration: none; }
+  /* Monitor */
+  main { padding: 24px 32px 32px; display: block; }
+  .monwrap { width: 100%; max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; }
+  .monhead { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+  .monhead h2 { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.25; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .monhead .mwhere { font-size: 13px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .bezel { background: #0C1518; border-radius: 14px; padding: 10px; box-shadow: 0 12px 28px -12px rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.1); }
+  #stage { border-radius: 4px; box-shadow: none; }
+  main .bar { margin-top: 14px; gap: 8px; }
+  main .bar .pos { font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; min-width: 52px; }
+  main .bar .mode { font-size: 13px; color: var(--muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  main .bar .sp { flex: 0; }
+  main .bar #replay, main .bar #playall { height: 32px; padding: 0 12px; white-space: nowrap; }
+  .timeline { display: flex; gap: 2px; height: 28px; margin-top: 12px; }
+  .timeline button { border: 0; padding: 0; border-radius: 3px; background: rgba(6,39,46,.12); min-width: 6px; }
+  .timeline button:hover { background: rgba(6,39,46,.24); }
+  .timeline button.infolder { background: rgba(0,174,199,.35); }
+  .timeline button.sel { background: var(--blauw); }
+  .timeline button.gap { margin-left: 6px; }
+  .scale { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--muted); margin-top: 6px; font-variant-numeric: tabular-nums; }
+  main .tip { margin-top: 24px; }
+  main .tip svg.i { margin-top: 2px; }
+  /* Paneel */
+  #panel { background: var(--card); }
+  .phead { padding: 16px 20px 0; }
+  .phead .pn { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.3; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .phead .pt { margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .tabs { gap: 20px; padding: 0 20px; margin-top: 12px; }
+  .tabs button { padding: 10px 0; margin-bottom: -1px; color: var(--text-2); font-weight: 400; border-radius: 0; }
+  .tabs button:hover { background: none; color: var(--text); }
+  .tabs button[aria-selected=true] { font-weight: 600; }
+  form { padding: 20px; }
+  .pfoot { padding: 12px 20px 16px; align-items: center; }
+  .pfoot button { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; white-space: nowrap; }
+  .pfoot .sp { flex: 1; }
+  .pfoot .danger { border-color: transparent; background: transparent; color: #B3261E; }
+  .pfoot .danger:hover { background: #FBEAE8; }
+  .modal .box { border-radius: 14px; }
+  button.round { border-radius: 8px; width: 32px; height: 32px; }
+  .toast { border-radius: 10px; }
+  @media (max-width: 1360px) { header .where { display: none; } body { grid-template-columns: 280px minmax(0, 1fr) 368px; } .pfoot { padding: 12px 16px 16px; gap: 4px; } .pfoot button { padding: 0 8px; } }
 </style>
 <script src="nieuws.js" onerror=""></script>
 <script src="slides.js"></script>
 </head>
 <body>
 <header>
-  <img src="logo-wit.png" alt="Intermix">
-  <h1>Dia's voor</h1>
-  <select id="tv" aria-label="Welke tv"><option value="">Alle tv's</option></select>
+  <img class="logo" src="logo-kleur.png" alt="Intermix">
+  <span class="sep"></span>
+  <div class="tvpick"><label for="tv">Dia's voor</label><select id="tv"><option value="">Alle tv's</option></select></div>
   <span class="where" id="where"></span>
   <span class="sp"></span>
   <span class="state" id="state">Alles staat op de tv</span>
-  <button type="button" class="hbtn" id="undo" disabled title="Ongedaan maken (Ctrl+Z)">Ongedaan maken</button><button type="button" class="hbtn" id="redo" disabled title="Opnieuw doen (Ctrl+Y)" aria-label="Opnieuw doen">↷</button>
-  <button type="button" class="hbtn" id="tvsbtn" title="Hoe de tv's ervoor staan">Tv's<span class="dot" id="tvsdot"></span></button>
-  <button type="button" class="hbtn" id="histbtn" title="Eerdere versies terugzetten">Geschiedenis</button>
-  <a id="old" href="#" title="De editor zoals hij was, met dezelfde dia's">Oude editor</a>
+  <button type="button" class="hbtn icon" id="undo" disabled title="Ongedaan maken (Ctrl+Z)" aria-label="Ongedaan maken"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+  <button type="button" class="hbtn icon" id="redo" disabled title="Opnieuw doen (Ctrl+Y)" aria-label="Opnieuw doen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+  <span class="sep"></span>
+  <button type="button" class="hbtn" id="tvsbtn" title="Hoe de tv's ervoor staan"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Tv's<span class="dot" id="tvsdot"></span></button>
+  <button type="button" class="hbtn" id="histbtn" title="Eerdere versies terugzetten"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>Geschiedenis</button>
+  <a id="old" class="hbtn" href="#" title="De editor zoals hij was, met dezelfde dia's">Oude editor</a>
   <button id="save" class="primary" disabled>Op de tv zetten</button>
 </header>
 
-<aside>
-  <div class="head"><b>Afspeellijst</b><span id="count"></span><button id="newfolder" type="button">Nieuwe map</button></div>
-  <div class="order" role="group" aria-label="Volgorde van de mappen"><span>Mappen spelen</span><button type="button" data-volgorde="" title="De mappen na elkaar, zoals in de lijst">op volgorde</button><button type="button" data-volgorde="willekeurig" title="Elke ronde de mappen in een andere volgorde; binnen een map blijft de volgorde">door elkaar</button></div>
-  <button id="screenbtn" type="button" class="screenbtn"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="2.5" width="14" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5 14h6" stroke="currentColor" stroke-width="1.3"/></svg>Scherm: klok, nieuwsregel en overgang</button>
+<aside aria-label="Afspeellijst">
+  <div class="ahead">
+    <div class="arow"><div><h2 class="atitle">Afspeellijst</h2><div class="sum" id="count"></div></div>
+      <button id="newfolder" type="button" class="hbtn icon" title="Nieuwe map" aria-label="Nieuwe map"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-8l-2-3H4a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1Z"/><path d="M12 11v6M9 14h6"/></svg></button></div>
+    <div class="order" role="group" aria-label="Volgorde van de mappen"><span>Mappen</span><button type="button" data-volgorde="" title="De mappen na elkaar, zoals in de lijst">op volgorde</button><button type="button" data-volgorde="willekeurig" title="Elke ronde de mappen in een andere volgorde; binnen een map blijft de volgorde">door elkaar</button></div>
+    <button id="screenbtn" type="button" class="screenbtn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg><span>Scherm: klok, nieuwsregel en overgang</span></button>
+  </div>
   <ul id="list"></ul>
-  <div class="addwrap"><button id="addbtn" type="button"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="#00AEC7" stroke-width="2"/></svg>Nieuwe dia</button><button id="newpres" type="button" class="quiet">Nieuwe presentatie maken</button></div>
+  <div class="addwrap"><button id="addbtn" type="button" class="primary"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nieuwe dia</button><button id="newpres" type="button" title="Nieuwe presentatie maken">Presentatie</button></div>
 </aside>
 
 <main>
-  <div class="bar">
-    <span class="mode" id="mode">Zo staat deze dia op de tv</span>
-    <span class="sp"></span>
-    <button id="prev" class="round" aria-label="Vorige dia" title="Vorige dia">‹</button>
-    <button id="next" class="round" aria-label="Volgende dia" title="Volgende dia">›</button>
-    <button id="replay">Opnieuw afspelen</button>
-    <button id="playall">Alles afspelen</button>
-  </div>
-  <div id="stagewrap"><div id="stage" tabindex="0" role="group" aria-label="Voorbeeld van de dia. In het tabblad Ontwerp: Tab gaat langs de onderdelen, vraagteken toont alle toetsen."></div><div id="dlayer" aria-hidden="true"></div></div>
-  <p class="tip"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="#5d6f73" fill="none"/><path d="M8 5v4M8 11v.5" stroke="#5d6f73" stroke-width="1.5"/></svg>
+  <div class="monwrap">
+    <div class="monhead"><h2 id="mtitle"></h2><span class="mwhere" id="mwhere"></span></div>
+    <div class="bezel"><div id="stagewrap"><div id="stage" tabindex="0" role="group" aria-label="Voorbeeld van de dia. In het tabblad Ontwerp: Tab gaat langs de onderdelen, vraagteken toont alle toetsen."></div><div id="dlayer" aria-hidden="true"></div></div></div>
+    <div class="bar">
+      <button id="prev" type="button" class="hbtn icon" aria-label="Vorige dia" title="Vorige dia"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 20 9 12l10-8v16Z"/><path d="M5 19V5"/></svg></button>
+      <button id="next" type="button" class="hbtn icon" aria-label="Volgende dia" title="Volgende dia"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 4 10 8-10 8V4Z"/><path d="M19 5v14"/></svg></button>
+      <span class="pos" id="pos"></span>
+      <span class="mode" id="mode">Zo staat deze dia op de tv</span>
+      <span class="sp"></span>
+      <button id="replay" type="button">Opnieuw afspelen</button>
+      <button id="playall" type="button">Alles afspelen</button>
+    </div>
+    <div class="timeline" id="timeline" role="group" aria-label="De ronde op de tv, elke dia zo breed als zijn tijd"></div>
+    <div class="scale"><span>0:00</span><span id="clock"></span><span id="total"></span></div>
+    <p class="tip"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
     <span id="tip">Wat je verandert, zie je meteen hier. Met <b>Op de tv zetten</b> staat het binnen een minuut op de tv. De tv speelt de mappen van boven naar beneden; slepen in de afspeellijst verandert de volgorde.</span></p>
+  </div>
 </main>
 
-<section id="panel">
-  <div class="phead"><div class="pt" id="ptype"></div><div class="pn" id="pname"></div></div>
+<section id="panel" aria-label="Bewerken">
+  <div class="phead"><h2 class="pn" id="pname"></h2><div class="pt" id="ptype"></div></div>
   <div class="tabs" role="tablist" id="tabs">
     <button type="button" role="tab" data-tab="inhoud">Inhoud</button>
     <button type="button" role="tab" data-tab="ontwerp">Ontwerp</button>
@@ -607,12 +732,13 @@ function renderList() {
   IX.inherit(doc);
   const ul = $('list'); ul.innerHTML = '';
   const playing = IX.arrange(doc, '').filter(x => IX.visible(x));
-  $('count').textContent = doc.dias.length ? playing.length + ' van ' + doc.dias.length + ' in beeld' : '';
+  const round = playing.reduce((t, x) => t + secsOf(x), 0);
+  $('count').textContent = doc.dias.length ? playing.length + ' van ' + doc.dias.length + ' in beeld · ronde ' + mmss(round) : '';
   doc.mappen.forEach((m, mi) => {
     const items = doc.dias.map((x, i) => ({ x, i })).filter(o => folderOf(o.x) === m.id);
     const li = document.createElement('li');
     li.className = 'folder' + (selFolder === m.id ? ' sel' : '') + (m.aan === false ? ' off' : '');
-    li.innerHTML = '<span class="fx"><span class="fn"></span> <span class="fk"></span></span>' +
+    li.innerHTML = '<i class="fdot"></i><span class="fx"><span class="fn"></span> <span class="fk"></span></span><span class="fmeta"></span>' +
       '<span class="tools"><button class="icon" type="button" title="Map omhoog" aria-label="Map omhoog" data-mv="-1">↑</button><button class="icon" type="button" title="Map omlaag" aria-label="Map omlaag" data-mv="1">↓</button></span>';
     li.querySelector('.fn').textContent = m.naam;
     const extra = [items.length + (items.length === 1 ? ' dia' : ' dia\'s')];
@@ -620,7 +746,12 @@ function renderList() {
     if (m.tvs && m.tvs.length) extra.push(m.tvs.join(', '));
     if (m.presentatie) extra.push('presentatie');
     if (m.aan === false) extra.push('uit');
-    li.querySelector('.fk').textContent = '· ' + extra.join(' · ');
+    extra.shift();
+    li.querySelector('.fk').textContent = extra.length ? '· ' + extra.join(' · ') : '';
+    const P = IX.palettes[m.palet] || IX.palettes.intermix;
+    li.querySelector('.fdot').style.background = (P.kleuren && P.kleuren[0]) || '#06272E';
+    const vis = items.filter(o => IX.visible(o.x) && m.aan !== false);
+    li.querySelector('.fmeta').textContent = items.length + (items.length === 1 ? ' dia' : ' dia\'s') + ' · ' + mmss(vis.reduce((t, o) => t + secsOf(o.x), 0));
     li.title = 'Map ' + m.naam + ': klik voor de instellingen van de hele map';
     li.onclick = e => {
       const mv = e.target.dataset.mv;
@@ -634,12 +765,12 @@ function renderList() {
       const st = status(s, m);
       li.className = 'dia' + (i === sel && !selFolder ? ' sel' : '') + (st.c === 'on' ? '' : ' off');
       li.draggable = true;
-      li.append(thumb(s));
+      li.append(liveThumb(s));
       const mid = document.createElement('div'); mid.style.minWidth = 0;
       mid.innerHTML = '<div class="t"></div><div class="st"><i></i><span></span></div>';
       mid.querySelector('.t').textContent = title(s);
       mid.querySelector('.st i').className = st.c;
-      mid.querySelector('.st span').textContent = st.t;
+      mid.querySelector('.st span').textContent = st.t + ' · ' + secsOf(s) + ' s';
       li.title = IX.types[s.type] + ': ' + title(s);
       li.append(mid);
       const tools = document.createElement('span'); tools.className = 'tools';
@@ -655,6 +786,54 @@ function renderList() {
       ul.appendChild(li);
     });
   });
+  renderTimeline();
+}
+// Duur van een dia in de ronde
+function secsOf(s) {
+  const x = s._pp || s, n = +x.seconden || 12;
+  if (x.type === 'powerpoint' && !s._pp && IX.expandPP) { try { return n * Math.max(1, IX.expandPP(x).length); } catch (e) { return n; } }
+  return n;
+}
+const mmss = n => Math.floor(n / 60) + ':' + String(Math.round(n % 60)).padStart(2, '0');
+// Live voorbeeldjes in de afspeellijst, pas getekend als ze in beeld komen
+const thumbCache = new WeakMap();
+let thumbIO = null;
+function liveThumb(s) {
+  if (s.type === 'webpagina' || s.type === 'powerpoint' || s.type === 'media') return thumb(s);
+  let key; try { key = JSON.stringify(s) + JSON.stringify(IX.styleOf(s)); } catch (e) { return thumb(s); }
+  const c = thumbCache.get(s); if (c && c.key === key) return c.el;
+  const el = document.createElement('span'); el.className = 'th live';
+  const st = document.createElement('div'); el.append(st);
+  el._draw = () => { IX.editMode = true; try { IX.render(st, s, { still: true }); } catch (e) { /* voorbeeldje mag mislukken */ } finally { IX.editMode = false; } };
+  thumbCache.set(s, { key, el });
+  if (!thumbIO) thumbIO = new IntersectionObserver(es => es.forEach(en => { const t = en.target; if (en.isIntersecting && t._draw) { const d = t._draw; t._draw = null; thumbIO.unobserve(t); d(); } }), { root: $('list'), rootMargin: '300px 0px' });
+  requestAnimationFrame(() => { if (el._draw && el.isConnected) thumbIO.observe(el); });
+  return el;
+}
+// De ronde als tijdlijn: elke dia zo breed als zijn seconden, de gekozen dia in blauw
+function renderTimeline() {
+  const T = $('timeline'); if (!T) return; T.innerHTML = '';
+  let at = 0, start = null, prev = null, total = 0;
+  doc.mappen.forEach(m => doc.dias.forEach((x, i) => {
+    if (folderOf(x) !== m.id || m.aan === false || m.presentatie || !IX.visible(x)) return;
+    const d = secsOf(x);
+    const b = document.createElement('button'); b.type = 'button'; b.style.flex = d + ' 1 0';
+    b.title = title(x) + ' · ' + d + ' s'; b.setAttribute('aria-label', title(x) + ', ' + d + ' seconden');
+    if (prev && prev !== m.id) b.classList.add('gap');
+    prev = m.id;
+    if (i === sel && !selFolder && !selScreen) { b.classList.add('sel'); b.setAttribute('aria-current', 'true'); start = at; }
+    if (selFolder === m.id) b.classList.add('infolder');
+    b.onclick = () => select(i);
+    T.append(b); at += d; total += d;
+  }));
+  $('total').textContent = mmss(total);
+  const s = doc.dias[sel];
+  $('clock').textContent = selScreen || selFolder || !s ? '' : start !== null ? (IX.shuffles(doc) ? 'Mappen door elkaar' : 'Begint na ' + mmss(start) + ' in de ronde') : 'Staat nu niet in de ronde';
+  // Kop boven het scherm
+  const fm = s && folder(folderOf(s));
+  $('mtitle').textContent = selScreen ? 'Scherm' : selFolder ? 'Map ' + ((folder(selFolder) || {}).naam || '') : s ? title(s) : '';
+  $('mwhere').textContent = selScreen ? (TV || 'Alle tv\'s') : selFolder || !s ? '' : (fm ? fm.naam + ' · ' : '') + secsOf(s) + ' seconden';
+  const o = order(); $('pos').textContent = !selFolder && !selScreen && s ? (o.indexOf(sel) + 1) + ' / ' + o.length : '';
 }
 function dropTarget(li, onDrop) {
   li.addEventListener('dragover', e => { if (dragIdx < 0) return; e.preventDefault(); li.classList.add('drop'); });
@@ -809,7 +988,8 @@ function renderHead() {
   if (selScreen) { $('ptype').textContent = 'Scherm'; $('pname').textContent = TV || 'Alle tv\'s'; return; }
   if (selFolder) { const m = folder(selFolder); $('ptype').textContent = 'Map'; $('pname').textContent = m ? m.naam : ''; return; }
   const s = doc.dias[sel];
-  $('ptype').textContent = s ? IX.types[s.type] : ''; $('pname').textContent = s ? title(s) : 'Geen dia gekozen';
+  const fm = s && folder(folderOf(s));
+  $('ptype').textContent = s ? IX.types[s.type] + (fm ? ' · map ' + fm.naam : '') + ' · ' + secsOf(s) + ' seconden' : ''; $('pname').textContent = s ? title(s) : 'Geen dia gekozen';
 }
 function renderPanel() {
   renderHead();
@@ -828,16 +1008,17 @@ function renderForm() {
   else if (tab === 'ontwerp') renderDesign(f, s);
   else if (tab === 'plan') renderPlan(f, s);
   else renderContent(f, s);
-  const dup = document.createElement('button'); dup.type = 'button'; dup.textContent = 'Dupliceren';
+  const dup = document.createElement('button'); dup.type = 'button'; dup.innerHTML = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Dupliceren';
   dup.onclick = () => { doc.dias.splice(sel + 1, 0, JSON.parse(JSON.stringify(s))); setDirty(true); select(sel + 1); };
-  const del = document.createElement('button'); del.type = 'button'; del.textContent = 'Verwijderen';
+  const del = document.createElement('button'); del.type = 'button'; del.className = 'danger'; del.innerHTML = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Verwijderen';
   del.onclick = () => {
     if (!confirm('Deze dia verwijderen?')) return;
     doc.dias.splice(sel, 1); sel = Math.max(0, Math.min(sel, doc.dias.length - 1)); setDirty(true); renderList(); renderPanel(); preview();
   };
-  const tpl = document.createElement('button'); tpl.type = 'button'; tpl.textContent = 'Als sjabloon bewaren'; tpl.title = 'Deze dia met opmaak en al bewaren, om later bij Nieuwe dia opnieuw te gebruiken';
+  const tpl = document.createElement('button'); tpl.type = 'button'; tpl.innerHTML = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M9 9v11"/></svg>Sjabloon'; tpl.setAttribute('aria-label', 'Als sjabloon bewaren'); tpl.title = 'Deze dia met opmaak en al bewaren, om later bij Nieuwe dia opnieuw te gebruiken';
   tpl.onclick = () => saveTemplate(s);
-  foot.append(dup, tpl, del);
+  const gap = document.createElement('span'); gap.className = 'sp';
+  foot.append(dup, tpl, gap, del);
 }
 
 // Inhoud: de velden per soort dia

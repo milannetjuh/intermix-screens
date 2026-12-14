@@ -45,7 +45,7 @@ Bovenaan zet **Op de tv zetten** (of Ctrl+S) alles binnen een minuut op de tv's.
 
 Op pc's waar alleen dia's gemaakt worden: dubbelklik op de NAS op **Intermix TV installeren** en kies **2** (of dubbelklik `installeer-editor.cmd` in `IntermixTV-programma`). Dat zet het icoon naast de klok en **Intermix TV dia's bewerken** op het bureaublad en in het Startmenu. Er speelt geen diavoorstelling en de pc vergrendelt niet (`Rol=editor` in de ini). Updates komen net als op de tv's vanzelf binnen.
 
-**Oude editor.** De editor zoals hij was staat nog bovenaan rechts onder **Oude editor** (`editor-oud.html`). Hij werkt met dezelfde dia's en laat de nieuwe stijlen staan. In git is de laatste versie ervan gemarkeerd als `editor-v1`.
+**Oude editor.** De vorige editor, met alle ontwerp-, sjabloon- en sneltoetsfuncties maar in de oude vormgeving, staat bovenaan rechts onder **Oude editor** (`editor-oud.html`). Hij werkt met dezelfde dia's; via **Nieuwe editor** ga je terug. In git is die versie gemarkeerd als `editor-v2`; de allereerste editor staat onder `editor-v1`.
 
 ### Kleuren per merk
 
