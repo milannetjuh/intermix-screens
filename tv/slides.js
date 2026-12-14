@@ -138,6 +138,18 @@
   .ix-guestlogo img { max-width: 100%; max-height: 100%; object-fit: contain; }
   .ix-light .ix-guestlogo { box-shadow: 0 0 0 .15cqw rgba(0,0,0,.1); }
 
+  /* Vergaderruimte (gebruikt de opbouw van Welkom) */
+  .ix-vergadering .ix-body { top: 46%; }
+  .ix-vergadering .ix-hi { font-size: 2.6cqw; font-weight: 600; display: flex; align-items: center; gap: 1.2cqw; }
+  .ix-vergadering .ix-hi i { width: 1.3cqw; height: 1.3cqw; border-radius: 50%; background: var(--gbar); flex: none; }
+  .ix-vergadering.ix-vrij .ix-hi i { background: transparent; box-shadow: inset 0 0 0 .25cqw var(--glab); }
+  .ix-vergadering .ix-name { font-size: 6.6cqw; line-height: 1.05; }
+  .ix-vergadering .ix-sub { font-size: 2.4cqw; font-variant-numeric: tabular-nums; }
+  .ix-vergadering .ix-next { position: absolute; left: 8cqw; right: 8cqw; bottom: 7cqh; display: flex; gap: 1.6cqw; z-index: 1; }
+  .ix-vergadering .ix-next div { flex: 0 1 26cqw; min-width: 0; border-top: .2cqw solid color-mix(in srgb, var(--gfg) 22%, transparent); padding-top: 1.6cqh; }
+  .ix-vergadering .ix-next b { display: block; font-size: 1.6cqw; font-weight: 600; color: var(--glab); font-variant-numeric: tabular-nums; }
+  .ix-vergadering .ix-next span { display: block; font-size: 1.9cqw; margin-top: .6cqh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
   /* Gedeeld: foto opzij, QR-code, datumblok */
   .ix-side { position: absolute; top: 0; bottom: 0; right: 0; width: 46%; overflow: hidden; }
   .ix-side img, .ix-side video { width: 100%; height: 100%; object-fit: cover; }
@@ -785,6 +797,73 @@
     return { el, seconds: s.seconden || 12, fit: n };
   };
 
+  // ---------- Vergaderruimte ----------
+  // Afspraken uit de dia zelf (met datum en tijd) en uit een agenda-link (window.MEETINGS, gevuld door het programma).
+  // Een regel zonder datum is uiterlijk: komt de naam voor in de titel van een afspraak, dan krijgt die afspraak dat icoon en die achtergrond.
+  IX.icsKey = u => { u = (u || '').trim(); if (/^webcal:\/\//i.test(u)) u = 'https://' + u.slice(9); return /^https?:\/\//i.test(u) ? u : ''; };
+  IX.meetingsToday = function (s, now) {
+    now = now || new Date();
+    const day = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const today = day(now), rows = (s.afspraken || []).filter(a => a && (a.naam || a.icoon || a.achtergrond));
+    const rules = rows.filter(a => !a.datum && a.naam);
+    const list = [];
+    rows.filter(a => a.datum && a.van).forEach(a => {
+      const van = new Date(a.datum + 'T' + a.van);
+      let tot = a.tot ? new Date(a.datum + 'T' + a.tot) : new Date(+van + 36e5);
+      if (!(tot > van)) tot = new Date(+van + 36e5);
+      list.push({ titel: a.naam || 'Vergadering', wie: a.wie || '', van, tot, icoon: a.icoon || '', achtergrond: a.achtergrond || '' });
+    });
+    const key = IX.icsKey(s.ics), src = key ? ((window.MEETINGS || {})[key] || []) : [];
+    src.filter(e => !e.heleDag).forEach(e => {
+      const m = { titel: e.titel || 'Bezet', wie: '', van: new Date(e.van), tot: new Date(e.tot), icoon: '', achtergrond: '' };
+      const r = rules.find(x => m.titel.toLowerCase().includes(x.naam.trim().toLowerCase()));
+      if (r) { m.icoon = r.icoon || ''; m.achtergrond = r.achtergrond || ''; m.wie = r.wie || ''; }
+      list.push(m);
+    });
+    return list.filter(m => day(m.van) === today && m.tot > now).sort((a, b) => a.van - b.van);
+  };
+  const hhmm = d => String(d.getHours()).padStart(2, '0') + '.' + String(d.getMinutes()).padStart(2, '0');
+  T.vergadering = function (s) {
+    // Op de tv: de nieuwste afspraken voor de volgende keer inladen
+    if (!IX.editing && location.protocol === 'file:' && IX.icsKey(s.ics)) {
+      const sc = document.createElement('script'); sc.src = 'vergaderingen.js?' + Date.now();
+      sc.onload = sc.onerror = () => sc.remove(); document.head.appendChild(sc);
+    }
+    const now = new Date(), list = IX.meetingsToday(s, now), vooraf = (+s.vooraf || 30) * 6e4;
+    let cur = list.find(m => m.van <= now), mode = cur ? 'nu' : '';
+    if (!cur && list.length && list[0].van - now <= vooraf) { cur = list[0]; mode = 'straks'; }
+    if (!list.length && !IX.editing && s.leeg !== 'vrij') return null;
+    if (!cur && IX.editing && !list.length) { cur = { titel: 'Naam van de vergadering', wie: 'Wie er komt (optioneel)', van: new Date(+now + 9e5), tot: new Date(+now + 45e5), icoon: s.icoon, achtergrond: s.achtergrond }; mode = 'straks'; }
+    const icon = cur ? (cur.icoon || s.icoon) : '', bgf = cur ? (cur.achtergrond || s.achtergrond) : s.achtergrond;
+    const el = h('div', 'ix-slide ix-welkom ix-vergadering' + (icon ? ' ix-haslogo' : '') + (cur ? '' : ' ix-vrij'));
+    if (bgf) { const bg = h('div', 'ix-bg'); bg.appendChild(img(IX.file(bgf), 'ix-kb')); el.appendChild(bg); }
+    else el.appendChild(img(IX.asset + 'icoon-wit.png', 'ix-mark'));
+    el.appendChild(img(IX.asset + 'logo-wit.png', 'ix-toplogo ix-logo'));
+    const room = (s.ruimte || '').trim(), b = h('div', 'ix-body');
+    const lab = h('div', 'ix-kop ix-hi'); lab.appendChild(h('i'));
+    lab.appendChild(document.createTextNode([room, !cur ? 'Vrij' : mode === 'nu' ? 'Nu bezig' : 'Straks, om ' + hhmm(cur.van) + ' uur'].filter(Boolean).join('  ·  ')));
+    b.appendChild(anim(lab, 0));
+    let fit;
+    if (cur) {
+      fit = anim(txt('div', 'ix-kop ix-name', cur.titel), 1); b.appendChild(fit);
+      const bar = h('div', 'ix-bar'); bar.style.setProperty('--d', 2); b.appendChild(bar);
+      b.appendChild(anim(txt('div', 'ix-sub', [hhmm(cur.van) + ' – ' + hhmm(cur.tot) + ' uur', cur.wie].filter(Boolean).join('  ·  ')), 3));
+    } else {
+      fit = anim(txt('div', 'ix-kop ix-name', s.vrijTekst || 'Deze ruimte is vrij'), 1); b.appendChild(fit);
+      const bar = h('div', 'ix-bar'); bar.style.setProperty('--d', 2); b.appendChild(bar);
+      b.appendChild(anim(txt('div', 'ix-sub', list.length ? 'Tot ' + hhmm(list[0].van) + ' uur' : 'De rest van de dag'), 3));
+    }
+    el.appendChild(b);
+    if (icon) { const l = h('div', 'ix-guestlogo'); l.appendChild(img(IX.file(icon))); el.appendChild(anim(l, 2)); }
+    const later = list.filter(m => m !== cur).slice(0, 3);
+    if (later.length) {
+      const n = h('div', 'ix-next');
+      later.forEach((m, i) => { const d = h('div'); d.appendChild(txt('b', '', i === 0 && cur ? 'Daarna, ' + hhmm(m.van) : hhmm(m.van) + ' – ' + hhmm(m.tot))); d.appendChild(txt('span', '', m.titel)); n.appendChild(d); });
+      el.appendChild(anim(n, 4));
+    }
+    return { el, seconds: s.seconden || 15, fit };
+  };
+
   T.evenement = function (s) {
     const side = !!s.afbeelding;
     const el = h('div', 'ix-slide ix-evenement' + (side ? '' : ' ix-wide'));
@@ -1412,11 +1491,12 @@
       fr.setAttribute('allow', 'autoplay; fullscreen; encrypted-media');
       fr.tabIndex = -1; fr.setAttribute('aria-hidden', 'true'); fr.setAttribute('scrolling', 'no');
       const speed = +s.scrollen || 0;
-      fr.onload = () => {
-        setTimeout(() => fr.classList.add('on'), 400);
-        // Automatisch scrollen: het script dat het programma in de pagina zet, wacht op deze boodschap
-        if (speed > 0) [0, 1000, 3000].forEach(ms => setTimeout(() => { try { fr.contentWindow.postMessage({ ixScroll: speed }, '*'); } catch (e) {} }, ms));
-      };
+      // Automatisch scrollen: het script dat het programma in de pagina zet, wacht op deze boodschap.
+      // Pas als de pagina geladen is én de dia in beeld staat (hij kan van tevoren geladen worden).
+      let loaded = false, shown = false;
+      const go = () => { if (speed > 0 && loaded && shown) [0, 1000, 3000].forEach(ms => setTimeout(() => { try { fr.contentWindow.postMessage({ ixScroll: speed }, '*'); } catch (e) {} }, ms)); };
+      el._shown = () => { shown = true; go(); };
+      fr.onload = () => { if (loaded) return; loaded = true; setTimeout(() => fr.classList.add('on'), 400); go(); };
       fr.src = url; el.appendChild(fr);
       // Pakt de pagina de focus, dan teruggeven: pijltjes en een presenter horen bij de dia's
       const keep = () => setTimeout(() => { if (el.isConnected && document.activeElement === fr) { fr.blur(); window.focus(); } }, 0);
@@ -1484,7 +1564,7 @@
     livenieuws: 'Live nieuws', powerpoint: 'PowerPoint', kalender: 'Kalender', daglicht: 'Daglicht', feestdag: 'Feestdagen',
     weekend: 'Weekend', weetje: 'Wist je dat', referentie: 'Referentie', weer: 'Weer', media: 'Afbeelding of video',
     drieluik: 'Drie foto\'s', uitgelicht: 'Grote foto', stappen: 'Stappenplan', vergelijk: 'Vergelijken', collega: 'Nieuwe collega',
-    tijdlijn: 'Tijdlijn', lijst: 'Lijst', quiz: 'Quiz', programma: 'Programma', logos: 'Logo\'s', webpagina: 'Webpagina'
+    tijdlijn: 'Tijdlijn', lijst: 'Lijst', quiz: 'Quiz', programma: 'Programma', logos: 'Logo\'s', webpagina: 'Webpagina', vergadering: 'Vergaderruimte'
   };
 
   // Is een dia nu zichtbaar? (aan/uit, vanaf/tot met tijd, evenement tot en met zijn dag, verjaardag alleen op de dag)
@@ -1566,6 +1646,30 @@
     }
     const vis = opts.visible || (() => true);
     let skips = 0, hold = false, holdTimer = null;
+    // De volgende dia van tevoren klaarzetten als het een live webpagina is: die laadt dan onzichtbaar,
+    // en staat er meteen als hij aan de beurt is
+    let pre = null, preTimer = null;
+    function drop() { clearTimeout(preTimer); if (pre) { pre.r.el.remove(); pre = null; } }
+    function prepare(s, r) {
+      const el = r.el;
+      IX.applyStyle(el, s);
+      el.style.setProperty('--dur', (r.seconds || 12) + 's');
+      if (r.seconds) el.appendChild(h('div', 'ix-progress'));
+      stage.appendChild(el);
+      if (r.fit) shrink(r.fit);
+      const title = el.querySelector('.ix-title'); if (title) shrink(title);
+    }
+    function preload() {
+      if (stopped || pre || !slides.length) return;
+      let k = i, found = -1;
+      for (let n = 0; n < slides.length; n++) { k = (k + 1) % slides.length; if (vis(slides[k])) { found = k; break; } }
+      if (found < 0 || found === i || (opts.reshuffle && found <= i)) return;   // einde van de ronde bij door elkaar: volgende onbekend
+      const s = slides[found];
+      if (s.type !== 'webpagina' || s.weergave === 'beeld' || location.protocol !== 'file:') return;
+      let r; try { r = T.webpagina(s); } catch (e) { return; }
+      if (!r) return;
+      prepare(s, r); pre = { s, r };
+    }
     function next(dir) {
       if (stopped || !slides.length) return;
       dir = dir === -1 ? -1 : 1;
@@ -1584,20 +1688,20 @@
       }
       i = found;
       const s = slides[i];
-      const make = T[s.type] || T.media;
       let r;
-      try { r = make(s); } catch (e) { console.error(e); timer = setTimeout(next, 1000); return; }
-      if (!r) { if (++skips > slides.length) { skips = 0; timer = setTimeout(next, 30000); } else timer = setTimeout(() => next(dir), 0); return; }
+      if (pre && pre.s === s) { r = pre.r; pre = null; clearTimeout(preTimer); }
+      else {
+        drop();
+        const make = T[s.type] || T.media;
+        try { r = make(s); } catch (e) { console.error(e); timer = setTimeout(next, 1000); return; }
+        if (!r) { if (++skips > slides.length) { skips = 0; timer = setTimeout(next, 30000); } else timer = setTimeout(() => next(dir), 0); return; }
+        prepare(s, r);
+      }
       skips = 0;
       const el = r.el;
-      IX.applyStyle(el, s);
-      el.style.setProperty('--dur', (r.seconds || 12) + 's');
-      if (r.seconds) el.appendChild(h('div', 'ix-progress'));
-      stage.appendChild(el);
-      if (r.fit) shrink(r.fit);
-      const title = el.querySelector('.ix-title'); if (title) shrink(title);
       el.getBoundingClientRect();
-      setTimeout(() => el.classList.add('on'), 30);
+      setTimeout(() => { el.classList.add('on'); if (el._shown) el._shown(); }, 30);
+      clearTimeout(preTimer); preTimer = setTimeout(preload, 2500);
       const old = cur; cur = el;
       if (old) { old.classList.add('out'); old.classList.remove('on'); setTimeout(() => old.remove(), 1400); }
       if (opts.onSlide) opts.onSlide(i, s);
@@ -1619,7 +1723,7 @@
     }
     next();
     return {
-      stop() { stopped = true; clearTimeout(timer); clearTimeout(holdTimer); stage.querySelectorAll('.ix-slide').forEach(e => e.remove()); },
+      stop() { stopped = true; clearTimeout(timer); clearTimeout(holdTimer); clearTimeout(preTimer); pre = null; stage.querySelectorAll('.ix-slide').forEach(e => e.remove()); },
       next() { next(); },
       // Met de hand bladeren (pijltjes of presenter). Daarna 2 minuten niet vanzelf verder, tenzij presenteren.
       step(dir) {

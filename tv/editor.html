@@ -178,6 +178,36 @@
   .ask .btns { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
   .f input[type=range] { width: 100%; accent-color: var(--blauw); }
   .f .scrollval { display: block; font-size: 12px; opacity: .75; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  /* Vergaderruimte: afspraken */
+  .meet { border: 1px solid var(--line); border-radius: 12px; padding: 12px 12px 4px; margin-bottom: 10px; background: #fff; }
+  .meet .mh { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13px; color: var(--muted); }
+  .meet .mh b { color: var(--text); font-weight: 600; flex: 1; }
+  .meet .mh button { padding: 3px 10px; font-size: 12px; }
+  .three { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 10px; }
+  .icsrow { display: flex; gap: 8px; } .icsrow input { flex: 1; }
+  .icsmsg { font-size: 12px; color: var(--muted); margin-top: 4px; display: block; }
+  .icsmsg.err { color: #8a2c0d; }
+  /* Overzicht van de tv's */
+  header .hbtn .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-left: 6px; vertical-align: 1px; background: transparent; }
+  header .hbtn .dot.warn { background: var(--oranje); }
+  header .hbtn .dot.bad { background: #e0603a; }
+  .modal .box.wide { width: min(1180px, 100%); }
+  .tvgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; margin-top: 16px; }
+  .tvcard { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
+  .tvcard .shot { aspect-ratio: 16 / 9; background: var(--petrol); position: relative; }
+  .tvcard .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tvcard .shot span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.6); font-size: 13px; }
+  .tvcard .shot em { position: absolute; right: 8px; bottom: 8px; font-style: normal; font-size: 11px; color: #fff; background: rgba(6,39,46,.7); padding: 2px 8px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+  .tvcard .info { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 4px; }
+  .tvcard .nm { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; }
+  .tvcard .nm i { width: 9px; height: 9px; border-radius: 50%; background: #9aa7aa; flex: none; }
+  .tvcard .nm i.ok { background: #2fa36b; } .tvcard .nm i.warn { background: var(--oranje); } .tvcard .nm i.bad { background: #e0603a; }
+  .tvcard .st { font-size: 13px; }
+  .tvcard .meta { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .tvcard .meta.warn { color: #9a5a00; }
+  .tvcard details { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .tvcard details summary { cursor: pointer; }
+  .tvcard details div { font-family: Consolas, monospace; font-size: 11px; white-space: pre-wrap; word-break: break-word; margin-top: 6px; line-height: 1.5; }
 </style>
 <script src="nieuws.js" onerror=""></script>
 <script src="slides.js"></script>
@@ -191,6 +221,7 @@
   <span class="sp"></span>
   <span class="state" id="state">Alles staat op de tv</span>
   <button type="button" class="hbtn" id="undo" disabled title="Ongedaan maken (Ctrl+Z)">Ongedaan maken</button>
+  <button type="button" class="hbtn" id="tvsbtn" title="Hoe de tv's ervoor staan">Tv's<span class="dot" id="tvsdot"></span></button>
   <button type="button" class="hbtn" id="histbtn" title="Eerdere versies terugzetten">Geschiedenis</button>
   <a id="old" href="#" title="De editor zoals hij was, met dezelfde dia's">Oude editor</a>
   <button id="save" class="primary" disabled>Op de tv zetten</button>
@@ -247,6 +278,13 @@
     <ul class="hist" id="hlist"></ul>
   </div>
 </div>
+<div class="modal hidden" id="overview" role="dialog" aria-modal="true" aria-labelledby="otitle">
+  <div class="box wide">
+    <div class="top"><h2 id="otitle">Tv's</h2><span style="flex:1"></span><span class="hint" id="onow" style="margin:0"></span><button type="button" class="round" id="oclose" aria-label="Sluiten">×</button></div>
+    <p class="hint" style="margin:6px 0 0">Elke tv meldt zich elke minuut, met een klein beeld van wat hij laat zien. Dit scherm ververst vanzelf.</p>
+    <div class="tvgrid" id="ogrid"></div>
+  </div>
+</div>
 <div class="modal hidden" id="ask" role="dialog" aria-modal="true" aria-labelledby="atitle">
   <div class="box small ask"><h2 id="atitle"></h2><p id="atext"></p><div class="btns" id="abtns"></div></div>
 </div>
@@ -257,7 +295,7 @@
 <script>
 const TOKEN = new URLSearchParams(location.search).get('t') || '';
 let TV = '';
-const withTv = path => TV && path.startsWith('/api/') && !/^\/api\/(weer|tvs)/.test(path) ? path + (path.includes('?') ? '&' : '?') + 'tv=' + encodeURIComponent(TV) : path;
+const withTv = path => TV && path.startsWith('/api/') && !/^\/api\/(weer|tvs|overzicht|tvbeeld|vergaderingen)/.test(path) ? path + (path.includes('?') ? '&' : '?') + 'tv=' + encodeURIComponent(TV) : path;
 const api = (path, opt) => fetch(withTv(path), Object.assign({ cache: 'no-store' }, opt, { headers: Object.assign({ 'X-Token': TOKEN }, (opt || {}).headers) }))
   .then(r => r.ok ? r : r.text().then(t => { throw new Error(t || r.statusText); }));
 IX.base = '/bron/'; IX.asset = '/'; IX.editing = true; IX.feedBase = '/fotofeed/';
@@ -298,7 +336,8 @@ const DEFAULTS = {
   quiz: { label: 'Quiz', vraag: '', opties: '', antwoord: '', seconden: 16 },
   programma: { label: 'Programma', titel: '', regels: '', seconden: 14 },
   logos: { label: 'Zij gingen je voor', titel: 'Onze klanten', afbeeldingen: [], seconden: 12 },
-  webpagina: { url: '', label: 'Webpagina', titel: '', seconden: 30 }
+  webpagina: { url: '', label: 'Webpagina', titel: '', seconden: 30 },
+  vergadering: { ruimte: '', ics: '', afspraken: [], icoon: '', achtergrond: '', vooraf: 30, leeg: '', seconden: 15 }
 };
 // De galerij bij "Nieuwe dia": drie groepen met een korte uitleg per soort
 const KINDS = [
@@ -307,7 +346,7 @@ const KINDS = [
     ['collega', 'Naam, functie en foto'], ['stappen', 'Drie of vier stappen'], ['lijst', 'Tot acht punten'], ['vergelijk', 'Twee kolommen naast elkaar'],
     ['tijdlijn', 'Jaartallen op een lijn'], ['programma', 'Tijden en onderdelen'], ['quiz', 'Vraag, dan het antwoord'], ['webpagina', 'Een website, live']]],
   ['Vult zichzelf', 'je hoeft niets te typen', [['klok', 'Tijd, datum en weer'], ['kalender', 'Weeknummer en maand'], ['weer', 'Nu en komende dagen'], ['daglicht', 'Zon op en onder'],
-    ['vandaag', 'Jarig, bezoek en weer'], ['agenda', 'Komende evenementen'], ['livenieuws', 'NOS of Tweakers'], ['feestdag', 'Vlak voor een feestdag'], ['weekend', 'Vrijdag: fijn weekend']]],
+    ['vandaag', 'Jarig, bezoek en weer'], ['agenda', 'Komende evenementen'], ['vergadering', 'Wie er nu vergadert'], ['livenieuws', 'NOS of Tweakers'], ['feestdag', 'Vlak voor een feestdag'], ['weekend', 'Vrijdag: fijn weekend']]],
   ['Foto\'s en presentaties', 'uit de map', [['drieluik', 'Drie foto\'s naast elkaar'], ['uitgelicht', 'Grote foto met tekst erop'], ['logos', 'Logo\'s van klanten'], ['media', 'Eén foto of video'], ['fotomuur', 'Foto\'s uit het archief'], ['powerpoint', 'Dia voor dia, met de pijltjes']]]
 ];
 let decks = [];
@@ -371,6 +410,7 @@ function title(s) {
   if (s.type === 'lijst') return s.titel || 'Lijst';
   if (s.type === 'quiz') return s.vraag || 'Quiz zonder vraag';
   if (s.type === 'programma') return s.titel || 'Programma';
+  if (s.type === 'vergadering') return (s.ruimte || 'Vergaderruimte') + (IX.icsKey(s.ics) ? ', uit de agenda' : '');
   if (s.type === 'webpagina') return s.titel || (s.url ? s.url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '') : 'Webpagina zonder adres');
   if (s.type === 'logos') return (s.titel || 'Logo\'s') + ' (' + (s.afbeeldingen || []).length + ')';
   return s.bestand || 'Kies een bestand';
@@ -822,6 +862,52 @@ function renderContent(f, s) {
     if (s.weergave === 'beeld') hint(f, 'Inloggen of cookies accepteren doe je één keer op die tv: Instellingen, onderaan Webpagina\'s voorbereiden. Daarna onthoudt de tv het. Bewegend beeld en video lopen schokkerig.');
     else hint(f, 'Scrollen: de pagina schuift rustig naar beneden, wacht onderaan even en glijdt terug naar boven. Zet de dia lang genoeg voor de hele pagina.');
     if (s.weergave !== 'beeld') hint(f, 'Live loopt alles vloeiend, ook video. De tv onthoudt geen inlog of cookies; een cookiemelding verbergt hij zelf. Moet je inloggen (zoals bij Power BI), kies dan Met bewaarde inlog en cookies.');
+  } else if (s.type === 'vergadering') {
+    f.append(input(s, 'ruimte', { label: 'Naam van de ruimte', ph: 'Jachtzaal', max: 30 }));
+    // Agenda-link
+    const il = document.createElement('input'); il.id = 'f-ics'; il.value = s.ics || ''; il.placeholder = 'https://outlook.office365.com/owa/calendar/…/calendar.ics';
+    const ib = document.createElement('button'); ib.type = 'button'; ib.textContent = 'Agenda ophalen';
+    const im = document.createElement('span'); im.className = 'icsmsg';
+    const row = document.createElement('div'); row.className = 'icsrow'; row.append(il, ib);
+    il.oninput = () => { if (il.value.trim()) s.ics = il.value.trim(); else delete s.ics; changed(); };
+    ib.onclick = () => fetchMeetings(s, im, true);
+    const ifl = field('Agenda-link (optioneel)', row, im); ifl.querySelector('label').htmlFor = 'f-ics'; f.append(ifl);
+    if (IX.icsKey(s.ics)) fetchMeetings(s, im, false);
+    sec(f, 'Standaard voor elke vergadering');
+    f.append(filePicker(s, 'icoon', 'Icoon of logo (optioneel)', IMG), filePicker(s, 'achtergrond', 'Achtergrondfoto (optioneel)', IMG));
+    sec(f, 'Vergaderingen');
+    hint(f, 'Met datum en tijd is het een vergadering. Zonder datum geeft de regel uiterlijk aan afspraken uit de agenda: staat de naam in de titel van een afspraak, dan krijgt die dit icoon en deze achtergrond.');
+    const list = s.afspraken = Array.isArray(s.afspraken) ? s.afspraken : [];
+    list.forEach((a, i) => {
+      const box = document.createElement('div'); box.className = 'meet';
+      const mh = document.createElement('div'); mh.className = 'mh';
+      const b = document.createElement('b'); b.textContent = a.datum ? 'Vergadering' : 'Uiterlijk voor afspraken uit de agenda';
+      const del = document.createElement('button'); del.type = 'button'; del.textContent = 'Weghalen';
+      del.onclick = () => { list.splice(i, 1); changed(); renderForm(); };
+      mh.append(b, del); box.append(mh);
+      box.append(input(a, 'naam', { label: a.datum ? 'Naam van de vergadering' : 'Naam (of een deel ervan) zoals in de agenda', ph: 'Overleg met Bouwbedrijf De Vries', max: 60 }));
+      const t3 = document.createElement('div'); t3.className = 'three';
+      const dt = input(a, 'datum', { label: 'Datum', type: 'date' });
+      dt.querySelector('input').addEventListener('change', () => renderForm());
+      t3.append(dt, input(a, 'van', { label: 'Van', type: 'time' }), input(a, 'tot', { label: 'Tot', type: 'time' }));
+      box.append(t3, input(a, 'wie', { label: 'Wie er komt (optioneel)', ph: 'Bouwbedrijf De Vries', max: 50 }),
+                 filePicker(a, 'icoon', 'Icoon of logo (optioneel)', IMG), filePicker(a, 'achtergrond', 'Achtergrondfoto (optioneel)', IMG));
+      f.append(box);
+    });
+    const add = document.createElement('button'); add.type = 'button'; add.className = 'wide'; add.textContent = 'Vergadering toevoegen';
+    add.onclick = () => { list.push({ naam: '', datum: localDay(new Date()), van: '', tot: '', wie: '', icoon: '', achtergrond: '' }); changed(); renderForm(); };
+    const addr = document.createElement('button'); addr.type = 'button'; addr.className = 'wide'; addr.textContent = 'Uiterlijk voor een agenda-afspraak';
+    addr.onclick = () => { list.push({ naam: '', icoon: '', achtergrond: '' }); changed(); renderForm(); };
+    const ab = document.createElement('div'); ab.className = 'two'; ab.style.marginBottom = '14px'; ab.append(add, addr); f.append(ab);
+    sec(f, 'Wanneer in beeld');
+    const two = document.createElement('div'); two.className = 'two';
+    two.append(input(s, 'vooraf', { label: 'Minuten van tevoren tonen', type: 'number', min: 0, max: 240 }));
+    const ls = document.createElement('select'); ls.id = 'f-leeg';
+    ls.innerHTML = '<option value="">Overslaan</option><option value="vrij">Laten zien dat de ruimte vrij is</option>';
+    ls.value = s.leeg || ''; ls.onchange = () => { if (ls.value) s.leeg = ls.value; else delete s.leeg; changed(); };
+    const lf = field('Als er vandaag niets gepland is', ls); lf.querySelector('label').htmlFor = 'f-leeg'; two.append(lf);
+    f.append(two, input(s, 'vrijTekst', { label: 'Tekst als de ruimte vrij is', ph: 'Deze ruimte is vrij', max: 40 }));
+    hint(f, 'Agenda-link: in Outlook op het web onder Instellingen, Agenda, Gedeelde agenda\'s, Een agenda publiceren (kies de ICS-link). Voor de agenda van een vergaderruimte zelf regelt IT dat. De tv haalt de agenda elke 5 minuten op.');
   } else if (s.type === 'agenda') {
     f.append(input(s, 'label', { label: 'Kopje', ph: 'Agenda', max: 30 }), input(s, 'titel', { label: 'Titel', ph: 'Binnenkort bij Intermix', max: 50 }));
     hint(f, 'Vult zichzelf met de eerstvolgende 4 evenementen. Is er niets gepland, dan slaat de tv deze dia over.');
@@ -1221,6 +1307,75 @@ async function openHistory() {
   });
 }
 $('histbtn').onclick = openHistory;
+
+// ---------- Vergaderruimte: agenda ophalen voor het voorbeeld ----------
+const meetingFetched = {};
+const localDay = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+async function fetchMeetings(s, msg, force) {
+  const key = IX.icsKey(s.ics);
+  if (!key) { msg.textContent = 'Vul een link in die begint met https:// of webcal://'; msg.className = 'icsmsg err'; return; }
+  if (!force && meetingFetched[key]) { msg.textContent = meetingFetched[key]; msg.className = 'icsmsg'; return; }
+  msg.textContent = 'Agenda ophalen…'; msg.className = 'icsmsg';
+  try {
+    const list = await (await api('/api/vergaderingen?url=' + encodeURIComponent(key))).json();
+    window.MEETINGS = window.MEETINGS || {}; window.MEETINGS[key] = list;
+    const today = localDay(new Date()), n = list.filter(e => !e.heleDag && e.van.slice(0, 10) === today).length;
+    meetingFetched[key] = 'Gelukt: ' + list.length + (list.length === 1 ? ' afspraak' : ' afspraken') + ' deze week, ' + n + ' vandaag.';
+    msg.textContent = meetingFetched[key]; schedule();
+  } catch (e) { msg.textContent = e.message; msg.className = 'icsmsg err'; }
+}
+
+// ---------- Overzicht van de tv's ----------
+let overTimer = null;
+const fmtTime = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
+const agoText = ms => { const m = Math.round(ms / 6e4); return m < 1 ? 'zojuist' : m < 60 ? m + ' min geleden' : m < 1440 ? Math.round(m / 60) + ' uur geleden' : Math.round(m / 1440) + (Math.round(m / 1440) === 1 ? ' dag' : ' dagen') + ' geleden'; };
+function tvHealth(t, o) {
+  const age = new Date(o.nu) - new Date(t.tijd);
+  if (age > 4 * 6e4) return { k: 'bad', text: 'Meldt zich niet meer, laatst ' + agoText(age) };
+  if (t.vergrendeld) return { k: 'warn', text: 'Vergrendeld' };
+  if (t.speelt) return { k: 'ok', text: t.status };
+  return { k: '', text: t.status };
+}
+async function loadOverview() {
+  let o; try { o = await (await api('/api/overzicht')).json(); } catch (e) { return null; }
+  o.tvs = o.tvs.filter(t => t.rol !== 'editor').sort((a, b) => a.naam.localeCompare(b.naam));
+  const worst = o.tvs.map(t => tvHealth(t, o).k).reduce((w, k) => k === 'bad' || w === 'bad' ? 'bad' : k === 'warn' || w === 'warn' ? 'warn' : w, '');
+  $('tvsdot').className = 'dot' + (worst ? ' ' + worst : '');
+  $('tvsbtn').title = worst === 'bad' ? 'Een tv meldt zich niet meer' : worst === 'warn' ? 'Een tv vraagt aandacht' : 'Hoe de tv\'s ervoor staan';
+  return o;
+}
+async function renderOverview() {
+  const o = await loadOverview(), g = $('ogrid');
+  if (!o) { g.innerHTML = '<p class="hint">Het overzicht is niet bereikbaar. Staat de NAS aan?</p>'; return; }
+  $('onow').textContent = 'Bijgewerkt ' + new Date(o.nu).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+  g.innerHTML = '';
+  if (!o.tvs.length) { g.innerHTML = '<p class="hint">Nog geen tv gemeld. Een tv meldt zich zodra hij de nieuwste versie heeft (binnen een kwartier).</p>'; return; }
+  o.tvs.forEach(t => {
+    const hl = tvHealth(t, o), c = document.createElement('div'); c.className = 'tvcard';
+    const shot = document.createElement('div'); shot.className = 'shot';
+    if (t.beeldTijd) {
+      const im = new Image(); im.alt = 'Beeld van ' + t.naam;
+      im.src = '/api/tvbeeld?naam=' + encodeURIComponent(t.naam) + '&t=' + encodeURIComponent(TOKEN) + '&v=' + encodeURIComponent(t.beeldTijd);
+      const em = document.createElement('em'); em.textContent = t.speelt ? 'Beeld ' + agoText(new Date(o.nu) - new Date(t.beeldTijd)) : 'Laatste beeld, ' + fmtTime(t.beeldTijd);
+      shot.append(im, em);
+    } else { const sp = document.createElement('span'); sp.textContent = 'Nog geen beeld'; shot.append(sp); }
+    const info = document.createElement('div'); info.className = 'info';
+    const nm = document.createElement('div'); nm.className = 'nm'; const dot = document.createElement('i'); if (hl.k) dot.className = hl.k;
+    nm.append(dot, document.createTextNode(t.naam));
+    const st = document.createElement('div'); st.className = 'st'; st.textContent = hl.text;
+    info.append(nm, st);
+    if (t.speelt && t.dia && hl.k !== 'bad') { const d = document.createElement('div'); d.className = 'meta'; d.textContent = 'Nu: ' + t.dia.type + (t.dia.naam ? ', ' + t.dia.naam : ''); info.append(d); }
+    const v = document.createElement('div'); v.className = 'meta' + (o.nieuwste && t.versie < o.nieuwste ? ' warn' : '');
+    v.textContent = 'Versie ' + fmtTime(t.versie.replace(' ', 'T')) + (o.nieuwste && t.versie < o.nieuwste ? ', wordt nog bijgewerkt' : '') + '  ·  gemeld ' + agoText(new Date(o.nu) - new Date(t.tijd));
+    info.append(v);
+    if (t.log && t.log.length) { const det = document.createElement('details'); const sm = document.createElement('summary'); sm.textContent = 'Laatste meldingen'; const lg = document.createElement('div'); lg.textContent = t.log.join('\n'); det.append(sm, lg); info.append(det); }
+    c.append(shot, info); g.append(c);
+  });
+}
+function openOverview() { $('overview').classList.remove('hidden'); $('ogrid').innerHTML = '<p class="hint">Even kijken…</p>'; renderOverview(); clearInterval(overTimer); overTimer = setInterval(renderOverview, 30000); }
+$('tvsbtn').onclick = openOverview;
+$('oclose').onclick = () => { $('overview').classList.add('hidden'); clearInterval(overTimer); };
+loadOverview(); setInterval(loadOverview, 120000);
 $('hclose').onclick = () => $('history').classList.add('hidden');
 $('history').addEventListener('click', e => { if (e.target === $('history')) $('history').classList.add('hidden'); });
 $('undo').onclick = undo;
@@ -1230,7 +1385,7 @@ document.addEventListener('keydown', e => {
   // Ctrl+Z buiten een tekstveld: de laatste wijziging aan de dia's terugdraaien (in een tekstveld doet de browser het zelf)
   if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); undo(); }
   if (e.key === 'Escape' && !$('gallery').classList.contains('hidden')) closeGallery();
-  if (e.key === 'Escape') $('history').classList.add('hidden');
+  if (e.key === 'Escape') { $('history').classList.add('hidden'); if (!$('overview').classList.contains('hidden')) $('oclose').onclick(); }
 });
 window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 

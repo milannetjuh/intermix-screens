@@ -432,6 +432,7 @@ static partial class IntermixTV
         catch (Exception ex) { Log("dias.json lezen mislukt: " + ex.Message); }
         File.WriteAllText(Path.Combine(Dir, "dias.js"), "window.DIAS = " + json + ";\n", Encoding.UTF8);
         if (!File.Exists(Path.Combine(Dir, "weer.js"))) File.WriteAllText(Path.Combine(Dir, "weer.js"), "window.WEATHER = null;\n", Encoding.UTF8);
+        if (!File.Exists(Path.Combine(Dir, "vergaderingen.js"))) File.WriteAllText(Path.Combine(Dir, "vergaderingen.js"), "window.MEETINGS = {};\n", Encoding.UTF8);
         if (presentCount > 0) return presentCount;
         if (deckCount > 0) return deckCount;
         return onlyFile ? files.Length : Math.Max(files.Length, slides);
@@ -457,8 +458,9 @@ static partial class IntermixTV
         List<int> old = ShowProcesses();
         if (old.Count > 0) { foreach (int id in old) { try { System.Diagnostics.Process.GetProcessById(id).Kill(); } catch { } } Thread.Sleep(500); }
         MarkEdgeCleanExit(EdgeProfile);
-        // Live webpagina's: de speler krijgt een debugpoort, zodat FrameGuard de pagina's in een frame kan laten zien
-        PlayerPort = ShowHasWebPages() ? FreePort() : 0;
+        // Live webpagina's: via de debugpoort laat FrameGuard de pagina's in een frame zien
+        // De speler krijgt altijd een debugpoort (alleen op deze pc bereikbaar): voor het overzicht van de tv's in de editor
+        PlayerPort = FreePort();
         // ?intro: de speler begint met hetzelfde beeld als het afdekscherm en gaat pas daarna naar de eerste dia
         string url = new Uri(Path.Combine(Dir, "player.html")).AbsoluteUri + "?intro";
         string args = "--kiosk \"" + url + "\" --edge-kiosk-type=fullscreen --no-first-run --disable-features=Translate,CalculateNativeWinOcclusion" +
@@ -469,7 +471,7 @@ static partial class IntermixTV
         try { Process.Start(new ProcessStartInfo(edge, args) { UseShellExecute = false, WorkingDirectory = Dir }); }
         catch (Exception ex) { Log("Edge starten mislukt: " + ex.Message); HideCover(); return false; }
         Log("Presentatie gestart");
-        if (PlayerPort > 0) FrameGuardStart(PlayerPort);
+        if (ShowHasWebPages()) FrameGuardStart(PlayerPort);
         // Wachten tot het spelervenster er is en de eerste dia getekend is, dan pas het afdekscherm weg
         DateTime until = DateTime.Now.AddSeconds(15);
         IntPtr w = IntPtr.Zero;
@@ -652,7 +654,7 @@ static partial class IntermixTV
     // ---------- Achtergrondtaak ----------
     static void Worker(bool startNow)
     {
-        DateTime nextSync = DateTime.MinValue, retryAfter = DateTime.MinValue, nextWindowCheck = DateTime.MinValue, nextWeather = DateTime.MinValue, nextUpdate = DateTime.Now.AddSeconds(20), nextLogCopy = DateTime.Now.AddSeconds(10);
+        DateTime nextSync = DateTime.MinValue, retryAfter = DateTime.MinValue, nextWindowCheck = DateTime.MinValue, nextWeather = DateTime.MinValue, nextUpdate = DateTime.Now.AddSeconds(20), nextLogCopy = DateTime.Now.AddSeconds(10); DateTime nextMeetings = DateTime.MinValue, nextLinkCheck = DateTime.MinValue; string meetingLinks = null;
         uint inputAtStart = 0; string lastSrc = null; DateTime nextWebCheck = DateTime.MinValue, nextScreenOff = DateTime.MinValue;
         ApplyWindowsQuiet();
         bool leftoverCheck = true;
@@ -708,7 +710,15 @@ static partial class IntermixTV
                     if (WebUpdated) { WebUpdated = false; if (Playing) { Log("Presentatie opnieuw geladen na update"); inputAtStart = RestartShow(); } }
                 }
 
-                if (DateTime.Now >= nextLogCopy) { nextLogCopy = DateTime.Now.AddMinutes(1); CopyLogToShare(); MirrorAsync(); }
+                if (DateTime.Now >= nextLogCopy) { nextLogCopy = DateTime.Now.AddMinutes(1); CopyLogToShare(); MirrorAsync(); WriteStatusAsync(); }
+                // Agenda's: elke 5 minuten, en meteen als er een nieuwe agenda-link in de dia's staat
+                if (!EditorOnly && DateTime.Now >= nextLinkCheck)
+                {
+                    nextLinkCheck = DateTime.Now.AddSeconds(15);
+                    string links = string.Join("\n", MeetingLinks());
+                    if (links != meetingLinks) { meetingLinks = links; nextMeetings = DateTime.MinValue; }
+                }
+                if (DateTime.Now >= nextMeetings) { nextMeetings = DateTime.Now.AddMinutes(5); if (!EditorOnly && meetingLinks.Length > 0) FetchMeetingsAsync(); }
                 if (SyncNow) { SyncNow = false; nextSync = DateTime.MinValue; }
                 if (DateTime.Now >= nextWeather)
                 {

@@ -19,6 +19,7 @@
 <script src="weer.js" onerror=""></script>
 <script src="dias.js" onerror=""></script>
 <script src="nieuws.js" onerror=""></script>
+<script src="vergaderingen.js" onerror=""></script>
 <script src="slides.js"></script>
 </head>
 <body>
@@ -61,7 +62,9 @@
   }
   // Webpagina: de titel vertelt het programma welke pagina het in een eigen venster moet tonen
   const before = opts.onSlide;
-  opts.onSlide = (i, s) => { if (before) before(i, s); document.title = s.type === 'webpagina' && s.weergave === 'beeld' && IX.webUrl(s.url) ? 'IXWEB|' + IX.webUrl(s.url) + '|' : 'Intermix TV'; };
+  // Voor het overzicht van de tv's in de editor: welke dia er nu staat
+  const slideName = s => s.type === 'vergadering' ? (s.ruimte || 'Vergaderruimte') : (s.titel || s.naam || s.kop || s.label || s.url || s.bestand || '');
+  opts.onSlide = (i, s) => { window.IX_NOW = { type: IX.types[s.type] || s.type, naam: String(slideName(s._pp || s)).slice(0, 80), sinds: new Date().toISOString() }; if (before) before(i, s); document.title = s.type === 'webpagina' && s.weergave === 'beeld' && IX.webUrl(s.url) ? 'IXWEB|' + IX.webUrl(s.url) + '|' : 'Intermix TV'; };
   let show = null;
   const go = () => { show = IX.play(stage, slides, opts); };
   if (/[?&]intro\b/.test(location.search)) {

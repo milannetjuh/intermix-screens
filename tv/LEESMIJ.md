@@ -126,6 +126,15 @@ In beide gevallen komt er geen extra venster in beeld, en bladeren met de pijltj
 
 - De onzichtbare Edge (weergave met bewaarde inlog) heeft een eigen profiel (`edge-web` in de programmamap) dat cookies en inlogs bewaart. Moet er een cookiemelding weg of moet je inloggen: open op die tv de instellingen en klik onderaan **Webpagina's voorbereiden**. Er opent een gewoon Edge-venster met de eerste webpagina; accepteer of log in en sluit het venster.
 - Zonder internet slaat de tv de dia over. Tot de pagina er is, staat de laadpagina met de titel in beeld.
+- Is de volgende dia een live webpagina, dan laadt de tv hem al onzichtbaar tijdens de dia ervoor. Zo staat hij er meteen; het scrollen begint pas als hij in beeld is.
+
+### Vergaderruimte
+
+De dia **Vergaderruimte** (onder Vult zichzelf) laat zien wie de ruimte nu heeft, of wie er straks komt, met de volgende vergaderingen van vandaag eronder.
+
+- **Agenda-link**: een gepubliceerde agenda (iCal/ICS, ook `webcal://`). In Outlook op het web: Instellingen, Agenda, Gedeelde agenda's, Een agenda publiceren. Voor de agenda van een vergaderruimte zelf moet IT dat regelen. De tv haalt de link elke 5 minuten op (en meteen als er een nieuwe link in de dia's staat) en schrijft de afspraken naar `vergaderingen.js`. Terugkerende afspraken, tijdzones en geannuleerde afspraken gaan goed; afspraken van een hele dag tellen niet mee.
+- **Vergaderingen** met datum en tijd zet je in de dia zelf, elk met eigen icoon (logo) en achtergrondfoto. Zonder datum is een regel uiterlijk voor afspraken uit de agenda: staat de naam in de titel van een afspraak, dan krijgt die afspraak dat icoon, die achtergrond en die gast.
+- Een vergadering komt een instelbaar aantal minuten van tevoren in beeld (standaard 30). Is er vandaag niets, dan slaat de tv de dia over, of laat hij zien dat de ruimte vrij is.
 
 ### Wachtwoord bij stoppen
 
@@ -261,6 +270,8 @@ Dit bouwt het programma en zet het in de map `IntermixTV-programma` in de bronma
 ## Logboeken
 
 Elke pc zet elke minuut een kopie van zijn logboek op de NAS: `IntermixTV-programma\logboeken\<pc-naam>.txt`. Daar zie je zonder langs de tv te lopen wat er gebeurd is.
+
+Daarnaast meldt elke tv zich elke minuut in `<pc-naam>.json` (speelt hij, vergrendeld, welke dia, versie, laatste regels uit het logboek) en, als hij speelt, met een klein beeld van het scherm in `<pc-naam>.jpg`. De speler heeft daarvoor altijd een debugpoort, alleen op die pc bereikbaar. In de editor staat dat overzicht onder **Tv's**; het bolletje op die knop wordt oranje of rood als een tv vergrendeld is of zich al een paar minuten niet meldt.
 
 ## Voorwaarden op de tv-pc
 

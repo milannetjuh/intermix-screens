@@ -252,6 +252,24 @@ static partial class IntermixTV
             { string t2 = target; Thread th = new Thread(delegate () { ExportSlides(t2); }); th.IsBackground = true; th.SetApartmentState(ApartmentState.STA); th.Start(); }
             Send(s, 200, "application/json", "{\"naam\":" + JsString(Path.GetFileName(target)) + "}");
         }
+        else if (path == "/api/overzicht" && method == "GET")
+        {
+            Send(s, 200, "application/json", OverviewJson());
+        }
+        else if (path == "/api/tvbeeld" && method == "GET")
+        {
+            string naam; qs.TryGetValue("naam", out naam);
+            string f = TvImage(naam ?? "");
+            if (f == null) Send(s, 404, "text/plain", "Nog geen beeld van deze tv");
+            else SendFile(s, f, "image/jpeg", new Dictionary<string, string>());
+        }
+        else if (path == "/api/vergaderingen" && method == "GET")
+        {
+            string u; qs.TryGetValue("url", out u); u = IcsUrl(u);
+            if (u.Length == 0) { Send(s, 400, "text/plain", "Vul een agenda-link in die begint met https:// of webcal://"); return; }
+            try { Send(s, 200, "application/json", MeetingsJson(u)); }
+            catch (Exception ex) { Send(s, 400, "text/plain", "Deze agenda kon niet worden gelezen: " + ex.GetBaseException().Message); }
+        }
         else if (path == "/api/weer" && method == "GET")
         {
             string w = Path.Combine(Dir, "weer.json");
