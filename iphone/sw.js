@@ -1,10 +1,10 @@
 // Keeps the player running when the internet drops.
-// - The page itself and playlist.json: network first, cached copy as fallback.
+// - The page itself, playlist.json and zuil.json: network first, cached copy as fallback.
 // - Media (video/images): cached the first time, then served from the cache.
-const CACHE = 'intermix-iphone-v1';
+const CACHE = 'intermix-iphone-v2';
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', 'index.html'])).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', 'index.html', 'qr.js', 'zuil.json', 'fonts/Montserrat.ttf', 'logo-wit.png', 'logo-kleur.png', 'icoon-wit.png', 'logo-pimmix-wit.png', 'logo-ezmix-wit.png', 'logo-ijzersterk-wit.png'])).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -15,7 +15,7 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-const isMedia = (url) => /\.(mp4|webm|mov|m4v|jpe?g|png|webp|gif)$/i.test(url.pathname);
+const isMedia = (url) => /\.(mp4|webm|mov|m4v|jpe?g|png|webp|gif|ttf)$/i.test(url.pathname);
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
@@ -28,8 +28,8 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Page + playlist: try the network, fall back to the last good copy.
-  const key = url.pathname.endsWith('playlist.json') ? url.pathname : req;
+  // Page + JSON: try the network, fall back to the last good copy (JSON keyed without the ?t= query).
+  const key = url.pathname.endsWith('.json') ? url.pathname : req;
   e.respondWith(
     fetch(req).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(key, copy)); }

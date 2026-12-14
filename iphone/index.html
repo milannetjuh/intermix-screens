@@ -3,267 +3,331 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Intermix Screens · Grote iPhone</title>
+<title>Intermix Screens · Digitale zuil</title>
 <style>
+  @font-face { font-family: "Zuil"; font-weight: 100 900; src: url("fonts/Montserrat.ttf") format("truetype"); font-display: block; }
   :root {
-    --blauw: #00AEC7;
-    --petrol: #06272E;
-    --navy: #265566;
-    --oranje: #FE931F;
+    --blauw: #00AEC7; --blauw-inkt: #00788A; --petrol: #06272E; --navy: #265566; --oranje: #FE931F;
+    --licht: #F3F5F5; --tekst: #06272E; --tekst-2: #3D575C;
+    --ease: cubic-bezier(.2, .7, .2, 1);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body {
-    width: 100%; height: 100%;
-    background: #000;
-    overflow: hidden;
-    cursor: none;
-    font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
-  }
-  /* The stage is portrait 9:16. ?rotate=90 / 270 turns it for a screen the Pi still drives in landscape. */
-  #stage {
-    position: fixed; left: 50%; top: 50%;
-    width: 100vw; height: 100vh;
-    transform: translate(-50%, -50%);
-    overflow: hidden;
-    background: var(--petrol);
-  }
+  html, body { width: 100%; height: 100%; background: #000; overflow: hidden; cursor: none; }
+  body { font-family: "Zuil", "Segoe UI", system-ui, sans-serif; color: var(--tekst); }
+
+  /* De stage vult het scherm; ?rotate=90 / 270 draait hem voor een scherm dat de Pi liggend aanstuurt. */
+  #stage { position: fixed; left: 50%; top: 50%; width: 100vw; height: 100vh; transform: translate(-50%, -50%); overflow: hidden; background: var(--petrol); }
   body.rot90 #stage, body.rot270 #stage { width: 100vh; height: 100vw; }
   body.rot90 #stage { transform: translate(-50%, -50%) rotate(90deg); }
   body.rot270 #stage { transform: translate(-50%, -50%) rotate(-90deg); }
 
-  .slide {
-    position: absolute; inset: 0;
-    opacity: 0;
-    transition: opacity 800ms ease;
-  }
-  .slide.on { opacity: 1; }
-  .slide video, .slide img {
-    width: 100%; height: 100%;
-    object-fit: var(--fit, cover);
-    display: block;
-    background: #000;
-  }
+  /* Alles wordt ontworpen op 1080 × 1920 en daarna passend geschaald */
+  #canvas { position: absolute; left: 50%; top: 50%; width: 1080px; height: 1920px; transform-origin: 0 0; overflow: hidden; background: var(--petrol); }
 
-  /* Placeholder: shown until a real video is in the playlist, and whenever media fails to load. */
-  #placeholder {
-    position: absolute; inset: 0;
-    background: var(--petrol);
-    display: none;
-    overflow: hidden;
-  }
-  #placeholder.on { display: block; }
-  .band {
-    position: absolute; left: -20%;
-    width: 140%; height: 22%;
-    transform: rotate(-12deg);
-    opacity: .9;
-  }
-  .band.b1 { top: 8%;  background: var(--navy);  animation: drift 14s ease-in-out infinite alternate; }
-  .band.b2 { top: 34%; background: var(--blauw); animation: drift 11s ease-in-out infinite alternate-reverse; height: 9%; }
-  .band.b3 { top: 70%; background: var(--navy);  animation: drift 17s ease-in-out infinite alternate; height: 14%; }
-  .dot {
-    position: absolute; right: 12%; top: 52%;
-    width: 18vmin; height: 18vmin; border-radius: 50%;
-    background: var(--oranje);
-    animation: bob 6s ease-in-out infinite;
-  }
-  @keyframes drift { from { transform: translateX(-6%) rotate(-12deg); } to { transform: translateX(6%) rotate(-12deg); } }
-  @keyframes bob { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-6vmin) scale(1.08); } }
-  .wordmark {
-    position: absolute; left: 9%; bottom: 9%;
-    color: #fff;
-  }
-  .wordmark b {
-    display: block;
-    font-size: 15vmin; font-weight: 800; letter-spacing: -.03em; line-height: 1;
-  }
-  .wordmark span {
-    display: block; margin-top: 2vmin;
-    font-size: 4.2vmin; font-weight: 500; color: var(--blauw);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .band, .dot { animation: none; }
-  }
+  .scene { position: absolute; inset: 0; opacity: 0; transition: opacity .9s var(--ease); }
+  .scene.on { opacity: 1; }
+  .scene .in { opacity: 0; transform: translateY(28px); transition: opacity .8s var(--ease), transform .8s var(--ease); transition-delay: var(--d, 0s); }
+  .scene.go .in { opacity: 1; transform: none; }
 
-  /* Small status line, only with ?debug */
-  #debug {
-    position: absolute; left: 8px; bottom: 8px; z-index: 10;
-    font: 12px/1.4 ui-monospace, Consolas, monospace;
-    color: #fff; background: rgba(0,0,0,.6); padding: 4px 8px; border-radius: 4px;
-    display: none; white-space: pre;
-  }
+  /* ---------- Video ---------- */
+  .scene.video { background: #000; }
+  .scene.video video, .scene.video img.media { width: 100%; height: 100%; object-fit: var(--fit, cover); display: block; }
+
+  /* ---------- Rust (als er geen video is) ---------- */
+  .rust { background: var(--navy); color: #fff; }
+  .rust .logo { position: absolute; left: 80px; top: 96px; height: 66px; }
+  .rust .band { position: absolute; left: 0; right: 0; bottom: 0; height: 640px; background: var(--blauw); color: var(--petrol); padding: 120px 80px 0; overflow: hidden; }
+  .rust .mark { position: absolute; right: -150px; bottom: -120px; width: 620px; opacity: .14; }
+  .rust h1 { font-size: 116px; font-weight: 800; line-height: 1; letter-spacing: -.02em; color: #fff; }
+  .rust p { margin-top: 36px; font-size: 52px; font-weight: 700; line-height: 1.2; max-width: 860px; }
+  .rust .lead { position: absolute; left: 80px; top: 420px; right: 80px; }
+  .rust .lead span { display: block; font-size: 40px; font-weight: 500; color: rgba(255,255,255,.75); line-height: 1.5; }
+
+  /* ---------- Overzicht ---------- */
+  .overzicht { background: #fff; padding: 96px 80px 0; }
+  .overzicht .logo { height: 66px; display: block; }
+  .overzicht h1 { margin-top: 120px; font-size: 104px; font-weight: 800; line-height: 1.02; letter-spacing: -.02em; }
+  .overzicht .sub { margin-top: 28px; font-size: 40px; font-weight: 700; color: var(--blauw-inkt); }
+  .cards { margin-top: 80px; display: flex; flex-direction: column; gap: 28px; }
+  .card { position: relative; height: 300px; border-radius: 28px; padding: 52px 56px; color: #fff; display: flex; flex-direction: column; justify-content: space-between;
+          transition: opacity .7s var(--ease), transform .7s var(--ease); }
+  .card b { font-size: 72px; font-weight: 800; line-height: 1; letter-spacing: -.01em; }
+  .card span { font-size: 36px; font-weight: 500; line-height: 1.35; max-width: 640px; opacity: .9; }
+  .card i { position: absolute; right: 56px; top: 50%; width: 96px; height: 96px; margin-top: -48px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; }
+  .card i svg { width: 40px; height: 40px; stroke: var(--oranje); stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round; transition: transform .7s var(--ease); }
+  .overzicht.pick .card { opacity: .28; transform: scale(.97); }
+  .overzicht.pick .card.hl { opacity: 1; transform: scale(1.02); }
+  .overzicht.pick .card.hl i svg { transform: translateX(8px); }
+
+  /* ---------- Concept ---------- */
+  .concept { background: #fff; display: flex; flex-direction: column; }
+  .concept .head { flex: none; height: 540px; padding: 96px 80px 0; color: var(--inkt); background: var(--kleur); position: relative; overflow: hidden; }
+  .concept .mark { position: absolute; right: -170px; top: 150px; width: 640px; opacity: .1; }
+  .concept .head .bl { height: 128px; display: block; }
+  .concept .head h1 { margin-top: 52px; font-size: 68px; font-weight: 800; line-height: 1.08; letter-spacing: -.01em; max-width: 900px; }
+  .concept .body { padding: 64px 80px 0; }
+  .concept .intro { font-size: 36px; line-height: 1.45; color: var(--tekst-2); }
+  .concept h2 { margin-top: 44px; font-size: 56px; font-weight: 800; letter-spacing: -.01em; }
+  .concept ol { list-style: none; margin-top: 36px; display: flex; flex-direction: column; gap: 24px; }
+  .concept li { display: flex; align-items: center; gap: 32px; font-size: 38px; line-height: 1.3; }
+  .concept li em { flex: none; width: 76px; height: 76px; border-radius: 50%; background: var(--kleur); color: var(--inkt); font-style: normal; font-weight: 800; font-size: 36px; display: flex; align-items: center; justify-content: center; }
+  .concept .feit { margin-top: 40px; display: flex; align-items: baseline; gap: 28px; padding: 28px 40px; background: var(--licht); border-radius: 24px; }
+  .concept .feit b { font-size: 76px; font-weight: 800; letter-spacing: -.02em; color: var(--petrol); line-height: 1; }
+  .concept .feit span { font-size: 36px; color: var(--tekst-2); }
+  .qr { position: relative; flex: none; margin: auto 80px 136px; height: 304px; border-radius: 28px; background: var(--petrol); color: #fff; padding: 48px 290px 0 52px; }
+  .concept.tight .intro { font-size: 30px; }
+  .concept.tighter .intro { display: none; }
+  .concept.tighter h2 { margin-top: 0; }
+  .qr b { display: block; font-size: 40px; line-height: 1.15; font-weight: 800; }
+  .qr span { display: block; margin-top: 14px; font-size: 30px; line-height: 1.35; color: var(--blauw); }
+  .qr u { display: block; margin-top: 14px; font-size: 26px; text-decoration: none; color: rgba(255,255,255,.7); }
+  .qr .code { position: absolute; right: 36px; top: 48px; width: 208px; height: 208px; background: #fff; border-radius: 16px; padding: 10px; }
+  .qr .code svg { width: 100%; height: 100%; display: block; }
+
+  /* ---------- Voet: welke concepten er komen, met de tijd van dit scherm ---------- */
+  .voet { position: absolute; left: 80px; right: 80px; bottom: 56px; display: flex; gap: 16px; }
+  .voet div { flex: 1; }
+  .voet small { display: block; font-size: 26px; font-weight: 600; color: rgba(6,39,46,.4); margin-bottom: 12px; }
+  .voet div.nu small { color: var(--tekst); }
+  .voet s { display: block; height: 8px; border-radius: 4px; background: rgba(6,39,46,.1); overflow: hidden; text-decoration: none; }
+  .voet s::after { content: ""; display: block; height: 100%; width: 100%; background: var(--blauw); transform-origin: 0 50%; transform: scaleX(0); }
+  .voet div.klaar s::after { transform: scaleX(1); }
+  .voet div.nu s::after { animation: vul var(--t, 10s) linear forwards; }
+  @keyframes vul { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+  @media (prefers-reduced-motion: reduce) { .scene .in { transform: none; } }
+
+  #debug { position: absolute; left: 8px; bottom: 8px; z-index: 10; font: 12px/1.4 ui-monospace, Consolas, monospace; color: #fff; background: rgba(0,0,0,.6);
+           padding: 4px 8px; border-radius: 4px; display: none; white-space: pre; }
   body.debug #debug { display: block; }
 </style>
+<script src="qr.js"></script>
 </head>
 <body>
-<div id="stage">
-  <div id="placeholder" aria-label="Intermix">
-    <div class="band b1"></div>
-    <div class="band b2"></div>
-    <div class="band b3"></div>
-    <div class="dot"></div>
-    <div class="wordmark"><b>Intermix</b><span>Hier komt de video</span></div>
-  </div>
-  <div id="debug"></div>
-</div>
+<div id="stage"><div id="canvas"></div><div id="debug"></div></div>
 
 <script>
 (() => {
   const params = new URLSearchParams(location.search);
   const PLAYLIST_URL = params.get('playlist') || 'playlist.json';
-  const CHECK_EVERY_MS = 5 * 60 * 1000;   // look for a new playlist every 5 minutes
-  const STALL_MS = 20 * 1000;             // reload a video that stops moving for 20 s
-  const NIGHTLY_RELOAD_HOUR = 4;          // full page reload once a night, against memory creep
+  const CONTENT_URL = params.get('inhoud') || 'zuil.json';
+  const CHECK_EVERY_MS = 5 * 60 * 1000;   // elke 5 minuten kijken of er iets nieuws is
+  const STALL_MS = 20 * 1000;             // een video die 20 s stilstaat gaat door naar het volgende
+  const NIGHTLY_RELOAD_HOUR = 4;          // eens per nacht de pagina herladen, tegen geheugenlek
+  const SPEED = params.has('snel') ? 0.25 : 1;   // ?snel: alles 4× zo snel, om te testen
 
   const rot = params.get('rotate');
   if (rot === '90' || rot === '270') document.body.classList.add('rot' + rot);
   if (params.has('debug')) document.body.classList.add('debug');
 
   const stage = document.getElementById('stage');
-  const placeholder = document.getElementById('placeholder');
+  const canvas = document.getElementById('canvas');
   const debugEl = document.getElementById('debug');
+  const log = msg => { console.log('[zuil]', msg); if (document.body.classList.contains('debug')) debugEl.textContent = new Date().toLocaleTimeString('nl-NL') + '  ' + msg; };
 
-  let playlist = null;
-  let playlistText = '';
-  let index = -1;
-  let current = null;
-  let timer = null;
-  let watchdog = null;
+  // ---------- Schalen: 1080 × 1920 passend in het scherm ----------
+  function fit() {
+    const w = stage.clientWidth, h = stage.clientHeight, s = Math.min(w / 1080, h / 1920);
+    canvas.style.transform = 'scale(' + s + ') translate(-50%, -50%)';
+  }
+  window.addEventListener('resize', fit); fit();
 
-  const log = (msg) => {
-    console.log('[player]', msg);
-    if (document.body.classList.contains('debug')) {
-      debugEl.textContent = new Date().toLocaleTimeString('nl-NL') + '  ' + msg;
+  // ---------- Inhoud ----------
+  let playlist = { items: [] }, playlistText = '';
+  let content = null, contentText = '';
+  async function getText(url) {
+    const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error(url + ' ' + res.status);
+    return res.text();
+  }
+  async function refresh() {
+    try { const t = await getText(PLAYLIST_URL); if (t !== playlistText) { playlist = JSON.parse(t); playlistText = t; log('nieuwe playlist'); } }
+    catch (e) { log('playlist niet bereikbaar: ' + e.message); }
+    try { const t = await getText(CONTENT_URL); if (t !== contentText) { content = JSON.parse(t); contentText = t; preload(); log('nieuwe inhoud'); } }
+    catch (e) { log('inhoud niet bereikbaar: ' + e.message); }
+  }
+  const media = () => (playlist && Array.isArray(playlist.items) ? playlist.items : []).filter(it => it && it.src && (it.type === 'video' || it.type === 'image'));
+  const concepts = () => (content && Array.isArray(content.concepten) ? content.concepten : []).filter(c => c && c.naam && c.aan !== false);
+  const secs = (v, d) => (+v > 0 ? +v : d) * 1000 * SPEED;
+  function preload() { ['logo-wit.png', 'logo-kleur.png'].concat(concepts().map(c => c.logo)).forEach(src => { if (src) { const i = new Image(); i.src = src; } }); }
+
+  // ---------- Kleine bouwstenen ----------
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  const txt = (tag, cls, text, d) => { const e = el(tag, cls); e.textContent = text || ''; if (d != null) { e.classList.add('in'); e.style.setProperty('--d', d + 's'); } return e; };
+  const img = (src, cls) => { const i = el('img', cls); i.src = src; i.alt = ''; return i; };
+  const ARROW = '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  const MARK = 'icoon-wit.png';
+
+  function voet(active, ms) {
+    const v = el('div', 'voet');
+    concepts().forEach((c, i) => {
+      const d = el('div', i < active ? 'klaar' : i === active ? 'nu' : '');
+      d.append(txt('small', '', c.naam), el('s'));
+      if (i === active) d.style.setProperty('--t', ms + 'ms');
+      v.append(d);
+    });
+    return v;
+  }
+
+  // ---------- Scènes ----------
+  let current = null, timer = null, watchdog = null, cycleId = 0;
+  function show(scene) {
+    const old = current; current = scene;
+    canvas.append(scene);
+    if (scene._fit) scene._fit();
+    void scene.offsetWidth;
+    // Gewone timers in plaats van requestAnimationFrame: die blijft niet hangen als het venster even verborgen is
+    setTimeout(() => {
+      scene.classList.add('on');
+      setTimeout(() => scene.classList.add('go'), 150);
+      if (old) setTimeout(() => { old.remove(); const v = old.querySelector('video'); if (v) { v.removeAttribute('src'); v.load(); } }, 1000);
+    }, 30);
+  }
+  const wait = ms => new Promise(r => { timer = setTimeout(r, ms); });
+
+  function sceneRust() {
+    const r = content && content.rust || {};
+    const s = el('section', 'scene rust');
+    s.append(img('logo-wit.png', 'logo'));
+    const band = el('div', 'band');
+    const m = img(MARK, 'mark'); m.onerror = () => m.remove(); band.append(m);
+    band.append(txt('h1', '', r.titel || 'Even wachten?', .1), txt('p', '', r.tekst || 'Ontdek in de tussentijd wat wij voor je kunnen doen', .35));
+    s.append(band);
+    return s;
+  }
+
+  function sceneOverzicht(hl, ms) {
+    const o = content.overzicht || {};
+    const s = el('section', 'scene overzicht');
+    s.append(img('logo-kleur.png', 'logo'), txt('h1', '', o.titel || 'Waar kunnen wij je mee helpen?', 0), txt('p', 'sub', o.subtitel || '', .15));
+    const cards = el('div', 'cards');
+    concepts().forEach((c, i) => {
+      const k = el('div', 'card in' + (i === hl ? ' hl' : ''));
+      k.style.setProperty('--d', (.25 + i * .12) + 's');
+      k.style.background = c.kleur || 'var(--petrol)'; k.style.color = c.inkt || '#fff';
+      k.append(txt('b', '', c.naam), txt('span', '', c.kort), el('i', '', ARROW));
+      cards.append(k);
+    });
+    s.append(cards, voet(hl, ms));
+    // Na een paar tellen: de rest dimt, het concept dat zo komt licht op
+    setTimeout(() => s.classList.add('pick'), Math.min(ms * .45, 2600));
+    return s;
+  }
+
+  function sceneConcept(c, i, ms) {
+    const g = content.concept || {};
+    const s = el('section', 'scene concept');
+    s.style.setProperty('--kleur', c.kleur || '#06272E'); s.style.setProperty('--inkt', c.inkt || '#fff');
+    const head = el('div', 'head');
+    const m = img(MARK, 'mark'); m.onerror = () => m.remove(); head.append(m);
+    const logo = img(c.logo || '', 'bl in'); logo.style.setProperty('--d', '.1s');
+    logo.onerror = () => logo.replaceWith(Object.assign(txt('h1', '', c.naam), { style: 'margin:0;font-size:120px' }));
+    head.append(logo, txt('h1', '', c.kop, .25));
+    const body = el('div', 'body');
+    if (c.intro) body.append(txt('p', 'intro', c.intro, .45));
+    const pts = (c.punten || []).filter(Boolean);
+    if (pts.length) {
+      body.append(txt('h2', '', c.vraag || 'Wat doet ' + c.naam + '?', .8));
+      const ol = el('ol');
+      const step = Math.min(1.2, (ms / 1000 * .45) / pts.length);   // punten komen één voor één binnen
+      pts.forEach((p, k) => { const li = el('li', 'in'); li.style.setProperty('--d', (1.2 + k * step).toFixed(2) + 's'); li.append(txt('em', '', String(k + 1)), document.createTextNode(p)); ol.append(li); });
+      body.append(ol);
     }
-  };
-
-  async function loadPlaylist() {
-    const res = await fetch(PLAYLIST_URL + '?t=' + Date.now(), { cache: 'no-store' });
-    if (!res.ok) throw new Error('playlist ' + res.status);
-    const text = await res.text();
-    return { text, data: JSON.parse(text) };
-  }
-
-  function showPlaceholder(reason) {
-    clearTimeout(timer); clearInterval(watchdog);
-    if (current) { current.remove(); current = null; }
-    placeholder.classList.add('on');
-    log('placeholder: ' + reason);
-  }
-
-  function items() {
-    return (playlist && Array.isArray(playlist.items))
-      ? playlist.items.filter(it => it && it.src && (it.type === 'video' || it.type === 'image'))
-      : [];
-  }
-
-  function next() {
-    const list = items();
-    if (!list.length) { showPlaceholder('lege playlist'); retryLater(); return; }
-    index = (index + 1) % list.length;
-    play(list[index], list.length === 1);
-  }
-
-  function retryLater() {
-    clearTimeout(timer);
-    timer = setTimeout(next, 30 * 1000);
-  }
-
-  function swapIn(el) {
-    const old = current;
-    current = el;
-    stage.insertBefore(el, placeholder.nextSibling);
-    requestAnimationFrame(() => {
-      el.classList.add('on');
-      placeholder.classList.remove('on');
-      if (old) setTimeout(() => old.remove(), 900);
-    });
-  }
-
-  function play(item, only) {
-    clearTimeout(timer); clearInterval(watchdog);
-    const slide = document.createElement('div');
-    slide.className = 'slide';
-    slide.style.setProperty('--fit', item.fit || (playlist && playlist.fit) || 'cover');
-
-    if (item.type === 'image') {
-      const img = new Image();
-      img.onload = () => {
-        swapIn(slide);
-        timer = setTimeout(next, (item.seconds || 10) * 1000);
-        log('afbeelding: ' + item.src);
-      };
-      img.onerror = () => { log('kan afbeelding niet laden: ' + item.src); showPlaceholder('afbeelding mislukt'); retryLater(); };
-      img.src = item.src;
-      img.alt = '';
-      slide.appendChild(img);
-      return;
+    if (c.feit && c.feit.getal) {
+      const f = el('div', 'feit in'); f.style.setProperty('--d', (1.4 + pts.length * 1.0) + 's');
+      f.append(txt('b', '', c.feit.getal), txt('span', '', c.feit.tekst)); body.append(f);
     }
-
-    const v = document.createElement('video');
-    v.muted = true;               // autoplay only works muted
-    v.playsInline = true;
-    v.preload = 'auto';
-    v.loop = only;                // one video: loop it seamlessly
-    v.setAttribute('muted', '');
-    v.src = item.src;
-    slide.appendChild(v);
-
-    let started = false;
-    v.addEventListener('playing', () => {
-      if (!started) { started = true; swapIn(slide); log('video: ' + item.src); }
-    });
-    v.addEventListener('ended', () => { if (!only) next(); });
-    v.addEventListener('error', () => {
-      log('kan video niet laden: ' + item.src);
-      slide.remove();
-      showPlaceholder('video mislukt');
-      retryLater();
-    });
-
-    // Watchdog: if playback freezes (network hiccup, decoder issue), restart this item.
-    let lastTime = -1, still = 0;
-    watchdog = setInterval(() => {
-      if (!started) return;
-      if (v.currentTime === lastTime && !v.paused) still += 2000; else still = 0;
-      if (v.paused && !v.ended) v.play().catch(() => {});
-      lastTime = v.currentTime;
-      if (still >= STALL_MS) { log('video hangt, opnieuw starten'); index--; next(); }
-    }, 2000);
-
-    v.play().catch(err => log('play() geweigerd: ' + err.message));
+    s.append(head, body);
+    if (c.link && window.ZuilQR) {
+      const q = el('div', 'qr in'); q.style.setProperty('--d', '1s');
+      q.append(txt('b', '', g.qrTitel || 'Nieuwsgierig geworden?'), txt('span', '', g.qrTekst || 'Scan de QR-code en lees verder op je telefoon'),
+               txt('u', '', c.link.replace(/^https?:\/\/(www\.)?/, '')), el('div', 'code', window.ZuilQR.svg(c.link) || ''));
+      s.append(q);
+    }
+    s.append(voet(i, ms));
+    s._fit = () => {   // te veel tekst? Eerst de intro kleiner, dan weg, zodat niets onder de QR-kaart verdwijnt
+      const room = () => { const last = body.lastElementChild, q = s.querySelector('.qr'), limit = q ? q.offsetTop - 40 : 1720;
+                           return !last || last.offsetTop + last.offsetHeight <= limit; };
+      if (!room()) s.classList.add('tight');
+      if (!room()) s.classList.add('tighter');
+    };
+    return s;
   }
 
-  async function checkForUpdate() {
-    try {
-      const { text, data } = await loadPlaylist();
-      if (text !== playlistText) {
-        log('nieuwe playlist');
-        playlistText = text; playlist = data; index = -1;
-        next();
+  // ---------- Video en beeld uit de playlist ----------
+  function playMedia(item) {
+    return new Promise(done => {
+      clearInterval(watchdog);
+      const s = el('section', 'scene video');
+      s.style.setProperty('--fit', item.fit || playlist.fit || 'cover');
+      const finish = why => { clearInterval(watchdog); clearTimeout(cap); log(why); done(); };
+      let cap = null;
+      if (item.type === 'image') {
+        const i = img(item.src, 'media');
+        i.onload = () => { show(s); cap = setTimeout(() => finish('afbeelding klaar'), secs(item.seconds || item.seconden, 10)); };
+        i.onerror = () => finish('kan afbeelding niet laden: ' + item.src);
+        s.append(i); return;
       }
-    } catch (e) {
-      log('playlist niet bereikbaar, speel verder: ' + e.message);
-      if (!playlist) showPlaceholder('geen playlist');
+      const v = el('video');
+      v.muted = true; v.playsInline = true; v.preload = 'auto'; v.setAttribute('muted', ''); v.src = item.src;
+      s.append(v);
+      let started = false;
+      v.addEventListener('playing', () => { if (!started) { started = true; show(s); log('video: ' + item.src); } });
+      v.addEventListener('ended', () => finish('video klaar'));
+      v.addEventListener('error', () => { s.remove(); finish('kan video niet laden: ' + item.src); });
+      cap = setTimeout(() => finish('video te lang, door'), secs(item.maxSeconden || (content && content.video && content.video.maxSeconden), 120) + 15000);
+      // Waakhond: hangt de video, dan door naar de concepten
+      let last = -1, still = 0;
+      watchdog = setInterval(() => {
+        if (v.paused && !v.ended) v.play().catch(() => {});
+        if (!started) { still += 2000; if (still >= STALL_MS) finish('video start niet'); return; }
+        still = v.currentTime === last ? still + 2000 : 0; last = v.currentTime;
+        if (still >= STALL_MS) finish('video hangt');
+      }, 2000);
+      v.play().catch(err => log('play() geweigerd: ' + err.message));
+    });
+  }
+
+  // ---------- De ronde: video (of rust), dan elk concept: overzicht → uitleg ----------
+  async function cycle() {
+    const id = ++cycleId;
+    clearTimeout(timer);
+    if (!content) { await refresh(); }
+    const list = media();
+    if (list.length) { for (const it of list) { await playMedia(it); if (id !== cycleId) return; } }
+    else if (content) { show(sceneRust()); await wait(secs(content.rust && content.rust.seconden, 8)); }
+    if (!content || !concepts().length) { log('geen inhoud, opnieuw over 30 s'); await wait(30000); return cycle(); }
+    const cs = concepts();
+    for (let i = 0; i < cs.length; i++) {
+      const ov = secs(content.overzicht && content.overzicht.seconden, 6);
+      show(sceneOverzicht(i, ov)); await wait(ov); if (id !== cycleId) return;
+      const cm = secs(cs[i].seconden || (content.concept && content.concept.seconden), 20);
+      show(sceneConcept(cs[i], i, cm)); await wait(cm); if (id !== cycleId) return;
     }
+    cycle();
   }
 
   function scheduleNightlyReload() {
-    const now = new Date();
-    const at = new Date(now);
+    const now = new Date(), at = new Date(now);
     at.setHours(NIGHTLY_RELOAD_HOUR, 0, 0, 0);
     if (at <= now) at.setDate(at.getDate() + 1);
     setTimeout(() => location.reload(), at - now);
   }
 
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    navigator.serviceWorker.register('sw.js').catch(e => log('service worker: ' + e.message));
-  }
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(e => log('service worker: ' + e.message));
 
-  showPlaceholder('laden');
-  checkForUpdate();
-  setInterval(checkForUpdate, CHECK_EVERY_MS);
-  scheduleNightlyReload();
+  // Testen: ?scene=rust | overzicht | 0 | 1 | 2 laat één scène stilstaan
+  const only = params.get('scene');
+  (document.fonts ? document.fonts.load('800 40px Zuil').catch(() => {}) : Promise.resolve()).then(refresh).then(() => {
+    if (only != null && content) {
+      const n = +only;
+      show(only === 'rust' ? sceneRust() : only === 'overzicht' ? sceneOverzicht(0, 60000) : sceneConcept(concepts()[n] || concepts()[0], n || 0, 60000));
+      return;
+    }
+    cycle();
+    setInterval(refresh, CHECK_EVERY_MS);   // nieuwe inhoud gaat in bij de volgende scène
+    scheduleNightlyReload();
+  });
 })();
 </script>
 </body>

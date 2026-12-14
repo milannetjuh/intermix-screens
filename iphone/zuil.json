@@ -1,0 +1,74 @@
+{
+  "rust": {
+    "titel": "Even wachten?",
+    "tekst": "Ontdek in de tussentijd wat wij voor je kunnen doen",
+    "seconden": 8
+  },
+  "video": {
+    "maxSeconden": 120
+  },
+  "overzicht": {
+    "titel": "Waar kunnen wij je mee helpen?",
+    "subtitel": "Drie oplossingen die elkaar versterken",
+    "seconden": 6
+  },
+  "concept": {
+    "seconden": 20,
+    "qrTitel": "Nieuwsgierig geworden?",
+    "qrTekst": "Scan de QR-code en lees verder op je telefoon"
+  },
+  "concepten": [
+    {
+      "naam": "Pimmix",
+      "logo": "logo-pimmix-wit.png",
+      "kleur": "#00AEC7",
+      "inkt": "#06272E",
+      "kort": "Het PIM dat alle productdata up-to-date houdt",
+      "kop": "Het modernste PIM",
+      "intro": "Een van de snelst groeiende PIM-systemen in de branche. ERP-systemen, datapools en andere bronnen sluiten naadloos op elkaar aan.",
+      "vraag": "Wat doet Pimmix?",
+      "punten": [
+        "Automatische synchronisatie met ERP en datapools",
+        "AI vult lege velden en vertalingen aan",
+        "Via de ConversieHub naar elk formaat en elke standaard"
+      ],
+      "link": "https://intermix.nl/pimmix"
+    },
+    {
+      "naam": "EZ-Mix",
+      "logo": "logo-ezmix-wit.png",
+      "kleur": "#265566",
+      "inkt": "#FFFFFF",
+      "kort": "E-commerce voor organisaties van elke omvang",
+      "kop": "Een webshop die past bij de branche",
+      "intro": "Een krachtige e-commerce-applicatie, helemaal ingericht op de branche. Voor organisaties van klein tot zeer groot.",
+      "vraag": "Wat doet EZ-Mix?",
+      "punten": [
+        "Persoonlijke prijsafspraken per klant",
+        "Razendsnel zoeken met slimme suggesties en filters",
+        "Koppelingen met ERP, Pimmix en datapools"
+      ],
+      "feit": {
+        "getal": "500.000+",
+        "tekst": "artikelen in één webshop"
+      },
+      "link": "https://intermix.nl/ez-mix"
+    },
+    {
+      "naam": "IJzersterk",
+      "logo": "logo-ijzersterk-wit.png",
+      "kleur": "#06272E",
+      "inkt": "#FFFFFF",
+      "kort": "Leverancier en vakhandel samen in marketing",
+      "kop": "Leverancier en vakhandel, samen sterker",
+      "intro": "Een communicatieplatform waarin leverancier en vakhandel strategisch samenwerken en elkaars expertise benutten.",
+      "vraag": "Hoe werkt IJzersterk?",
+      "punten": [
+        "De leverancier zet complete campagnes klaar",
+        "De vakhandel stuurt ze door in de eigen huisstijl",
+        "De eindklant krijgt de boodschap van een vertrouwd adres"
+      ],
+      "link": "https://intermix.nl/ijzersterk"
+    }
+  ]
+}
