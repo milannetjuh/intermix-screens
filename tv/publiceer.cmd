@@ -44,6 +44,7 @@ copy /y installeer-editor.cmd "%DOEL%\" >nul
 copy /y verhuis.cmd "%DOEL%\" >nul
 copy /y verwijder.cmd "%DOEL%\" >nul
 copy /y automatisch-aanmelden.cmd "%DOEL%\" >nul
+copy /y usb-stick-maken.cmd "%DOEL%\" >nul
 for %%p in ("%DOEL%\..") do set "BRONMAP=%%~fp"
 copy /y IntermixTV.ico "%DOEL%\" >nul
 rem Snelkoppeling "Intermix TV installeren" naast de dia's: start installeer.cmd, dat vraagt of het een tv-pc of een editor-pc wordt.

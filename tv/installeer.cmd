@@ -31,6 +31,9 @@ echo   Bezig met installeren...
 rem pushd werkt ook vanaf een netwerkmap (\\server\map)
 pushd "%~dp0"
 if not exist IntermixTV.exe (echo IntermixTV.exe ontbreekt. Draai eerst bouw.cmd. & pause & exit /b 1)
+rem Staat er een map Inhoud naast (USB-stick van usb-stick-maken.cmd)? Dan speelt deze pc die dia's af, zonder NAS
+set "OFFLINE="
+if exist "Inhoud\dias.json" set "OFFLINE=1"
 
 rem Intermix TV stoppen (ook de wachthond, die hem anders binnen 5 minuten weer start) en wachten tot hij echt weg is
 schtasks /end /tn "IntermixTV wachthond" >nul 2>&1
@@ -56,10 +59,16 @@ copy /y *.png "%DOEL%\" >nul
 if exist IntermixTV.ico copy /y IntermixTV.ico "%DOEL%\" >nul
 if exist fonts (if not exist "%DOEL%\fonts" mkdir "%DOEL%\fonts") & copy /y fonts\*.* "%DOEL%\fonts\" >nul
 rem Bestaande instellingen houden, maar wel de bronmap van deze installatiemap overnemen (voor als de map verhuisd is)
-if exist "%DOEL%\IntermixTV.ini" powershell -NoProfile -Command "$b = (Select-String -Path 'IntermixTV.ini' -Pattern '^Bron=' | Select-Object -First 1).Line; if ($b) { $p = $env:DOEL + '\IntermixTV.ini'; $t = [IO.File]::ReadAllText($p); $t = [regex]::Replace($t, '(?m)^Bron=.*$', $b.Replace('$', '$$')); [IO.File]::WriteAllText($p, $t) }"
+if not defined OFFLINE if exist "%DOEL%\IntermixTV.ini" powershell -NoProfile -Command "$b = (Select-String -Path 'IntermixTV.ini' -Pattern '^Bron=' | Select-Object -First 1).Line; if ($b) { $p = $env:DOEL + '\IntermixTV.ini'; $t = [IO.File]::ReadAllText($p); $t = [regex]::Replace($t, '(?m)^Bron=.*$', $b.Replace('$', '$$')); [IO.File]::WriteAllText($p, $t) }"
 rem Bestaande instellingen niet overschrijven
 if not exist "%DOEL%\IntermixTV.ini" copy /y IntermixTV.ini "%DOEL%\" >nul 2>&1
 if not exist "%DOEL%\IntermixTV.ini" goto mislukt
+if defined OFFLINE (
+  robocopy "Inhoud" "%DOEL%\Inhoud" /MIR /R:2 /W:2 /NFL /NDL /NJH /NJS /NP >nul
+  if errorlevel 8 goto mislukt
+  powershell -NoProfile -Command "$p = $env:DOEL + '\IntermixTV.ini'; $t = [IO.File]::ReadAllText($p); $b = $env:DOEL + '\Inhoud'; foreach ($kv in @(@('Bron', $b), @('Bijwerken', 'nee'), @('UpdateMap', ''), @('PubliceerNaar', ''), @('SpiegelNaar', ''), @('FotoMap', ''), @('Converteren', 'nee'))) { $k = $kv[0]; $v = $kv[1]; if ($t -match ('(?m)^' + $k + '=')) { $t = [regex]::Replace($t, '(?m)^' + $k + '=.*$', ($k + '=' + $v).Replace('$', '$$')) } else { $t = $t.TrimEnd() + [Environment]::NewLine + $k + '=' + $v + [Environment]::NewLine } }; [IO.File]::WriteAllText($p, $t)"
+  if errorlevel 1 goto mislukt
+)
 rem Rol vastleggen: editor of tv
 powershell -NoProfile -Command "$p = $env:DOEL + '\IntermixTV.ini'; $t = [IO.File]::ReadAllText($p); $r = if ($env:ROL -eq 'editor') { 'editor' } else { '' }; if ($t -match '(?m)^Rol=') { $t = [regex]::Replace($t, '(?m)^Rol=.*$', 'Rol=' + $r) } else { $t = $t.TrimEnd() + [Environment]::NewLine + [Environment]::NewLine + '# tv (leeg) of editor: alleen de editor, geen diavoorstelling' + [Environment]::NewLine + 'Rol=' + $r + [Environment]::NewLine }; [IO.File]::WriteAllText($p, $t)"
 
@@ -75,6 +84,7 @@ if "%ROL%"=="editor" (
   start "" /d "%DOEL%" "%DOEL%\IntermixTV.exe"
   echo.
   echo IntermixTV is geinstalleerd in %DOEL% en start voortaan automatisch.
+  if defined OFFLINE echo Deze pc speelt de dia's van de USB-stick af, zonder NAS. De stick mag er nu uit. Nieuwe dia's: maak een nieuwe stick en installeer opnieuw.
   echo De instellingen staan in %DOEL%\IntermixTV.ini.
 )
 popd
