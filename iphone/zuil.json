@@ -1,4 +1,10 @@
 {
+  "zuil": {
+    "licht": "auto",
+    "draaien": 0,
+    "herstart": 1,
+    "adres": ""
+  },
   "opening": {
     "aan": true,
     "seconden": 2.5

@@ -178,6 +178,9 @@
   body.licht .splash.go .logo { opacity: 1; }
   body.licht .doek { display: none; }
 
+  /* Een andere pagina op de zuil (zuil.json: "zuil": { "adres": ... }); de speler blijft erachter draaien en luisteren */
+  #extern { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 20; background: #fff; }
+
   #debug { position: absolute; left: 8px; bottom: 8px; z-index: 10; font: 12px/1.4 ui-monospace, Consolas, monospace; color: #fff; background: rgba(0,0,0,.6);
            padding: 4px 8px; border-radius: 4px; display: none; white-space: pre; }
   body.debug #debug { display: block; }
@@ -192,7 +195,7 @@
   const params = new URLSearchParams(location.search);
   const PLAYLIST_URL = params.get('playlist') || 'playlist.json';
   const CONTENT_URL = params.get('inhoud') || 'zuil.json';
-  const CHECK_EVERY_MS = 5 * 60 * 1000;   // elke 5 minuten kijken of er iets nieuws is
+  const CHECK_EVERY_MS = (params.has('snel') ? 15 : 5 * 60) * 1000;   // elke 5 minuten kijken of er iets nieuws is (?snel: elke 15 s)
   const STALL_MS = 20 * 1000;             // een video die 20 s stilstaat gaat door naar het volgende
   const NIGHTLY_RELOAD_HOUR = 4;          // eens per nacht de pagina herladen, tegen geheugenlek
   const SPEED = params.has('snel') ? 0.25 : 1;   // ?snel: alles 4× zo snel, om te testen
@@ -201,8 +204,9 @@
   if (rot === '90' || rot === '270') document.body.classList.add('rot' + rot);
   if (params.has('debug')) document.body.classList.add('debug');
   // Licht: vanzelf op een Raspberry Pi (Linux op ARM, geen Android); ?licht=1 of ?licht=0 om het te forceren
-  const LICHT = params.has('licht') ? params.get('licht') !== '0' : /Linux (armv|aarch64|arm)/i.test(navigator.userAgent) && !/Android/i.test(navigator.userAgent);
-  if (LICHT) document.body.classList.add('licht');
+  const OP_PI = /Linux (armv|aarch64|arm)/i.test(navigator.userAgent) && !/Android/i.test(navigator.userAgent);
+  let LICHT = params.has('licht') ? params.get('licht') !== '0' : OP_PI;
+  document.body.classList.toggle('licht', LICHT);
 
   const stage = document.getElementById('stage');
   const canvas = document.getElementById('canvas');
@@ -227,8 +231,37 @@
   async function refresh() {
     try { const t = await getText(PLAYLIST_URL); if (t !== playlistText) { playlist = JSON.parse(t); playlistText = t; log('nieuwe playlist'); } }
     catch (e) { log('playlist niet bereikbaar: ' + e.message); }
-    try { const t = await getText(CONTENT_URL); if (t !== contentText) { content = JSON.parse(t); contentText = t; preload(); log('nieuwe inhoud'); } }
+    try { const t = await getText(CONTENT_URL); if (t !== contentText) { content = JSON.parse(t); contentText = t; preload(); log('nieuwe inhoud'); applySettings(content.zuil || {}); } }
     catch (e) { log('inhoud niet bereikbaar: ' + e.message); }
+  }
+
+  // ---------- Op afstand instellen: het blok "zuil" in zuil.json ----------
+  // licht: "auto" (vanzelf op de Pi) | "aan" | "uit"     draaien: 0 | 90 | 270
+  // herstart: een getal; verander je het, dan laadt de zuil de pagina opnieuw (binnen 5 minuten)
+  // adres: een andere webpagina over het hele scherm tonen ("" = gewoon de speler)
+  // Een instelling in het adres van de pagina (?licht=, ?rotate=) gaat altijd voor.
+  let restartMark = null;
+  function applySettings(z) {
+    if (!params.has('licht')) {
+      LICHT = z.licht === 'aan' ? true : z.licht === 'uit' ? false : OP_PI;
+      document.body.classList.toggle('licht', LICHT);
+    }
+    if (!params.has('rotate')) {
+      const r = String(z.draaien || 0);
+      document.body.classList.toggle('rot90', r === '90'); document.body.classList.toggle('rot270', r === '270');
+      fit();
+    }
+    const mark = z.herstart == null ? '' : String(z.herstart);
+    if (restartMark === null) restartMark = mark;
+    else if (mark !== restartMark) { log('herstart gevraagd'); setTimeout(() => location.reload(), 500); return; }
+    let url = typeof z.adres === 'string' ? z.adres.trim() : '';
+    if (url && !/^[a-z]+:\/\//i.test(url)) url = 'https://' + url;
+    if (url && !/^https?:\/\/[^\s]+$/i.test(url)) url = '';
+    let fr = document.getElementById('extern');
+    if (url) {
+      if (!fr) { fr = document.createElement('iframe'); fr.id = 'extern'; fr.setAttribute('allow', 'autoplay; fullscreen'); document.body.append(fr); }
+      if (fr.dataset.url !== url) { fr.dataset.url = url; fr.src = url; log('andere pagina: ' + url); }
+    } else if (fr) { fr.remove(); log('weer de speler'); }
   }
   const media = () => (playlist && Array.isArray(playlist.items) ? playlist.items : []).filter(it => it && it.src && (it.type === 'video' || it.type === 'image'));
   const concepts = () => (content && Array.isArray(content.concepten) ? content.concepten : []).filter(c => c && c.naam && c.aan !== false);
