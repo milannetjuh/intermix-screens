@@ -32,9 +32,20 @@ rem pushd werkt ook vanaf een netwerkmap (\\server\map)
 pushd "%~dp0"
 if not exist IntermixTV.exe (echo IntermixTV.exe ontbreekt. Draai eerst bouw.cmd. & pause & exit /b 1)
 
+rem Intermix TV stoppen (ook de wachthond, die hem anders binnen 5 minuten weer start) en wachten tot hij echt weg is
+schtasks /end /tn "IntermixTV wachthond" >nul 2>&1
 taskkill /im IntermixTV.exe /f >nul 2>&1
+for /l %%i in (1,1,10) do (
+  tasklist /fi "imagename eq IntermixTV.exe" 2>nul | find /i "IntermixTV.exe" >nul && (taskkill /im IntermixTV.exe /f >nul 2>&1 & timeout /t 1 /nobreak >nul)
+)
 if not exist "%DOEL%" mkdir "%DOEL%"
-copy /y IntermixTV.exe "%DOEL%\" >nul
+rem Het programma eerst: lukt dat niet, dan heeft het geen zin om verder te gaan
+set "GELUKT="
+for /l %%i in (1,1,5) do if not defined GELUKT (
+  copy /y IntermixTV.exe "%DOEL%\" >nul 2>&1 && set "GELUKT=1"
+  if not defined GELUKT timeout /t 2 /nobreak >nul
+)
+if not defined GELUKT goto mislukt
 copy /y player.html "%DOEL%\" >nul
 copy /y slides.js "%DOEL%\" >nul
 copy /y editor.html "%DOEL%\" >nul
@@ -47,7 +58,8 @@ if exist fonts (if not exist "%DOEL%\fonts" mkdir "%DOEL%\fonts") & copy /y font
 rem Bestaande instellingen houden, maar wel de bronmap van deze installatiemap overnemen (voor als de map verhuisd is)
 if exist "%DOEL%\IntermixTV.ini" powershell -NoProfile -Command "$b = (Select-String -Path 'IntermixTV.ini' -Pattern '^Bron=' | Select-Object -First 1).Line; if ($b) { $p = $env:DOEL + '\IntermixTV.ini'; $t = [IO.File]::ReadAllText($p); $t = [regex]::Replace($t, '(?m)^Bron=.*$', $b.Replace('$', '$$')); [IO.File]::WriteAllText($p, $t) }"
 rem Bestaande instellingen niet overschrijven
-if not exist "%DOEL%\IntermixTV.ini" copy /y IntermixTV.ini "%DOEL%\" >nul
+if not exist "%DOEL%\IntermixTV.ini" copy /y IntermixTV.ini "%DOEL%\" >nul 2>&1
+if not exist "%DOEL%\IntermixTV.ini" goto mislukt
 rem Rol vastleggen: editor of tv
 powershell -NoProfile -Command "$p = $env:DOEL + '\IntermixTV.ini'; $t = [IO.File]::ReadAllText($p); $r = if ($env:ROL -eq 'editor') { 'editor' } else { '' }; if ($t -match '(?m)^Rol=') { $t = [regex]::Replace($t, '(?m)^Rol=.*$', 'Rol=' + $r) } else { $t = $t.TrimEnd() + [Environment]::NewLine + [Environment]::NewLine + '# tv (leeg) of editor: alleen de editor, geen diavoorstelling' + [Environment]::NewLine + 'Rol=' + $r + [Environment]::NewLine }; [IO.File]::WriteAllText($p, $t)"
 
@@ -67,3 +79,24 @@ if "%ROL%"=="editor" (
 )
 popd
 pause
+exit /b 0
+
+:mislukt
+popd
+echo.
+echo   -------------------------------------------------------------------
+echo   Installeren is NIET gelukt: Windows weigert bestanden te schrijven in
+echo   %DOEL%
+echo.
+echo   Meestal houdt een oud Intermix TV-proces de bestanden nog vast.
+echo   Zo los je het op:
+echo     1. Start deze pc opnieuw op (Start, Aan/uit, Opnieuw opstarten).
+echo     2. Dubbelklik daarna opnieuw op "Intermix TV installeren".
+echo.
+echo   Lukt het dan nog steeds niet? Kijk in Windows-beveiliging bij
+echo   Bescherming tegen virussen en bedreigingen, Beveiligingsgeschiedenis,
+echo   of IntermixTV.exe is tegengehouden, en geef dat door.
+echo   -------------------------------------------------------------------
+echo.
+pause
+exit /b 1
