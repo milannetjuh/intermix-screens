@@ -1534,22 +1534,45 @@
     if (!IX.editing) { const l = h('div', 'ix-load'); l.append(h('i'), h('i'), h('i')); b.appendChild(anim(l, 3)); }
     el.appendChild(b); el.appendChild(foot(false));
     if (!IX.editing && url && location.protocol === 'file:' && s.weergave !== 'beeld') {
-      const fr = h('iframe', 'ix-live');
-      fr.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms');   // geen allow-top-navigation: de site kan de speler niet wegsturen
-      fr.setAttribute('allow', 'autoplay; fullscreen; encrypted-media');
-      fr.tabIndex = -1; fr.setAttribute('aria-hidden', 'true'); fr.setAttribute('scrolling', 'no');
+      const frame = () => {
+        const f = h('iframe', 'ix-live');
+        f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms');   // geen allow-top-navigation: de site kan de speler niet wegsturen
+        f.setAttribute('allow', 'autoplay; fullscreen; encrypted-media');
+        f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); f.setAttribute('scrolling', 'no');
+        return f;
+      };
+      let fr = frame();
       const speed = +s.scrollen || 0;
       // Automatisch scrollen: het script dat het programma in de pagina zet, wacht op deze boodschap.
       // Pas als de pagina geladen is én de dia in beeld staat (hij kan van tevoren geladen worden).
       let loaded = false, shown = false;
-      const go = () => { if (speed > 0 && loaded && shown) [0, 1000, 3000].forEach(ms => setTimeout(() => { try { fr.contentWindow.postMessage({ ixScroll: speed }, '*'); } catch (e) {} }, ms)); };
+      const go = () => { const f = fr; if (speed > 0 && loaded && shown) [0, 1000, 3000].forEach(ms => setTimeout(() => { try { f.contentWindow.postMessage({ ixScroll: speed }, '*'); } catch (e) {} }, ms)); };
       el._shown = () => { shown = true; go(); };
       fr.onload = () => { if (loaded) return; loaded = true; setTimeout(() => fr.classList.add('on'), 400); go(); };
       fr.src = url; el.appendChild(fr);
+      // Verversen: de pagina opnieuw laden in een tweede frame eronder en pas wisselen als die geladen is (geen wit beeld)
+      const every = (+s.verversen || 0) * 1000;
+      let busy = false;
+      const refresh = every > 0 && setInterval(() => {
+        if (!el.isConnected) { if (fr.dataset.seen) clearInterval(refresh); return; }
+        if (!loaded || busy) return;
+        busy = true;
+        const n = frame(); n.style.zIndex = 0;
+        const give = setTimeout(() => { n.remove(); busy = false; }, 25000);   // laadt hij niet, dan de oude laten staan
+        n.onload = () => {
+          clearTimeout(give);
+          setTimeout(() => {
+            if (!el.isConnected) { n.remove(); busy = false; return; }
+            const old = fr; n.classList.add('on'); n.dataset.seen = 1; fr = n; go();
+            setTimeout(() => { old.src = 'about:blank'; old.remove(); n.style.zIndex = ''; busy = false; }, 900);
+          }, 600);
+        };
+        n.src = url; el.insertBefore(n, fr);
+      }, every);
       // Pakt de pagina de focus, dan teruggeven: pijltjes en een presenter horen bij de dia's
-      const keep = () => setTimeout(() => { if (el.isConnected && document.activeElement === fr) { fr.blur(); window.focus(); } }, 0);
+      const keep = () => setTimeout(() => { if (el.isConnected && document.activeElement && document.activeElement.tagName === 'IFRAME') { document.activeElement.blur(); window.focus(); } }, 0);
       window.addEventListener('blur', keep);
-      const stop = setInterval(() => { if (!el.isConnected && fr.dataset.seen) { window.removeEventListener('blur', keep); clearInterval(stop); fr.src = 'about:blank'; } if (el.isConnected) fr.dataset.seen = 1; }, 1000);
+      const stop = setInterval(() => { if (!el.isConnected && fr.dataset.seen) { window.removeEventListener('blur', keep); clearInterval(stop); clearInterval(refresh); el.querySelectorAll('iframe').forEach(f => { f.src = 'about:blank'; }); } if (el.isConnected) fr.dataset.seen = 1; }, 1000);
     } else if (!IX.editing && url && location.protocol === 'file:') {
       const live = h('img', 'ix-live'); live.alt = ''; el.appendChild(live);
       let seen = false;

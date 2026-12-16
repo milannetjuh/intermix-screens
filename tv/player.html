@@ -64,7 +64,7 @@
   const before = opts.onSlide;
   // Voor het overzicht van de tv's in de editor: welke dia er nu staat
   const slideName = s => s.type === 'vergadering' ? (s.ruimte || 'Vergaderruimte') : (s.titel || s.naam || s.kop || s.label || s.url || s.bestand || '');
-  opts.onSlide = (i, s) => { window.IX_NOW = { type: IX.types[s.type] || s.type, naam: String(slideName(s._pp || s)).slice(0, 80), sinds: new Date().toISOString() }; if (before) before(i, s); document.title = s.type === 'webpagina' && s.weergave === 'beeld' && IX.webUrl(s.url) ? 'IXWEB|' + IX.webUrl(s.url) + '|' : 'Intermix TV'; };
+  opts.onSlide = (i, s) => { window.IX_NOW = { type: IX.types[s.type] || s.type, naam: String(slideName(s._pp || s)).slice(0, 80), sinds: new Date().toISOString() }; if (before) before(i, s); document.title = s.type === 'webpagina' && s.weergave === 'beeld' && IX.webUrl(s.url) ? 'IXWEB|' + IX.webUrl(s.url) + '|' + (+s.verversen || '') : 'Intermix TV'; };
   let show = null;
   // Klok in een hoek, nieuwsregel en standaardovergang van dit scherm (uit de editor); niet bij presenteren
   const scherm = (window.DIAS && window.DIAS.scherm) || {};

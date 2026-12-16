@@ -187,6 +187,9 @@ static partial class IntermixTV
         return ws;
     }
 
+    // Elke zoveel seconden de pagina opnieuw laden (0 = niet), uit de titel van de speler
+    static volatile int WebRefresh;
+
     // Pagina openen en daarna elke seconde een beeld maken, zolang deze pagina gevraagd wordt
     static void WebShow(string url)
     {
@@ -201,9 +204,18 @@ static partial class IntermixTV
             Cdp(ws, "Emulation.setDefaultBackgroundColorOverride", "{\"color\":{\"r\":255,\"g\":255,\"b\":255,\"a\":1}}");
             Thread.Sleep(1500);   // eerst laden, anders is het eerste beeld leeg
             int fails = 0;
+            DateTime reloaded = DateTime.Now;
             while (WebRun == run && WebShown == url)
             {
                 DateTime next = DateTime.Now.AddMilliseconds(1000);
+                int every = WebRefresh;
+                if (every > 0 && (DateTime.Now - reloaded).TotalSeconds >= every)
+                {
+                    reloaded = DateTime.Now;
+                    Cdp(ws, "Page.reload", "{\"ignoreCache\":true}");
+                    Thread.Sleep(2500);   // tijdens het laden geen (leeg) beeld maken: het vorige blijft staan
+                    continue;
+                }
                 string r = Cdp(ws, "Page.captureScreenshot", "{\"format\":\"jpeg\",\"quality\":82}");
                 Match m = r == null ? Match.Empty : Regex.Match(r, "\"data\"\\s*:\\s*\"([A-Za-z0-9+/=]+)\"");
                 if (m.Success && WebRun == run && WebShown == url)
@@ -258,8 +270,8 @@ static partial class IntermixTV
         if (h != IntPtr.Zero)
         {
             StringBuilder sb = new StringBuilder(2048); GetWindowText(h, sb, sb.Capacity);
-            Match m = Regex.Match(sb.ToString(), @"IXWEB\|(https?://[^|\s]+)\|");
-            if (m.Success) want = m.Groups[1].Value;
+            Match m = Regex.Match(sb.ToString(), @"IXWEB\|(https?://[^|\s]+)\|(\d*)");
+            if (m.Success) { want = m.Groups[1].Value; int r; WebRefresh = int.TryParse(m.Groups[2].Value, out r) && r >= 10 ? r : 0; }
         }
         if (want != WebShown)
         {

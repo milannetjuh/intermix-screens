@@ -1223,6 +1223,13 @@ function renderContent(f, s) {
     ws.value = s.weergave || '';
     ws.onchange = () => { if (ws.value) s.weergave = ws.value; else delete s.weergave; changed(); renderForm(); };
     const wf = field('Weergave', ws); wf.querySelector('label').htmlFor = 'f-weergave'; f.append(wf);
+    // Verversen: de pagina elke zoveel seconden opnieuw laden (voor uitslagen, standen, dashboards)
+    const vs = document.createElement('select'); vs.id = 'f-verversen';
+    vs.innerHTML = '<option value="">Niet</option><option value="30">Elke 30 seconden</option><option value="60">Elke minuut</option><option value="300">Elke 5 minuten</option>';
+    vs.value = s.verversen ? String(s.verversen) : '';
+    if (s.verversen && !vs.value) { const o = document.createElement('option'); o.value = String(s.verversen); o.textContent = 'Elke ' + s.verversen + ' seconden'; vs.append(o); vs.value = o.value; }
+    vs.onchange = () => { if (vs.value) s.verversen = +vs.value; else delete s.verversen; changed(); };
+    const vf = field('Pagina verversen', vs); vf.querySelector('label').htmlFor = 'f-verversen'; f.append(vf);
     if (s.weergave !== 'beeld') {
       // Automatisch scrollen: 0 = uit, anders pixels per seconde
       const sr = document.createElement('input'); sr.type = 'range'; sr.id = 'f-scrollen'; sr.min = 0; sr.max = 200; sr.step = 10;
