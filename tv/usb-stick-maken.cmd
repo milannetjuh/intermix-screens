@@ -43,15 +43,32 @@ echo.
 echo   USB-sticks in deze pc:
 powershell -NoProfile -Command "Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=2' | ForEach-Object { '    ' + $_.DeviceID + '  ' + $_.VolumeName + '  (' + [math]::Round($_.FreeSpace/1GB,1) + ' GB vrij)' }" <nul
 echo.
+echo   Geen stick in deze pc (of een USB-C-stick zonder poort)? Typ dan zip: dan komt alles in
+echo   een zip-bestand op het bureaublad, dat je via je telefoon of een andere pc op de stick zet.
+echo.
 set "STICK="
-set /p "STICK=  Letter van de stick (bijv. E): "
+set /p "STICK=  Letter van de stick (bijv. E), of zip: "
 if not defined STICK (echo   Geen letter getypt. & pause & exit /b 1)
+set "ZIP="
+if /i "%STICK%"=="zip" goto zipmap
 set "STICK=%STICK::=%"
 set "STICK=%STICK:\=%"
 set "STICK=%STICK:~0,1%"
 if not exist "%STICK%:\" (echo   Station %STICK%: niet gevonden. & pause & exit /b 1)
 if /i "%STICK%"=="C" (echo   Dat is de vaste schijf van deze pc, geen USB-stick. & pause & exit /b 1)
 set "DOEL=%STICK%:\Intermix TV"
+set "TOP=%STICK%:"
+goto kopieren
+
+:zipmap
+set "ZIP=1"
+for /f "delims=" %%d in ('powershell -NoProfile -Command "[Environment]::GetFolderPath('Desktop')" ^<nul') do set "BUREAUBLAD=%%d"
+set "TOP=%TEMP%\IntermixTV-stick-%RANDOM%"
+if exist "%TOP%" rd /s /q "%TOP%"
+mkdir "%TOP%"
+set "DOEL=%TOP%\Intermix TV"
+
+:kopieren
 
 echo.
 echo   Bezig met kopieren naar %DOEL% ...
@@ -66,9 +83,27 @@ if exist "%BRON%\Fotofeed\" (
   if errorlevel 8 goto mislukt
 )
 rem Snelkoppeling bovenaan de stick, zodat je niet hoeft te zoeken
-(echo @echo off& echo call "%%~dp0Intermix TV\installeer.cmd" %%*)> "%STICK%:\Intermix TV installeren.cmd"
+(echo @echo off& echo call "%%~dp0Intermix TV\installeer.cmd" %%*)> "%TOP%\Intermix TV installeren.cmd"
 echo %DATE% %TIME:~0,5%  %WAT%> "%DOEL%\Inhoud\~op-de-stick-gezet.txt"
 
+if defined ZIP (
+  set "ZIPBESTAND=%BUREAUBLAD%\Intermix TV voor de stick.zip"
+  if exist "!ZIPBESTAND!" del /q "!ZIPBESTAND!"
+  powershell -NoProfile -Command "Compress-Archive -Path ($env:TOP + '\*') -DestinationPath $env:ZIPBESTAND" <nul
+  rd /s /q "%TOP%"
+  if not exist "!ZIPBESTAND!" goto mislukt
+  echo.
+  echo   Klaar: "!ZIPBESTAND!"
+  echo   met Intermix TV en %WAT%.
+  echo.
+  echo   1. Zet de zip op de stick ^(bijv. via OneDrive en de Bestanden-app op je telefoon^).
+  echo   2. Op de tv-pc: zet de zip op het bureaublad, klik er met rechts op en kies Alles uitpakken.
+  echo   3. Dubbelklik in de uitgepakte map op "Intermix TV installeren.cmd" en kies 1 ^(Tv-scherm^).
+  echo.
+  popd
+  pause
+  exit /b 0
+)
 echo.
 echo   Klaar. Op de stick staat Intermix TV met %WAT%.
 echo.
