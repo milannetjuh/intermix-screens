@@ -39,11 +39,18 @@
   .splash { background: var(--petrol); }
   .splash .logo { position: absolute; left: 120px; top: 890px; width: 840px; transform-origin: 95px 50%; opacity: 0;
                   transform: translateX(325px) scale(.5); clip-path: inset(0 650px 0 0); }
-  .splash.go .logo { animation: sp-mark .9s cubic-bezier(.34, 1.56, .64, 1) forwards, sp-open 1.2s cubic-bezier(.65, 0, .35, 1) 1.4s forwards; }
-  @keyframes sp-mark { from { opacity: 0; transform: translateX(325px) scale(.5); }
+  /* Drie bewegingen, elk met een eigen curve: het merk springt erin (snel, klein doorschieten),
+     schuift met een vloeiende in-uit naar zijn plek, en het woord rolt net erachteraan uit met een zachte landing. */
+  .splash.go .logo { animation: sp-pop .5s cubic-bezier(.22, 1.4, .36, 1) forwards,
+                                sp-move .7s cubic-bezier(.76, 0, .24, 1) .62s forwards,
+                                sp-wipe .72s cubic-bezier(.6, 0, .3, 1) .7s forwards; }
+  @keyframes sp-pop  { from { opacity: 0; transform: translateX(325px) scale(.7); }
+                       60%  { opacity: 1; }
                        to   { opacity: 1; transform: translateX(325px) scale(1.6); } }
-  @keyframes sp-open { from { opacity: 1; transform: translateX(325px) scale(1.6); clip-path: inset(0 650px 0 0); }
-                       to   { opacity: 1; transform: none; clip-path: inset(0 0 0 0); } }
+  @keyframes sp-move { from { opacity: 1; transform: translateX(325px) scale(1.6); }
+                       to   { opacity: 1; transform: none; } }
+  @keyframes sp-wipe { from { clip-path: inset(0 650px 0 0); }
+                       to   { clip-path: inset(0 0 0 0); } }
   @media (prefers-reduced-motion: reduce) { .splash.go .logo { animation: none; opacity: 1; transform: none; clip-path: none; } }
 
   /* ---------- Rust (als er geen video is) ---------- */
@@ -204,7 +211,7 @@
     return s;
   }
   const splashOn = () => !(content && content.opening && content.opening.aan === false);
-  const splashMs = () => Math.max(secs(content && content.opening && content.opening.seconden, 4.5), 3200);   // de animatie zelf duurt 2,6 s
+  const splashMs = () => Math.max(secs(content && content.opening && content.opening.seconden, 3), 2200);   // de animatie zelf duurt 1,5 s
 
   function sceneRust() {
     const r = content && content.rust || {};
@@ -341,7 +348,7 @@
   // Testen: ?scene=rust | overzicht | 0 | 1 | 2 laat één scène stilstaan; ?scene=opening speelt de opening steeds opnieuw
   const only = params.get('scene');
   (document.fonts ? document.fonts.load('800 40px Zuil').catch(() => {}) : Promise.resolve()).then(refresh).then(() => {
-    if (only === 'opening') { const again = () => { show(sceneSplash()); setTimeout(again, 5000); }; again(); return; }
+    if (only === 'opening') { const again = () => { show(sceneSplash()); setTimeout(again, 3500); }; again(); return; }
     if (only != null && content) {
       const n = +only;
       show(only === 'rust' ? sceneRust() : only === 'overzicht' ? sceneOverzicht(0, 60000) : sceneConcept(concepts()[n] || concepts()[0], n || 0, 60000));
