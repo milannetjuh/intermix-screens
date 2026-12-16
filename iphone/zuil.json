@@ -2,7 +2,7 @@
   "zuil": {
     "licht": "auto",
     "draaien": 0,
-    "herstart": 1,
+    "herstart": 2,
     "adres": "",
     "info": true
   },

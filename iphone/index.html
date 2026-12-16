@@ -165,18 +165,16 @@
   /* ---------- Licht: voor een trage speler (de Raspberry Pi in de zuil) ----------
      Alleen nog in- en uitfaden (doorzichtigheid), dat doet de grafische chip zelf. Geen schuivende tekst,
      geen inzoomende foto, geen knipvlakken of doeken: die moet de processor elk beeldje opnieuw tekenen. */
-  body.licht .scene .in, body.licht .masker > span, body.licht .band { transform: none !important; transition: opacity .6s ease !important; }
-  body.licht .masker > span { opacity: 0; }
-  body.licht .scene.go .masker > span { opacity: 1; }
+  /* Op de Pi tekent de browser alles met de processor (geen grafische chip), dus: per wissel één korte fade van het
+     hele scherm, en daartussen staat het beeld helemaal stil (ook de voortgangsbalk onderin beweegt niet). */
+  body.licht .scene .in, body.licht .masker > span, body.licht .band { transform: none !important; opacity: 1 !important; transition: none !important; }
   body.licht .foto { transform: none !important; transition: none !important; will-change: auto; }
-  body.licht .band { opacity: 0; transition-delay: var(--d, 0s) !important; }
-  body.licht .scene.go .band { opacity: 1; }
-  body.licht mark.hl { transition: color .3s ease var(--hd, 1s); background-size: 100% .9em; background-color: transparent; }
-  body.licht .scene:not(.go) mark.hl { background-image: none; }
-  body.licht mark.hl::after { transition: none; transform: scale(1); }
-  body.licht .splash .logo { animation: none !important; transform: none; clip-path: none; opacity: 0; transition: opacity .6s ease; }
-  body.licht .splash.go .logo { opacity: 1; }
+  body.licht mark.hl { transition: none !important; background-size: 100% .9em; color: var(--hl-inkt); }
+  body.licht mark.hl::after { transition: none !important; transform: scale(1); }
+  body.licht .splash .logo { animation: none !important; transform: none; clip-path: none; opacity: 1; }
   body.licht .doek { display: none; }
+  body.licht .fx-vervaag { transition-duration: .5s; }
+  body.licht .voet div.nu s::after { animation: none; transform: scaleX(1); }
 
   /* Een andere pagina op de zuil (zuil.json: "zuil": { "adres": ... }); de speler blijft erachter draaien en luisteren */
   #extern { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 20; background: #fff; }
@@ -208,7 +206,8 @@
   if (rot === '90' || rot === '270') document.body.classList.add('rot' + rot);
   if (params.has('debug')) document.body.classList.add('debug');
   // Licht: vanzelf op een Raspberry Pi (Linux op ARM, geen Android); ?licht=1 of ?licht=0 om het te forceren
-  const OP_PI = /Linux (armv|aarch64|arm)/i.test(navigator.userAgent) && !/Android/i.test(navigator.userAgent);
+  // De Pi-browser doet zich soms voor als een gewone pc; navigator.platform zegt dan nog wel "Linux armv7l"
+  const OP_PI = /Linux (armv|aarch64|arm)/i.test(navigator.userAgent + ' ' + navigator.platform) && !/Android/i.test(navigator.userAgent);
   let LICHT = params.has('licht') ? params.get('licht') !== '0' : OP_PI;
   document.body.classList.toggle('licht', LICHT);
 
