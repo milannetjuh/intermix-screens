@@ -181,6 +181,10 @@
   /* Een andere pagina op de zuil (zuil.json: "zuil": { "adres": ... }); de speler blijft erachter draaien en luisteren */
   #extern { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 20; background: #fff; }
 
+  /* Info over de speler zelf (zuil.json: "zuil": { "info": true }): om de Pi te meten */
+  #info { position: fixed; left: 24px; top: 24px; z-index: 30; max-width: calc(100vw - 48px); font: 22px/1.45 ui-monospace, Consolas, monospace; color: #fff;
+          background: rgba(0,0,0,.78); padding: 16px 20px; border-radius: 10px; white-space: pre-wrap; pointer-events: none; }
+
   #debug { position: absolute; left: 8px; bottom: 8px; z-index: 10; font: 12px/1.4 ui-monospace, Consolas, monospace; color: #fff; background: rgba(0,0,0,.6);
            padding: 4px 8px; border-radius: 4px; display: none; white-space: pre; }
   body.debug #debug { display: block; }
@@ -240,6 +244,35 @@
   // herstart: een getal; verander je het, dan laadt de zuil de pagina opnieuw (binnen 5 minuten)
   // adres: een andere webpagina over het hele scherm tonen ("" = gewoon de speler)
   // Een instelling in het adres van de pagina (?licht=, ?rotate=) gaat altijd voor.
+  // Info: browser, scherm, beeldjes per seconde (gemeten), grafische chip. Om te zien waar de Pi op vastloopt.
+  let infoTimer = null;
+  function showInfo(on) {
+    let box = document.getElementById('info');
+    if (!on) { if (box) box.remove(); clearInterval(infoTimer); infoTimer = null; return; }
+    if (box) return;
+    box = document.createElement('div'); box.id = 'info'; document.body.append(box);
+    let gpu = 'onbekend';
+    try { const c = document.createElement('canvas').getContext('webgl'); const x = c && c.getExtension('WEBGL_debug_renderer_info'); gpu = c ? (x ? c.getParameter(x.UNMASKED_RENDERER_WEBGL) : c.getParameter(c.RENDERER)) : 'geen WebGL'; } catch (e) {}
+    const chrome = (navigator.userAgent.match(/Chrom(e|ium)\/([\d.]+)/) || [])[2] || '?';
+    let frames = 0, worst = 0, last = performance.now(), fps = [];
+    const tick = t => { frames++; worst = Math.max(worst, t - last); last = t; if (document.getElementById('info')) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+    const draw = () => {
+      fps.push(frames); if (fps.length > 10) fps.shift();
+      const avg = fps.reduce((a, b) => a + b, 0) / fps.length;
+      box.textContent = 'Zuil-info (uit: "info": false in zuil.json)\n' +
+        'Browser: Chromium ' + chrome + '\n' +
+        'Venster: ' + innerWidth + ' x ' + innerHeight + '  scherm: ' + screen.width + ' x ' + screen.height + '  pixelratio: ' + devicePixelRatio + '\n' +
+        'Licht: ' + (LICHT ? 'aan' : 'uit') + '  draaien: ' + (document.body.classList.contains('rot90') ? 90 : document.body.classList.contains('rot270') ? 270 : 0) + '\n' +
+        'Beeldjes/s: nu ' + frames + ', gem. ' + avg.toFixed(1) + '  traagste: ' + Math.round(worst) + ' ms\n' +
+        'Grafisch: ' + gpu + '\n' +
+        'Processors: ' + (navigator.hardwareConcurrency || '?') + '  geheugen: ' + (navigator.deviceMemory ? navigator.deviceMemory + ' GB' : '?') + '\n' +
+        'Systeem: ' + navigator.platform;
+      frames = 0; worst = 0;
+    };
+    infoTimer = setInterval(draw, 1000); draw();
+  }
+
   let restartMark = null;
   function applySettings(z) {
     if (!params.has('licht')) {
@@ -254,6 +287,7 @@
     const mark = z.herstart == null ? '' : String(z.herstart);
     if (restartMark === null) restartMark = mark;
     else if (mark !== restartMark) { log('herstart gevraagd'); setTimeout(() => location.reload(), 500); return; }
+    showInfo(z.info === true || params.has('info'));
     let url = typeof z.adres === 'string' ? z.adres.trim() : '';
     if (url && !/^[a-z]+:\/\//i.test(url)) url = 'https://' + url;
     if (url && !/^https?:\/\/[^\s]+$/i.test(url)) url = '';

@@ -3,7 +3,8 @@
     "licht": "auto",
     "draaien": 0,
     "herstart": 1,
-    "adres": ""
+    "adres": "",
+    "info": true
   },
   "opening": {
     "aan": true,
