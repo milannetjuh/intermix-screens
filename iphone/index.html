@@ -162,6 +162,22 @@
     .fx-veeg, .fx-lamellen { visibility: visible; }
   }
 
+  /* ---------- Licht: voor een trage speler (de Raspberry Pi in de zuil) ----------
+     Alleen nog in- en uitfaden (doorzichtigheid), dat doet de grafische chip zelf. Geen schuivende tekst,
+     geen inzoomende foto, geen knipvlakken of doeken: die moet de processor elk beeldje opnieuw tekenen. */
+  body.licht .scene .in, body.licht .masker > span, body.licht .band { transform: none !important; transition: opacity .6s ease !important; }
+  body.licht .masker > span { opacity: 0; }
+  body.licht .scene.go .masker > span { opacity: 1; }
+  body.licht .foto { transform: none !important; transition: none !important; will-change: auto; }
+  body.licht .band { opacity: 0; transition-delay: var(--d, 0s) !important; }
+  body.licht .scene.go .band { opacity: 1; }
+  body.licht mark.hl { transition: color .3s ease var(--hd, 1s); background-size: 100% .9em; background-color: transparent; }
+  body.licht .scene:not(.go) mark.hl { background-image: none; }
+  body.licht mark.hl::after { transition: none; transform: scale(1); }
+  body.licht .splash .logo { animation: none !important; transform: none; clip-path: none; opacity: 0; transition: opacity .6s ease; }
+  body.licht .splash.go .logo { opacity: 1; }
+  body.licht .doek { display: none; }
+
   #debug { position: absolute; left: 8px; bottom: 8px; z-index: 10; font: 12px/1.4 ui-monospace, Consolas, monospace; color: #fff; background: rgba(0,0,0,.6);
            padding: 4px 8px; border-radius: 4px; display: none; white-space: pre; }
   body.debug #debug { display: block; }
@@ -184,6 +200,9 @@
   const rot = params.get('rotate');
   if (rot === '90' || rot === '270') document.body.classList.add('rot' + rot);
   if (params.has('debug')) document.body.classList.add('debug');
+  // Licht: vanzelf op een Raspberry Pi (Linux op ARM, geen Android); ?licht=1 of ?licht=0 om het te forceren
+  const LICHT = params.has('licht') ? params.get('licht') !== '0' : /Linux (armv|aarch64|arm)/i.test(navigator.userAgent) && !/Android/i.test(navigator.userAgent);
+  if (LICHT) document.body.classList.add('licht');
 
   const stage = document.getElementById('stage');
   const canvas = document.getElementById('canvas');
@@ -254,7 +273,7 @@
   const DOEK = { veeg: 2, lamellen: 6 };   // overgangen met een doek ervoor: hoeveel banen of latten
   function show(scene, fx) {
     fx = fx || {};
-    const type = fx.type || 'vervaag', old = current; current = scene;
+    const type = LICHT ? 'vervaag' : fx.type || 'vervaag', old = current; current = scene;
     scene.classList.add('fx-' + type);
     if (fx.vars) zet(scene, fx.vars);
     canvas.append(scene);
