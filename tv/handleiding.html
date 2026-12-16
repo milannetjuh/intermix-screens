@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handleiding · Intermix TV</title>
+<style>
+  :root { --petrol: #06272E; --navy: #265566; --blauw: #00AEC7; --oranje: #FE931F; --bg: #F6F6F6; --text: #1d2b2e; --muted: #5b6b6e; --line: rgba(6,39,46,.1); }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+  body { margin: 0; font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: var(--text); background: var(--bg); }
+  header { background: var(--petrol); color: #fff; padding: 40px 24px 36px; }
+  header .in, main, nav .in { max-width: 980px; margin: 0 auto; }
+  header img { height: 26px; display: block; margin-bottom: 28px; }
+  h1 { font-size: 34px; line-height: 1.15; margin: 0 0 10px; font-weight: 700; letter-spacing: -.01em; }
+  header p { margin: 0; color: rgba(255,255,255,.78); max-width: 620px; }
+  nav { background: #fff; border-bottom: 1px solid var(--line); padding: 14px 24px; position: sticky; top: 0; z-index: 2; }
+  nav .in { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; }
+  nav a { color: var(--navy); text-decoration: none; white-space: nowrap; }
+  nav a:hover { color: var(--blauw); text-decoration: underline; }
+  main { padding: 8px 24px 80px; }
+  section { padding-top: 40px; }
+  h2 { font-size: 22px; margin: 0 0 6px; color: var(--petrol); display: flex; align-items: baseline; gap: 12px; }
+  h2 .nr { font-size: 14px; font-weight: 700; color: var(--blauw); font-variant-numeric: tabular-nums; }
+  h3 { font-size: 16px; margin: 22px 0 4px; color: var(--petrol); }
+  p { margin: 8px 0; max-width: 72ch; }
+  figure { margin: 18px 0 8px; }
+  figure img { width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid var(--line); background: #fff; box-shadow: 0 1px 2px rgba(6,39,46,.06); }
+  ol.uitleg { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; max-width: 76ch; }
+  ol.uitleg li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: start; }
+  ol.uitleg li::before { content: attr(data-n); width: 26px; height: 26px; border-radius: 50%; background: var(--oranje); color: var(--petrol); font-weight: 700; font-size: 14px; display: grid; place-items: center; margin-top: 1px; }
+  .tip { background: #fff; border-left: 3px solid var(--blauw); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 14px 0; max-width: 76ch; }
+  .tip b { color: var(--petrol); }
+  kbd { font: 600 12px/1 "Segoe UI", sans-serif; border: 1px solid #c9d1d3; border-bottom-width: 2px; border-radius: 5px; padding: 3px 6px; background: #fff; color: var(--petrol); }
+  .knop { font-weight: 600; color: var(--petrol); white-space: nowrap; }
+  header .knop { color: #fff; }
+  dl { max-width: 76ch; margin: 10px 0; }
+  dt { font-weight: 600; color: var(--petrol); margin-top: 14px; }
+  dd { margin: 2px 0 0; }
+  footer { max-width: 980px; margin: 0 auto; padding: 0 24px 40px; color: var(--muted); font-size: 13px; }
+  @media print { nav { display: none; } section { break-inside: avoid; } header { background: #fff; color: var(--petrol); } header p { color: var(--muted); } }
+</style>
+</head>
+<body>
+<header><div class="in">
+  <img src="logo-wit.png" alt="Intermix">
+  <h1>Handleiding Intermix TV</h1>
+  <p>Zo maak je dia's voor de tv's op kantoor, zet je ze in mappen en zet je ze op de tv. Alles wat je verandert, zie je meteen in het voorbeeld; pas met <span class="knop">Op de tv zetten</span> komt het op de tv.</p>
+</div></header>
+
+<nav aria-label="Inhoud"><div class="in">
+  <a href="#overzicht">De editor</a><a href="#tv">Welke tv</a><a href="#nieuw">Nieuwe dia</a><a href="#bewerken">Dia bewerken</a>
+  <a href="#wanneer">Wanneer en waar</a><a href="#mappen">Mappen</a><a href="#terug">Terug</a><a href="#webpagina">Webpagina</a>
+  <a href="#optv">Op de tv zetten</a><a href="#problemen">Als iets niet lukt</a>
+</div></nav>
+
+<main>
+<section id="overzicht">
+  <h2><span class="nr">01</span>De editor in één oogopslag</h2>
+  <p>Open de editor via het Intermix TV-icoon rechtsonder bij de klok (rechtsklik, <span class="knop">Dia's bewerken</span>).</p>
+  <figure><img src="handleiding-01-overzicht.png" alt="De editor: links de afspeellijst, in het midden het voorbeeld, rechts de instellingen van de gekozen dia" loading="lazy" width="1440" height="900"></figure>
+  <ol class="uitleg">
+    <li data-n="1"><span><b>Afspeellijst.</b> Alle dia's, verdeeld over mappen. De tv speelt ze van boven naar beneden. Slepen verandert de volgorde; een blauw bolletje betekent dat de dia nu op de tv komt.</span></li>
+    <li data-n="2"><span><b>Voorbeeld.</b> Zo staat de gekozen dia op de tv, met de echte animatie. <span class="knop">Alles afspelen</span> speelt de hele ronde; de balk eronder is de ronde, elk blokje een dia.</span></li>
+    <li data-n="3"><span><b>Instellingen</b> van wat je hebt gekozen: een dia, een map of het scherm.</span></li>
+    <li data-n="4"><span><b>Op de tv zetten.</b> Pas als je hierop klikt, komen je wijzigingen op de tv (binnen een minuut).</span></li>
+  </ol>
+</section>
+
+<section id="tv">
+  <h2><span class="nr">02</span>Kiezen voor welke tv je werkt</h2>
+  <figure><img src="handleiding-02-tv-kiezen.png" alt="De bovenbalk met de keuze Dia's voor, de knoppen Tv's, Geschiedenis en Handleiding" loading="lazy" width="1440" height="300"></figure>
+  <ol class="uitleg">
+    <li data-n="1"><span><b>Dia's voor.</b> <i>Alle tv's</i> zijn de dia's voor elke tv die geen eigen dia's heeft. Kies je een tv (bijvoorbeeld IM-JACHTZAAL), dan bewerk je de eigen dia's van alleen die tv. Heeft een tv nog geen eigen dia's, dan speelt hij die van alle tv's.</span></li>
+    <li data-n="2"><span><b>Tv's.</b> Hoe de tv's ervoor staan: speelt hij af, welke dia staat er nu en een klein beeld van het scherm.</span></li>
+    <li data-n="3"><span><b>Geschiedenis.</b> Elke keer dat iemand iets op de tv zet, wordt een kopie bewaard. Hier zet je een eerdere versie terug.</span></li>
+    <li data-n="4"><span><b>Handleiding.</b> Deze pagina.</span></li>
+  </ol>
+</section>
+
+<section id="nieuw">
+  <h2><span class="nr">03</span>Een nieuwe dia maken</h2>
+  <p>Klik linksonder op <span class="knop">Nieuwe dia</span>. Kies een soort dia; de nieuwe dia komt achter de dia die je gekozen had, of achteraan in de map.</p>
+  <figure><img src="handleiding-03-nieuwe-dia.png" alt="Het venster Wat voor dia wil je maken, met alle soorten dia's" loading="lazy" width="1440" height="900"></figure>
+  <ol class="uitleg">
+    <li data-n="1"><span><b>In de map:</b> kies eerst in welke map de dia komt.</span></li>
+    <li data-n="2"><span><b>Soort dia.</b> Bij <i>Zelf invullen</i> typ je de tekst. <i>Vult zichzelf</i> (klok, weer, agenda, nieuws) hoeft niets. <i>Foto's en presentaties</i> gebruiken bestanden uit de map.</span></li>
+  </ol>
+</section>
+
+<section id="bewerken">
+  <h2><span class="nr">04</span>Een dia bewerken</h2>
+  <p>Klik een dia in de afspeellijst aan. Rechts staan de instellingen, verdeeld over vier tabbladen.</p>
+  <figure><img src="handleiding-04-dia-bewerken.png" alt="Een tekstdia gekozen: rechts de tabbladen Inhoud, Ontwerp, Stijl en Wanneer en waar" loading="lazy" width="1440" height="900"></figure>
+  <ol class="uitleg">
+    <li data-n="1"><span><b>Tabbladen.</b> <i>Inhoud</i>: de tekst. <i>Ontwerp</i>: dingen op de dia verslepen en aanpassen. <i>Stijl</i>: merk, kleuren en achtergrond. <i>Wanneer en waar</i>: zie hieronder.</span></li>
+    <li data-n="2"><span><b>Velden.</b> Het getal rechtsboven een veld is hoeveel tekens je nog hebt; dan past het altijd op het scherm.</span></li>
+    <li data-n="3"><span><b>Opnieuw afspelen</b> laat de animatie nog eens zien.</span></li>
+  </ol>
+  <p class="tip"><b>Iets fout gedaan?</b> <kbd>Ctrl</kbd> + <kbd>Z</kbd> maakt ongedaan, <kbd>Ctrl</kbd> + <kbd>Y</kbd> doet het opnieuw. Onderaan staan <span class="knop">Dupliceren</span> en <span class="knop">Verwijderen</span>.</p>
+</section>
+
+<section id="wanneer">
+  <h2><span class="nr">05</span>Wanneer en waar een dia komt</h2>
+  <figure><img src="handleiding-05-wanneer-en-waar.png" alt="Het tabblad Wanneer en waar: altijd of in een periode, op alle tv's of alleen gekozen tv's" loading="lazy" width="1440" height="900"></figure>
+  <ol class="uitleg">
+    <li data-n="1"><span>Open het tabblad <b>Wanneer en waar</b>.</span></li>
+    <li data-n="2"><span>Kies of de dia <i>altijd</i> komt of alleen <i>in een bepaalde periode</i> (bijvoorbeeld een vacature tot een datum), en op <i>alle tv's</i> of alleen op de tv's die je kiest. Met <span class="knop">Dia tijdelijk uitzetten</span> blijft de dia bewaard, maar komt hij niet op de tv.</span></li>
+  </ol>
+</section>
+
+<section id="mappen">
+  <h2><span class="nr">06</span>Mappen</h2>
+  <p>Mappen houden de afspeellijst overzichtelijk: bijvoorbeeld een map per merk. Een map heeft eigen instellingen (merk, kleuren, op welke tv's) die de dia's erin overnemen.</p>
+  <figure><img src="handleiding-06-mappen.png" alt="De afspeellijst met een ingeklapte map, de knop om alle mappen in te klappen en de knop Nieuwe map" loading="lazy" width="1440" height="900"></figure>
+  <ol class="uitleg">
+    <li data-n="1"><span><b>Inklappen.</b> Klik op het pijltje voor de mapnaam om de map dicht te klappen; nog eens klikken klapt hem open. Dichte mappen blijven dicht, ook als je de editor later weer opent. De tv merkt hier niets van: een dichte map speelt gewoon.</span></li>
+    <li data-n="2"><span><b>Alles in- of uitklappen</b> in één keer. (Of houd <kbd>Alt</kbd> ingedrukt en klik op een pijltje.)</span></li>
+    <li data-n="3"><span><b>Nieuwe map</b> maken.</span></li>
+    <li data-n="4"><span><b>Klik op de mapnaam</b> voor de instellingen van de hele map. Met de pijltjes rechts (als je eroverheen gaat) verschuif je de map omhoog of omlaag.</span></li>
+  </ol>
+  <p class="tip"><b>Op volgorde of door elkaar.</b> Bovenin de afspeellijst kies je of de tv de mappen na elkaar speelt of elke ronde in een andere volgorde. Binnen een map blijft de volgorde altijd zoals in de lijst.</p>
+</section>
+
+<section id="terug">
+  <h2><span class="nr">07</span>Terug naar waar je was</h2>
+  <figure><img src="handleiding-07-terug.png" alt="De instellingen van een map, met bovenin de knop Terug naar de dia die je eerder bekeek" loading="lazy" width="1440" height="900"></figure>
+  <ol class="uitleg">
+    <li data-n="1"><span><b>Terug.</b> Heb je een map of het scherm geopend, of een andere dia gekozen? Bovenin staat waar je vandaan kwam. Eén klik en je bent terug. Dat kan meerdere stappen terug. Sneller: <kbd>Alt</kbd> + <kbd>←</kbd>, of de terugknop op je muis.</span></li>
+    <li data-n="2"><span>Hier zie je wat je net had geopend, in dit voorbeeld de instellingen van de map Pimmix.</span></li>
+  </ol>
+</section>
+
+<section id="webpagina">
+  <h2><span class="nr">08</span>Een webpagina op de tv</h2>
+  <p>Kies bij <span class="knop">Nieuwe dia</span> voor <b>Webpagina</b>. In de editor zie je alleen een voorbeeldkaart; op de tv komt de echte pagina over het hele scherm.</p>
+  <figure><img src="handleiding-08-webpagina.png" alt="Een webpaginadia: velden Webadres, Weergave en Automatisch naar beneden scrollen" loading="lazy" width="1440" height="900"></figure>
+  <ol class="uitleg">
+    <li data-n="1"><span><b>Webadres</b>, bijvoorbeeld <i>https://www.intermix.nl</i>.</span></li>
+    <li data-n="2"><span><b>Weergave.</b> <i>Live en vloeiend</i> is voor gewone pagina's, ook met video. Moet je inloggen of cookies accepteren (zoals bij Power BI), kies dan <i>Met bewaarde inlog en cookies</i>. Inloggen doe je één keer op die tv: Instellingen, onderaan <span class="knop">Webpagina's voorbereiden</span>.</span></li>
+    <li data-n="3"><span><b>Automatisch scrollen.</b> De pagina schuift rustig naar beneden en weer terug. Zet de dia dan lang genoeg voor de hele pagina.</span></li>
+  </ol>
+</section>
+
+<section id="optv">
+  <h2><span class="nr">09</span>Op de tv zetten</h2>
+  <figure><img src="handleiding-09-op-de-tv-zetten.png" alt="De bovenbalk met Nog niet op de tv en de knop Op de tv zetten" loading="lazy" width="1440" height="300"></figure>
+  <ol class="uitleg">
+    <li data-n="1"><span>Staat hier <b>Nog niet op de tv</b>, dan heb je wijzigingen die de tv nog niet heeft.</span></li>
+    <li data-n="2"><span>Klik op <b>Op de tv zetten</b>. Binnen een minuut staat het op de tv('s).</span></li>
+  </ol>
+  <p class="tip"><b>Iemand anders was je voor?</b> Heeft een collega intussen ook iets op de tv gezet, dan vraagt de editor wat je wilt: hun versie laden of die van jou op de tv zetten. Niets gaat ongemerkt verloren; via <span class="knop">Geschiedenis</span> haal je elke eerdere versie terug.</p>
+</section>
+
+<section id="problemen">
+  <h2><span class="nr">10</span>Als iets niet lukt</h2>
+  <dl>
+    <dt>"Op de tv zetten mislukt: de map op de NAS gaf een fout"</dt>
+    <dd>De NAS hield het bestand heel even vast. Er is niets kwijt: je wijzigingen staan nog in de editor. Klik na een paar seconden opnieuw op <span class="knop">Op de tv zetten</span>.</dd>
+    <dt>"Op de tv zetten mislukt: geen antwoord van Intermix TV op deze pc"</dt>
+    <dd>Het programma op deze pc reageerde niet. Probeer het opnieuw. Blijft het, sluit dan de editor en open hem opnieuw via het Intermix TV-icoon (je niet-opgeslagen wijzigingen zijn dan wel weg).</dd>
+    <dt>De dia staat er niet op</dt>
+    <dd>Kijk bij <i>Wanneer en waar</i>: is de periode voorbij, staat hij op een andere tv of staat hij uit? Een grijs bolletje in de afspeellijst betekent dat de dia nu niet in beeld komt. Kijk ook of de map aan staat.</dd>
+    <dt>Een webpagina blijft leeg op de tv</dt>
+    <dd>Sommige sites moeten inloggen of cookies accepteren. Kies dan <i>Met bewaarde inlog en cookies</i> en log één keer in via Instellingen, <span class="knop">Webpagina's voorbereiden</span> op die tv.</dd>
+  </dl>
+</section>
+</main>
+<footer>Intermix TV</footer>
+</body>
+</html>

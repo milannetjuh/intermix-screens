@@ -63,6 +63,17 @@
   #list li:hover .tools, #list li.sel .tools { opacity: 1; }
   #list li.drop { box-shadow: inset 0 2px 0 var(--blauw); }
   #list li.folder.drop { box-shadow: inset 0 0 0 2px var(--blauw); }
+  #list li.folder .fold { flex: none; width: 22px; height: 22px; margin: -4px -2px -4px -6px; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; color: var(--muted); cursor: pointer; padding: 0; }
+  #list li.folder .fold:hover { background: rgba(6,39,46,.08); color: var(--text); }
+  #list li.folder .fold:focus-visible { outline: 2px solid var(--blauw); outline-offset: 1px; }
+  #list li.folder .fold svg { width: 12px; height: 12px; transition: transform .18s ease; }
+  #list li.folder.closed .fold svg { transform: rotate(-90deg); }
+  #list li.folder.closed { padding-bottom: 10px; border-bottom: 1px solid var(--line, rgba(6,39,46,.08)); border-radius: 0; }
+  .phead .back { display: inline-flex; align-items: center; gap: 6px; margin: -6px 0 8px -8px; padding: 4px 10px 4px 6px; border: 0; border-radius: 8px; background: none; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; max-width: 100%; }
+  .phead .back span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .phead .back:hover { background: var(--bg); color: var(--text); }
+  .phead .back:focus-visible { outline: 2px solid var(--blauw); }
+  .phead .back svg { width: 14px; height: 14px; flex: none; }
   .th { position: relative; width: 56px; height: 32px; border-radius: 5px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(6,39,46,.12); display: block; }
   .th img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .th .b1, .th .b2 { position: absolute; left: 7px; height: 4px; border-radius: 2px; }
@@ -402,6 +413,7 @@
   <span class="sep"></span>
   <button type="button" class="hbtn" id="tvsbtn" title="Hoe de tv's ervoor staan"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Tv's<span class="dot" id="tvsdot"></span></button>
   <button type="button" class="hbtn" id="histbtn" title="Eerdere versies terugzetten"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>Geschiedenis</button>
+  <a id="help" class="hbtn" href="handleiding.html" target="_blank" rel="noopener" title="Uitleg met plaatjes: dia's maken, mappen, op de tv zetten"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17h.01"/></svg>Handleiding</a>
   <a id="old" class="hbtn" href="#" title="De editor zoals hij was, met dezelfde dia's">Oude editor</a>
   <button id="save" class="primary" disabled>Op de tv zetten</button>
 </header>
@@ -409,7 +421,7 @@
 <aside aria-label="Afspeellijst">
   <div class="ahead">
     <div class="arow"><div><h2 class="atitle">Afspeellijst</h2><div class="sum" id="count"></div></div>
-      <button id="newfolder" type="button" class="hbtn icon" title="Nieuwe map" aria-label="Nieuwe map"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-8l-2-3H4a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1Z"/><path d="M12 11v6M9 14h6"/></svg></button></div>
+      <button id="foldall" type="button" class="hbtn icon" title="Alle mappen inklappen" aria-label="Alle mappen inklappen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l5 5 5-5M7 20l5-5 5 5"/></svg></button><button id="newfolder" type="button" class="hbtn icon" title="Nieuwe map" aria-label="Nieuwe map"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-8l-2-3H4a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1Z"/><path d="M12 11v6M9 14h6"/></svg></button></div>
     <div class="order" role="group" aria-label="Volgorde van de mappen"><span>Mappen</span><button type="button" data-volgorde="" title="De mappen na elkaar, zoals in de lijst">op volgorde</button><button type="button" data-volgorde="willekeurig" title="Elke ronde de mappen in een andere volgorde; binnen een map blijft de volgorde">door elkaar</button></div>
     <button id="screenbtn" type="button" class="screenbtn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg><span>Scherm: klok, nieuwsregel en overgang</span></button>
   </div>
@@ -438,7 +450,7 @@
 </main>
 
 <section id="panel" aria-label="Bewerken">
-  <div class="phead"><h2 class="pn" id="pname"></h2><div class="pt" id="ptype"></div></div>
+  <div class="phead"><button type="button" class="back hidden" id="back" title="Terug (Alt + pijl links)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></button><h2 class="pn" id="pname"></h2><div class="pt" id="ptype"></div></div>
   <div class="tabs" role="tablist" id="tabs">
     <button type="button" role="tab" data-tab="inhoud">Inhoud</button>
     <button type="button" role="tab" data-tab="ontwerp">Ontwerp</button>
@@ -572,7 +584,7 @@ async function loadDecks() { try { decks = await (await api('/api/powerpoints'))
 const FOLDER_IDEAS = ['Algemeen', 'Evenementen', 'Verjaardagen', 'Concepten', 'Over Pimmix', 'Vacatures'];
 let selFolder = null;   // id van de gekozen map (als er geen dia gekozen is)
 
-function toast(msg, err) { const t = $('toast'); t.textContent = msg; t.className = 'toast on' + (err ? ' err' : ''); clearTimeout(t._h); t._h = setTimeout(() => t.className = 'toast', 2600); }
+function toast(msg, err) { const t = $('toast'); t.textContent = msg; t.className = 'toast on' + (err ? ' err' : ''); clearTimeout(t._h); t._h = setTimeout(() => t.className = 'toast', err ? 9000 : 2600); }
 function setDirty(d) { dirty = d; if (d) noteChange(); $('save').disabled = !d; if (!otherSaved) { $('state').textContent = d ? 'Nog niet op de tv' : 'Alles staat op de tv'; $('state').className = 'state' + (d ? ' dirty' : ''); } }
 // ---------- Ongedaan maken ----------
 // Vlak voor elke reeks wijzigingen wordt de toestand bewaard (maximaal 60 stappen terug)
@@ -726,7 +738,35 @@ document.querySelectorAll('aside .order button').forEach(b => b.onclick = () => 
   if (b.dataset.volgorde) doc.volgorde = b.dataset.volgorde; else delete doc.volgorde;
   changed(); if (all) preview();
 });
+// ---------- Mappen inklappen ----------
+// Per pc onthouden (en per tv-keuze), alleen voor het overzicht: de tv merkt er niets van
+const foldKey = () => 'ixtv-dicht-' + (TV || 'alle');
+let closedSet = null, openedFor = null;
+function closedIds() { if (!closedSet) { try { closedSet = new Set(JSON.parse(localStorage.getItem(foldKey()) || '[]')); } catch (e) { closedSet = new Set(); } } return closedSet; }
+function isClosed(id) { return closedIds().has(id); }
+function saveFolds() { try { localStorage.setItem(foldKey(), JSON.stringify([...closedIds()])); } catch (e) {} }
+function toggleFold(id, everyFolder) {
+  const set = closedIds(), close = !set.has(id);
+  (everyFolder ? doc.mappen.map(m => m.id) : [id]).forEach(x => close ? set.add(x) : set.delete(x));
+  openedFor = null; saveFolds(); renderList();
+  const b = [...document.querySelectorAll('#list li.folder')][doc.mappen.findIndex(m => m.id === id)];
+  if (b) b.querySelector('.fold').focus();
+}
+// Kies je een dia in een dichte map (tijdlijn, pijltjes, nieuwe dia), dan staat die map open zolang die dia gekozen is (openedFor)
+
+function foldAllButton() {
+  const all = doc.mappen.length > 0 && doc.mappen.every(m => isClosed(m.id)), b = $('foldall');
+  const t = all ? 'Alle mappen uitklappen' : 'Alle mappen inklappen';
+  b.title = t; b.setAttribute('aria-label', t);
+  b.querySelector('path').setAttribute('d', all ? 'M7 9l5-5 5 5M7 15l5 5 5-5' : 'M7 4l5 5 5-5M7 20l5-5 5 5');
+}
+$('foldall').onclick = () => {
+  const set = closedIds(), close = !doc.mappen.every(m => set.has(m.id));
+  doc.mappen.forEach(m => close ? set.add(m.id) : set.delete(m.id)); openedFor = null; saveFolds(); renderList();
+};
+
 function renderList() {
+  foldAllButton();
   $('screenbtn').setAttribute('aria-pressed', selScreen ? 'true' : 'false');
   renderOrder();
   IX.inherit(doc);
@@ -737,8 +777,9 @@ function renderList() {
   doc.mappen.forEach((m, mi) => {
     const items = doc.dias.map((x, i) => ({ x, i })).filter(o => folderOf(o.x) === m.id);
     const li = document.createElement('li');
-    li.className = 'folder' + (selFolder === m.id ? ' sel' : '') + (m.aan === false ? ' off' : '');
-    li.innerHTML = '<i class="fdot"></i><span class="fx"><span class="fn"></span> <span class="fk"></span></span><span class="fmeta"></span>' +
+    const closed = isClosed(m.id) && !(selFolder !== m.id && !selScreen && doc.dias[sel] && folderOf(doc.dias[sel]) === m.id && openedFor === doc.dias[sel]);
+    li.className = 'folder' + (selFolder === m.id ? ' sel' : '') + (m.aan === false ? ' off' : '') + (closed ? ' closed' : '');
+    li.innerHTML = '<button class="fold" type="button" data-fold="1"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><i class="fdot"></i><span class="fx"><span class="fn"></span> <span class="fk"></span></span><span class="fmeta"></span>' +
       '<span class="tools"><button class="icon" type="button" title="Map omhoog" aria-label="Map omhoog" data-mv="-1">↑</button><button class="icon" type="button" title="Map omlaag" aria-label="Map omlaag" data-mv="1">↓</button></span>';
     li.querySelector('.fn').textContent = m.naam;
     const extra = [items.length + (items.length === 1 ? ' dia' : ' dia\'s')];
@@ -753,13 +794,19 @@ function renderList() {
     const vis = items.filter(o => IX.visible(o.x) && m.aan !== false);
     li.querySelector('.fmeta').textContent = items.length + (items.length === 1 ? ' dia' : ' dia\'s') + ' · ' + mmss(vis.reduce((t, o) => t + secsOf(o.x), 0));
     li.title = 'Map ' + m.naam + ': klik voor de instellingen van de hele map';
+    const fb = li.querySelector('.fold');
+    fb.setAttribute('aria-expanded', closed ? 'false' : 'true');
+    fb.setAttribute('aria-label', (closed ? 'Map ' + m.naam + ' uitklappen' : 'Map ' + m.naam + ' inklappen') + ' (Alt-klik: alle mappen)');
+    fb.title = (closed ? 'Uitklappen' : 'Inklappen') + ' · Alt-klik: alle mappen';
     li.onclick = e => {
+      if (e.target.closest('[data-fold]')) { e.stopPropagation(); toggleFold(m.id, e.altKey); return; }
       const mv = e.target.dataset.mv;
       if (mv) { e.stopPropagation(); const j = mi + +mv; if (j < 0 || j >= doc.mappen.length) return; const [x] = doc.mappen.splice(mi, 1); doc.mappen.splice(j, 0, x); setDirty(true); renderList(); return; }
       selectFolder(m.id);
     };
     dropTarget(li, () => moveTo(dragIdx, m.id, null));
     ul.appendChild(li);
+    if (closed) return;
     items.forEach(({ x: s, i }) => {
       const li = document.createElement('li');
       const st = status(s, m);
@@ -871,8 +918,43 @@ function move(i, d) {
   setDirty(true); renderList(); renderPanel();
 }
 function stopPicking() { if (focusTarget) { focusTarget = null; $('stage').classList.remove('picking'); $('tip').innerHTML = TIP_HTML; } }
-function select(i) { if (textEdit) endTextEdit(); if (i !== sel) { dsel = null; lastIssues = []; const ot = document.querySelector('#tabs [data-tab=ontwerp]'); if (ot) ot.textContent = 'Ontwerp'; } sel = i; selFolder = null; selScreen = false; all = false; designPlay = false; stopPicking(); renderList(); renderPanel(); preview(); }
-function selectFolder(id) { if (textEdit) endTextEdit(); dsel = null; designPlay = false; selFolder = id; selScreen = false; all = false; stopPicking(); renderList(); renderPanel(); preview(); }
+// ---------- Terug ----------
+// Wat je eerder bekeek (dia, map of scherm), zodat je met de terugknop of Alt + pijl links terug kunt
+let navBack = [], navGoingBack = false;
+function viewNow() { return selScreen ? { k: 'scherm' } : selFolder ? { k: 'map', id: selFolder } : doc.dias[sel] ? { k: 'dia', s: doc.dias[sel], tab } : null; }
+function sameView(a, b) { return !!a && !!b && a.k === b.k && a.id === b.id && a.s === b.s; }
+function viewOk(v) { return v && (v.k === 'scherm' || (v.k === 'map' && folder(v.id)) || (v.k === 'dia' && doc.dias.indexOf(v.s) >= 0)); }
+function remember(next) {
+  if (navGoingBack) return;
+  const v = viewNow(); if (!v || sameView(v, next)) return;
+  if (!sameView(navBack[navBack.length - 1], v)) navBack.push(v);
+  if (navBack.length > 50) navBack.shift();
+}
+function viewName(v) { return v.k === 'scherm' ? 'Scherm' : v.k === 'map' ? 'Map ' + folder(v.id).naam : title(v.s); }
+function renderBack() {
+  while (navBack.length && (!viewOk(navBack[navBack.length - 1]) || sameView(navBack[navBack.length - 1], viewNow()))) navBack.pop();
+  const b = $('back'), v = navBack[navBack.length - 1];
+  b.classList.toggle('hidden', !v);
+  if (v) { b.querySelector('span').textContent = 'Terug naar ' + viewName(v); b.setAttribute('aria-label', 'Terug naar ' + viewName(v)); }
+}
+function goBack() {
+  renderBack(); const v = navBack.pop(); if (!v) return;
+  navGoingBack = true;
+  try {
+    if (v.k === 'scherm') selectScreen();
+    else if (v.k === 'map') selectFolder(v.id);
+    else { if (v.tab) tab = v.tab; select(doc.dias.indexOf(v.s)); }
+  } finally { navGoingBack = false; }
+  renderBack();
+  const el = document.querySelector('#list li.sel'); if (el) el.scrollIntoView({ block: 'nearest' });
+}
+$('back').onclick = goBack;
+document.addEventListener('keydown', e => { if (e.altKey && e.key === 'ArrowLeft' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); goBack(); } });
+// De terugknop op een muis
+document.addEventListener('mouseup', e => { if (e.button === 3) { e.preventDefault(); goBack(); } });
+
+function select(i) { remember({ k: 'dia', s: doc.dias[i] }); if (textEdit) endTextEdit(); if (i !== sel) { dsel = null; lastIssues = []; const ot = document.querySelector('#tabs [data-tab=ontwerp]'); if (ot) ot.textContent = 'Ontwerp'; } sel = i; selFolder = null; selScreen = false; all = false; designPlay = false; stopPicking(); openedFor = isClosed(folderOf(doc.dias[sel] || {})) ? doc.dias[sel] : null; renderList(); renderPanel(); preview(); }
+function selectFolder(id) { remember({ k: 'map', id }); if (textEdit) endTextEdit(); dsel = null; designPlay = false; selFolder = id; selScreen = false; all = false; stopPicking(); renderList(); renderPanel(); preview(); }
 // Vorige/volgende in de volgorde van de afspeellijst
 function order() { const out = []; doc.mappen.forEach(m => doc.dias.forEach((x, i) => { if (folderOf(x) === m.id) out.push(i); })); return out; }
 function step(d) {
@@ -992,7 +1074,7 @@ function renderHead() {
   $('ptype').textContent = s ? IX.types[s.type] + (fm ? ' · map ' + fm.naam : '') + ' · ' + secsOf(s) + ' seconden' : ''; $('pname').textContent = s ? title(s) : 'Geen dia gekozen';
 }
 function renderPanel() {
-  renderHead();
+  renderHead(); renderBack();
   const showTabs = !selFolder && !selScreen && !!doc.dias[sel];
   $('tabs').classList.toggle('hidden', !showTabs);
   document.querySelectorAll('#tabs button').forEach(b => { const on = b.dataset.tab === tab; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; b.setAttribute('aria-controls', 'form'); });
@@ -1527,7 +1609,7 @@ function renderScreenForm(f) {
     hint(g2, 'De dia\'s schuiven iets omhoog, zodat de nieuwsregel niets afdekt.');
   }
 }
-function selectScreen() { if (textEdit) endTextEdit(); dsel = null; designPlay = false; selScreen = true; selFolder = null; all = false; setFocusMode(null); renderList(); renderPanel(); preview(); }
+function selectScreen() { remember({ k: 'scherm' }); if (textEdit) endTextEdit(); dsel = null; designPlay = false; selScreen = true; selFolder = null; all = false; setFocusMode(null); renderList(); renderPanel(); preview(); }
 $('screenbtn').onclick = selectScreen;
 
 // Wanneer en waar: periode, tv's, map, aan/uit
@@ -1642,7 +1724,7 @@ function upload(done, kinds) {
       await loadFiles();
       toast('Geüpload: ' + j.naam);
       done(j.naam);
-    } catch (e) { toast('Uploaden mislukt: ' + e.message, true); }
+    } catch (e) { toast('Uploaden mislukt: ' + errText(e), true); }
   };
   inp.click();
 }
@@ -2566,6 +2648,10 @@ function addSlide(t, fid) {
 }
 
 // ---------- Opslaan ----------
+// "Failed to fetch" zegt niemand iets: de verbinding met het programma op deze pc viel weg
+const errText = e => e instanceof TypeError || /failed to fetch|networkerror|load failed/i.test(e && e.message || '')
+  ? 'geen antwoord van Intermix TV op deze pc. Er is niets kwijt: probeer het over een paar seconden nog eens. Blijft het, sluit dan de editor en open hem opnieuw via het Intermix TV-icoon.'
+  : (e && e.message) || 'onbekende fout';
 function clean(o) { const c = Object.assign({}, o); delete c._periode; delete c._kies; return c; }
 async function save(force) {
   try {
@@ -2576,7 +2662,7 @@ async function save(force) {
     ver = await r.json(); otherSaved = false; savedSnap = snap();
     setDirty(false); toast(TV ? 'Binnen een minuut op ' + TV + '.' : 'Binnen een minuut op de tv\'s.');
     loadTvs();
-  } catch (e) { toast('Op de tv zetten mislukt: ' + e.message, true); }
+  } catch (e) { toast('Op de tv zetten mislukt: ' + errText(e), true); }
 }
 
 // ---------- Samen bewerken ----------
@@ -2643,7 +2729,7 @@ async function openHistory() {
           sel = 0; selFolder = null; setDirty(true); $('history').classList.add('hidden');
           renderList(); renderPanel(); preview();
           toast('De versie van ' + whenText(h.tijd) + ' staat klaar. Klik Op de tv zetten om hem terug te zetten.');
-        } catch (e) { toast('Terugzetten mislukt: ' + e.message, true); }
+        } catch (e) { toast('Terugzetten mislukt: ' + errText(e), true); }
       };
       li.append(b);
     }
@@ -2753,7 +2839,7 @@ function renderTvs() {
 async function loadTvs() { try { tvs = await (await api('/api/tvs')).json(); } catch (e) { tvs = []; } renderTvs(); }
 $('tv').addEventListener('change', async () => {
   if (dirty && !confirm('Je wijzigingen staan nog niet op de tv. Toch wisselen?')) { $('tv').value = TV; return; }
-  TV = $('tv').value; setDirty(false); sel = 0; selFolder = null;
+  TV = $('tv').value; setDirty(false); sel = 0; selFolder = null; closedSet = null; openedFor = null; navBack = [];
   await loadDoc(); renderTvs();
 });
 
@@ -2773,7 +2859,7 @@ async function loadDoc() {
       delete doc.nieuw;
       if (doc.dias.length) setDirty(true);
     }
-  } catch (e) { toast('Kon de dia\'s niet laden: ' + e.message, true); }
+  } catch (e) { toast('Kon de dia\'s niet laden: ' + errText(e), true); }
   resetUndo(); restoring = true; setDirty(dirty); restoring = false;
   renderList(); renderPanel(); preview();
 }

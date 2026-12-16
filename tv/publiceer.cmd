@@ -35,6 +35,7 @@ copy /y editor.html "%DOEL%\" >nul
 copy /y editor-oud.html "%DOEL%\" >nul
 copy /y instellingen.html "%DOEL%\" >nul
 copy /y slides.js "%DOEL%\" >nul
+copy /y handleiding.html "%DOEL%\" >nul
 copy /y *.png "%DOEL%\" >nul
 if exist fonts copy /y fonts\*.* "%DOEL%\fonts\" >nul
 rem Installatiebestanden voor nieuwe tv-pc's, met instellingen die naar de bovenliggende map wijzen

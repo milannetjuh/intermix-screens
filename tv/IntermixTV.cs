@@ -342,7 +342,8 @@ static partial class IntermixTV
                 FileInfo a = new FileInfo(f), b = new FileInfo(dst);
                 if (b.Exists && a.Length == b.Length && a.LastWriteTimeUtc == b.LastWriteTimeUtc) continue;
                 string tmp = dst + ".kopie";
-                File.Copy(f, tmp, true);
+                try { File.Copy(f, tmp, true); }
+                catch (IOException) { CopyBytesOrStream(f, tmp); }   // NAS weigert soms ("De parameter is onjuist")
                 if (File.Exists(dst)) File.Delete(dst);
                 File.Move(tmp, dst);
                 File.SetLastWriteTimeUtc(dst, a.LastWriteTimeUtc);

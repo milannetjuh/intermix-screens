@@ -69,7 +69,7 @@ static partial class IntermixTV
             Directory.CreateDirectory(dir);
             try { File.SetAttributes(dir, File.GetAttributes(dir) | FileAttributes.Hidden); } catch { }
             string user = Regex.Replace(Who(), "[^A-Za-z0-9._-]", "-");
-            File.Copy(dias, Path.Combine(dir, now.ToString("yyyyMMdd-HHmmss") + "_" + user + ".json"), true);
+            CopyBytes(dias, Path.Combine(dir, now.ToString("yyyyMMdd-HHmmss") + "_" + user + ".json"));
             foreach (string old in Directory.GetFiles(dir, "*.json").OrderByDescending(f => Path.GetFileName(f), StringComparer.Ordinal).Skip(200))
                 try { File.Delete(old); } catch { }
         }
@@ -85,7 +85,7 @@ static partial class IntermixTV
             if (!File.Exists(dias) || (Directory.Exists(dir) && Directory.GetFiles(dir, "*.json").Length > 0)) return;
             Directory.CreateDirectory(dir);
             try { File.SetAttributes(dir, File.GetAttributes(dir) | FileAttributes.Hidden); } catch { }
-            File.Copy(dias, Path.Combine(dir, File.GetLastWriteTime(dias).ToString("yyyyMMdd-HHmmss") + "_eerder.json"), true);
+            CopyBytes(dias, Path.Combine(dir, File.GetLastWriteTime(dias).ToString("yyyyMMdd-HHmmss") + "_eerder.json"));
         }
         catch { }
     }

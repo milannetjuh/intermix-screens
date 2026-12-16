@@ -118,7 +118,13 @@ static partial class IntermixTV
                 if (path.StartsWith("/api/"))
                 {
                     if (!authed) { Send(s, 403, "text/plain", "Geen toegang"); return; }
-                    Api(s, method, path, qs, len);
+                    try { Api(s, method, path, qs, len); }
+                    catch (Exception ex)
+                    {
+                        // Nooit zomaar ophangen: dan ziet de editor alleen "Failed to fetch"
+                        Log("Editor-server " + method + " " + path + ": " + ex.GetBaseException().Message);
+                        try { Send(s, 500, "text/plain", "De map op de NAS gaf een fout (" + ex.GetBaseException().Message.TrimEnd('.') + "). Probeer het over een paar seconden nog eens."); } catch { }
+                    }
                     return;
                 }
                 if ((path == "/editor.html" || path == "/editor-oud.html" || path == "/instellingen.html") && !authed) { Send(s, 403, "text/plain", "Open dit via het Intermix TV-icoon."); return; }
@@ -206,10 +212,10 @@ static partial class IntermixTV
             if (!string.IsNullOrEmpty(seen) && force != "1" && seen != SlidesVersion(dias)) { Send(s, 409, "application/json", VersionJson(src, dias)); return; }
             KeepFirstVersion(src, dias);
             string tmp = dias + ".nieuw";
-            File.WriteAllText(tmp, body, new UTF8Encoding(false));
-            if (File.Exists(dias)) File.Copy(dias, Path.Combine(src, "~dias-vorige.json"), true); // vorige versie bewaren
-            if (File.Exists(dias)) File.Delete(dias);
-            File.Move(tmp, dias);
+            Retry(() => File.WriteAllText(tmp, body, new UTF8Encoding(false)));
+            // vorige versie bewaren; lukt dat even niet, dan toch opslaan (de geschiedenis heeft hem ook)
+            if (File.Exists(dias)) { try { CopyBytes(dias, Path.Combine(src, "~dias-vorige.json")); } catch (Exception ex) { Log("Vorige versie bewaren mislukt: " + ex.Message); } }
+            Retry(() => { if (File.Exists(dias)) File.Delete(dias); File.Move(tmp, dias); });
             RecordSave(src, dias);
             Log("Dia's opgeslagen via de editor door " + Who() + (tv.Length > 0 ? " voor " + tv : ""));
             SyncNow = true;
@@ -285,6 +291,26 @@ static partial class IntermixTV
         foreach (char c in name) sb.Append(char.IsLetterOrDigit(c) || c == '.' || c == '-' || c == '_' || c == ' ' ? c : '-');
         string r = sb.ToString().Trim().TrimStart('.', '~');
         return r.Length == 0 ? "bestand" : r;
+    }
+
+    // Kopiëren door te lezen en te schrijven: File.Copy laat de NAS zelf kopiëren, en dat weigert hij soms
+    // met "De parameter is onjuist". Lezen en schrijven werkt dan wel.
+    static void CopyBytesOrStream(string from, string to)
+    {
+        Retry(() => { using (FileStream a = new FileStream(from, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) using (FileStream b = new FileStream(to, FileMode.Create, FileAccess.Write)) a.CopyTo(b, 1 << 20); });
+    }
+
+    static void CopyBytes(string from, string to) { Retry(() => File.WriteAllBytes(to, File.ReadAllBytes(from))); }
+
+    // De NAS kan een bestand heel even vasthouden (bijv. als een tv het net kopieert): een paar keer opnieuw proberen
+    static void Retry(Action a)
+    {
+        for (int i = 0; ; i++)
+        {
+            try { a(); return; }
+            catch (IOException) { if (i >= 4) throw; Thread.Sleep(250 * (i + 1)); }
+            catch (UnauthorizedAccessException) { if (i >= 4) throw; Thread.Sleep(250 * (i + 1)); }
+        }
     }
 
     static byte[] ReadBody(Stream s, long len, long max)

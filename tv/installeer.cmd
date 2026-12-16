@@ -40,6 +40,7 @@ copy /y slides.js "%DOEL%\" >nul
 copy /y editor.html "%DOEL%\" >nul
 copy /y editor-oud.html "%DOEL%\" >nul
 copy /y instellingen.html "%DOEL%\" >nul
+if exist handleiding.html copy /y handleiding.html "%DOEL%\" >nul
 copy /y *.png "%DOEL%\" >nul
 if exist IntermixTV.ico copy /y IntermixTV.ico "%DOEL%\" >nul
 if exist fonts (if not exist "%DOEL%\fonts" mkdir "%DOEL%\fonts") & copy /y fonts\*.* "%DOEL%\fonts\" >nul
