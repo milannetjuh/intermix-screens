@@ -817,7 +817,7 @@ function renderList() {
       mid.innerHTML = '<div class="t"></div><div class="st"><i></i><span></span></div>';
       mid.querySelector('.t').textContent = title(s);
       mid.querySelector('.st i').className = st.c;
-      mid.querySelector('.st span').textContent = st.t + ' · ' + secsOf(s) + ' s';
+      mid.querySelector('.st span').textContent = st.t + ' · ' + (s.blijven ? 'blijft staan' : secsOf(s) + ' s');
       li.title = IX.types[s.type] + ': ' + title(s);
       li.append(mid);
       const tools = document.createElement('span'); tools.className = 'tools';
@@ -879,7 +879,7 @@ function renderTimeline() {
   // Kop boven het scherm
   const fm = s && folder(folderOf(s));
   $('mtitle').textContent = selScreen ? 'Scherm' : selFolder ? 'Map ' + ((folder(selFolder) || {}).naam || '') : s ? title(s) : '';
-  $('mwhere').textContent = selScreen ? (TV || 'Alle tv\'s') : selFolder || !s ? '' : (fm ? fm.naam + ' · ' : '') + secsOf(s) + ' seconden';
+  $('mwhere').textContent = selScreen ? (TV || 'Alle tv\'s') : selFolder || !s ? '' : (fm ? fm.naam + ' · ' : '') + (s.blijven ? 'blijft staan' : secsOf(s) + ' seconden');
   const o = order(); $('pos').textContent = !selFolder && !selScreen && s ? (o.indexOf(sel) + 1) + ' / ' + o.length : '';
 }
 function dropTarget(li, onDrop) {
@@ -1071,7 +1071,7 @@ function renderHead() {
   if (selFolder) { const m = folder(selFolder); $('ptype').textContent = 'Map'; $('pname').textContent = m ? m.naam : ''; return; }
   const s = doc.dias[sel];
   const fm = s && folder(folderOf(s));
-  $('ptype').textContent = s ? IX.types[s.type] + (fm ? ' · map ' + fm.naam : '') + ' · ' + secsOf(s) + ' seconden' : ''; $('pname').textContent = s ? title(s) : 'Geen dia gekozen';
+  $('ptype').textContent = s ? IX.types[s.type] + (fm ? ' · map ' + fm.naam : '') + ' · ' + (s.blijven ? 'blijft staan' : secsOf(s) + ' seconden') : ''; $('pname').textContent = s ? title(s) : 'Geen dia gekozen';
 }
 function renderPanel() {
   renderHead(); renderBack();
@@ -1368,7 +1368,14 @@ function renderContent(f, s) {
     const pf = field('Weergave', ps); pf.querySelector('label').htmlFor = 'f-passend'; f.append(pf);
   }
   const isVideo = s.type === 'media' && /\.(mp4|webm)$/i.test(s.bestand || '');
-  if (s.type === 'powerpoint') f.append(input(s, 'seconden', { label: 'Seconden per dia', type: 'number', min: 3, max: 120 }));
+  // Hoe lang: een aantal seconden, of blijven staan (de tv gaat dan niet vanzelf verder)
+  const hl = document.createElement('select'); hl.id = 'f-blijven';
+  hl.innerHTML = '<option value="">' + (isVideo ? 'Tot de video klaar is' : 'Een aantal seconden') + '</option><option value="ja">Blijft staan (gaat niet vanzelf verder)</option>';
+  hl.value = s.blijven ? 'ja' : '';
+  hl.onchange = () => { if (hl.value) s.blijven = true; else delete s.blijven; changed(); renderForm(); renderList(); };
+  const hf = field('Hoe lang in beeld', hl); hf.querySelector('label').htmlFor = 'f-blijven'; f.append(hf);
+  if (s.blijven) hint(f, 'Komt de tv bij deze dia, dan blijft hij erop staan' + (isVideo ? ' (de video herhaalt)' : '') + '. De dia\'s die erna komen, verschijnen dan niet meer. Hij gaat pas verder als de dia uit beeld moet (periode voorbij of uitgezet) of als iemand met de pijltjes of een presenter verder bladert. Wil je dat een tv alléén deze dia laat zien? Zet hem dan als enige dia voor die tv (bovenin bij Dia\'s voor).');
+  else if (s.type === 'powerpoint') f.append(input(s, 'seconden', { label: 'Seconden per dia', type: 'number', min: 3, max: 120 }));
   else if (!isVideo) f.append(input(s, 'seconden', { label: 'Seconden in beeld', type: 'number', min: 4, max: 120 }));
 }
 

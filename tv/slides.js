@@ -2207,7 +2207,7 @@
       const auto = !opts.manual && !hold;
       if (r.video) {
         const v = r.video;
-        if (slides.filter(vis).length === 1 || !auto) v.loop = true; else v.onended = () => next();
+        if (slides.filter(vis).length === 1 || !auto || (s._pp || s).blijven === true) v.loop = true; else v.onended = () => next();
         v.onerror = () => { timer = setTimeout(next, 2000); };
         v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
         let last = -1; // waakhond: vastgelopen video overslaan of herstarten
@@ -2216,6 +2216,10 @@
           if (v.currentTime === last && !v.paused) { clearInterval(dog); v.loop ? (v.currentTime = 0, v.play()) : next(); }
           last = v.currentTime;
         }, 15000);
+      } else if (auto && (s._pp || s).blijven === true) {
+        // Blijft staan: niet vanzelf verder. Wel elke 30 s kijken of hij nog in beeld hoort (periode voorbij, uitgezet)
+        const watch = () => { if (stopped || cur !== el) return; if (!vis(s)) next(); else timer = setTimeout(watch, 30000); };
+        timer = setTimeout(watch, 30000);
       } else if (auto && (slides.filter(vis).length > 1 || opts.loopSingle)) {
         timer = setTimeout(() => next(), r.seconds * 1000);
       }
