@@ -1,10 +1,10 @@
 // Keeps the player running when the internet drops.
 // - The page itself, playlist.json and zuil.json: network first, cached copy as fallback.
 // - Media (video/images): cached the first time, then served from the cache.
-const CACHE = 'intermix-iphone-v2';
+const CACHE = 'intermix-iphone-v3';
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', 'index.html', 'qr.js', 'zuil.json', 'fonts/Montserrat.ttf', 'logo-wit.png', 'logo-kleur.png', 'icoon-wit.png', 'logo-pimmix-wit.png', 'logo-ezmix-wit.png', 'logo-ijzersterk-wit.png'])).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', 'index.html', 'qr.js', 'zuil.json', 'fonts/Montserrat.ttf', 'logo-wit.png', 'logo-kleur.png', 'icoon-wit.png', 'logo-pimmix-wit.png', 'logo-ezmix-wit.png', 'logo-ijzersterk-wit.png', 'logo-ijzersterk-oranje.png', 'fotos/winkel-held.jpg', 'fotos/pimmix-held.jpg', 'fotos/ezmix-held.jpg', 'fotos/ijzersterk-held.jpg', 'fotos/pimmix-band.jpg', 'fotos/ezmix-band.jpg', 'fotos/ijzersterk-band.jpg'])).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {

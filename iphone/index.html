@@ -9,7 +9,7 @@
   :root {
     --blauw: #00AEC7; --blauw-inkt: #00788A; --petrol: #06272E; --navy: #265566; --oranje: #FE931F;
     --licht: #F3F5F5; --tekst: #06272E; --tekst-2: #3D575C;
-    --ease: cubic-bezier(.2, .7, .2, 1);
+    --ease: cubic-bezier(.2, .7, .2, 1); --uit: cubic-bezier(.16, 1, .3, 1);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 100%; height: 100%; background: #000; overflow: hidden; cursor: none; }
@@ -24,10 +24,49 @@
   /* Alles wordt ontworpen op 1080 × 1920 en daarna passend geschaald */
   #canvas { position: absolute; left: 50%; top: 50%; width: 1080px; height: 1920px; transform-origin: 0 0; overflow: hidden; background: var(--petrol); }
 
-  .scene { position: absolute; inset: 0; opacity: 0; transition: opacity .9s var(--ease); }
-  .scene.on { opacity: 1; }
-  .scene .in { opacity: 0; transform: translateY(28px); transition: opacity .8s var(--ease), transform .8s var(--ease); transition-delay: var(--d, 0s); }
+  .scene { position: absolute; inset: 0; overflow: hidden; }
+  .scene .in { opacity: 0; transform: translateY(32px); transition: opacity .7s var(--uit), transform .9s var(--uit); transition-delay: var(--d, 0s); }
   .scene.go .in { opacity: 1; transform: none; }
+  /* Tekst die uit een onzichtbare rand omhoog komt */
+  .masker { display: block; overflow: hidden; padding-bottom: .22em; margin-bottom: -.22em; }
+  .masker > span { display: block; transform: translateY(105%); transition: transform 1s var(--uit); transition-delay: var(--d, 0s); }
+  .scene.go .masker > span { transform: none; }
+
+  /* ---------- Overgangen tussen schermen: elk scherm komt op zijn eigen manier binnen ----------
+     vervaag  = zacht in elkaar over                (opening, video)
+     groei    = de band van het overzicht groeit uit tot het hele scherm   (Pimmix)
+     veeg     = een schuine baan in de conceptkleur veegt over het beeld   (EZ-Mix)
+     lamellen = verticale latten vallen dicht en weer open                 (IJzersterk)
+     schuif   = het nieuwe scherm schuift omhoog over het oude */
+  .fx-vervaag { opacity: 0; transition: opacity .8s var(--ease); }
+  .fx-vervaag.on { opacity: 1; }
+  .fx-groei { clip-path: inset(var(--t, 860px) 0 var(--b, 860px) 0); transition: clip-path .85s cubic-bezier(.76, 0, .24, 1); }
+  .fx-groei.on { clip-path: inset(0 0 0 0); }
+  .fx-schuif { transform: translateY(100%); transition: transform .9s cubic-bezier(.76, 0, .24, 1); }
+  .fx-schuif.on { transform: none; }
+  .scene.uit-schuif { transform: translateY(-22%); transition: transform .9s cubic-bezier(.76, 0, .24, 1); }
+  .fx-veeg, .fx-lamellen { visibility: hidden; }
+  .fx-veeg.on, .fx-lamellen.on { animation: toon 0s linear .5s forwards; }
+  @keyframes toon { to { visibility: visible; } }
+
+  .doek { position: absolute; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; }
+  .doek.veeg i { position: absolute; top: -10%; bottom: -10%; left: -30%; width: 160%; background: var(--a); transform: translateX(-110%) skewX(-14deg);
+                 animation: veeg 1.05s cubic-bezier(.7, 0, .3, 1) forwards; }
+  .doek.veeg i + i { background: var(--b); animation-delay: .07s; }
+  @keyframes veeg { 0% { transform: translateX(-110%) skewX(-14deg); } 46%, 52% { transform: translateX(0) skewX(-14deg); } 100% { transform: translateX(110%) skewX(-14deg); } }
+  .doek.lamellen { display: flex; }
+  .doek.lamellen i { flex: 1; background: var(--a); transform: translateY(-101%); animation: lat 1.05s cubic-bezier(.7, 0, .3, 1) forwards; animation-delay: calc(var(--n) * 55ms); }
+  .doek.lamellen i:nth-child(even) { background: var(--b); }
+  @keyframes lat { 0% { transform: translateY(-101%); } 44%, 56% { transform: none; } 100% { transform: translateY(101%); } }
+
+  /* ---------- Handtekening uit de socials: een markeerstift-balk achter de kern van de kop, met een stip erachter ---------- */
+  mark.hl { color: inherit; background: linear-gradient(var(--hl), var(--hl)) no-repeat 0 52% / 0% .9em; padding: 0 .1em; margin: 0 -.04em;
+            -webkit-box-decoration-break: clone; box-decoration-break: clone;
+            transition: background-size .75s cubic-bezier(.65, 0, .35, 1) var(--hd, 1s), color .3s ease calc(var(--hd, 1s) + .35s); }
+  .scene.go mark.hl { background-size: 100% .9em; color: var(--hl-inkt); }
+  mark.hl::after { content: ""; display: inline-block; width: .2em; height: .2em; margin-left: .08em; border-radius: 50%; background: var(--stip);
+                   transform: scale(0); transition: transform .45s cubic-bezier(.34, 1.56, .64, 1) calc(var(--hd, 1s) + .6s); }
+  .scene.go mark.hl::after { transform: scale(1); }
 
   /* ---------- Video ---------- */
   .scene.video { background: #000; }
@@ -53,69 +92,75 @@
                        to   { clip-path: inset(0 0 0 0); } }
   @media (prefers-reduced-motion: reduce) { .splash.go .logo { animation: none; opacity: 1; transform: none; clip-path: none; } }
 
-  /* ---------- Rust (als er geen video is) ---------- */
-  .rust { background: var(--navy); color: #fff; }
+  /* ---------- Wachtscherm: de haak ---------- */
+  .rust { background: var(--petrol); color: #fff; --hl: var(--blauw); --hl-inkt: var(--petrol); --stip: var(--oranje); }
+  .foto { position: absolute; left: 0; top: 0; width: 1080px; height: 940px; object-fit: cover; display: block;
+          transform: scale(1.08); transform-origin: 50% 30%; transition: transform var(--dur, 8s) linear; will-change: transform; }
+  .scene.on .foto { transform: none; }
   .rust .logo { position: absolute; left: 80px; top: 96px; height: 66px; }
-  .rust .band { position: absolute; left: 0; right: 0; bottom: 0; height: 640px; background: var(--blauw); color: var(--petrol); padding: 120px 80px 0; overflow: hidden; }
-  .rust .mark { position: absolute; right: -150px; bottom: -120px; width: 620px; opacity: .14; }
-  .rust h1 { font-size: 116px; font-weight: 800; line-height: 1; letter-spacing: -.02em; color: #fff; }
-  .rust p { margin-top: 36px; font-size: 52px; font-weight: 700; line-height: 1.2; max-width: 860px; }
-  .rust .lead { position: absolute; left: 80px; top: 420px; right: 80px; }
-  .rust .lead span { display: block; font-size: 40px; font-weight: 500; color: rgba(255,255,255,.75); line-height: 1.5; }
+  .rust .tekst { position: absolute; left: 80px; right: 80px; top: 1010px; }
+  .rust h1 { font-size: 172px; font-weight: 800; line-height: .98; letter-spacing: -.035em; }
+  .rust p { margin-top: 48px; font-size: 50px; font-weight: 600; line-height: 1.22; max-width: 860px; color: rgba(255,255,255,.82); }
+  .rust .straks { position: absolute; left: 80px; right: 80px; bottom: 120px; display: flex; align-items: center; gap: 72px;
+                  padding-top: 48px; border-top: 2px solid rgba(255,255,255,.16); }
+  .rust .straks img { height: 52px; }
 
-  /* ---------- Overzicht ---------- */
-  .overzicht { background: #fff; padding: 96px 80px 0; }
-  .overzicht .logo { height: 66px; display: block; }
-  .overzicht h1 { margin-top: 120px; font-size: 104px; font-weight: 800; line-height: 1.02; letter-spacing: -.02em; }
-  .overzicht .sub { margin-top: 28px; font-size: 40px; font-weight: 700; color: var(--blauw-inkt); }
-  .cards { margin-top: 80px; display: flex; flex-direction: column; gap: 28px; }
-  .card { position: relative; height: 300px; border-radius: 28px; padding: 52px 56px; color: #fff; display: flex; flex-direction: column; justify-content: space-between;
-          transition: opacity .7s var(--ease), transform .7s var(--ease); }
-  .card b { font-size: 72px; font-weight: 800; line-height: 1; letter-spacing: -.01em; }
-  .card span { font-size: 36px; font-weight: 500; line-height: 1.35; max-width: 640px; opacity: .9; }
-  .card i { position: absolute; right: 56px; top: 50%; width: 96px; height: 96px; margin-top: -48px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; }
-  .card i svg { width: 40px; height: 40px; stroke: var(--oranje); stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round; transition: transform .7s var(--ease); }
-  .overzicht.pick .card { opacity: .28; transform: scale(.97); }
-  .overzicht.pick .card.hl { opacity: 1; transform: scale(1.02); }
-  .overzicht.pick .card.hl i svg { transform: translateX(8px); }
+  /* ---------- Overzicht: drie banden, elk in de kleuren van zijn concept ---------- */
+  .overzicht { background: var(--petrol); color: #fff; --hl: var(--blauw); --hl-inkt: var(--petrol); --stip: var(--oranje); }
+  .overzicht .logo { position: absolute; left: 80px; top: 96px; height: 66px; }
+  .overzicht .kop { position: absolute; left: 80px; right: 80px; top: 230px; }
+  .overzicht h1 { font-size: 100px; font-weight: 800; line-height: 1.02; letter-spacing: -.03em; }
+  .overzicht .sub { margin-top: 32px; font-size: 40px; font-weight: 600; color: #8FE3EF; }
+  .banden { position: absolute; left: 0; right: 0; top: 624px; display: flex; flex-direction: column; gap: 16px; }
+  .band { position: relative; height: 400px; overflow: hidden; background: var(--diep); transform: translateX(var(--van)); transition: transform 1s var(--uit) var(--d); }
+  .scene.go .band { transform: none; }
+  .band > img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .band::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--diep) 0%, var(--diep) 30%, transparent 92%); opacity: .88; }
+  .band .bl { position: absolute; left: 80px; top: 112px; height: 88px; }
+  .band span { position: absolute; left: 80px; top: 232px; max-width: 700px; font-size: 36px; font-weight: 600; line-height: 1.3; color: rgba(255,255,255,.88); }
 
-  /* ---------- Concept ---------- */
-  .concept { background: #fff; display: flex; flex-direction: column; }
-  .concept .head { flex: none; height: 540px; padding: 96px 80px 0; color: var(--inkt); background: var(--kleur); position: relative; overflow: hidden; }
-  .concept .mark { position: absolute; right: -170px; top: 150px; width: 640px; opacity: .1; }
-  .concept .head .bl { height: 128px; display: block; }
-  .concept .head h1 { margin-top: 52px; font-size: 68px; font-weight: 800; line-height: 1.08; letter-spacing: -.01em; max-width: 900px; }
-  .concept .body { padding: 64px 80px 0; }
-  .concept .intro { font-size: 36px; line-height: 1.45; color: var(--tekst-2); }
-  .concept h2 { margin-top: 44px; font-size: 56px; font-weight: 800; letter-spacing: -.01em; }
-  .concept ol { list-style: none; margin-top: 36px; display: flex; flex-direction: column; gap: 24px; }
-  .concept li { display: flex; align-items: center; gap: 32px; font-size: 38px; line-height: 1.3; }
-  .concept li em { flex: none; width: 76px; height: 76px; border-radius: 50%; background: var(--kleur); color: var(--inkt); font-style: normal; font-weight: 800; font-size: 36px; display: flex; align-items: center; justify-content: center; }
-  .concept .feit { margin-top: 40px; display: flex; align-items: baseline; gap: 28px; padding: 28px 40px; background: var(--licht); border-radius: 24px; }
-  .concept .feit b { font-size: 76px; font-weight: 800; letter-spacing: -.02em; color: var(--petrol); line-height: 1; }
-  .concept .feit span { font-size: 36px; color: var(--tekst-2); }
-  .qr { position: relative; flex: none; margin: auto 80px 136px; height: 304px; border-radius: 28px; background: var(--petrol); color: #fff; padding: 48px 290px 0 52px; }
-  .concept.tight .intro { font-size: 30px; }
+  /* ---------- Concept: foto en kleuren van het concept zelf ---------- */
+  .concept { background: var(--diep); color: #fff; --hl: var(--accent); --hl-inkt: var(--accent-inkt); }
+  .concept .bl { position: absolute; left: 80px; top: 96px; height: 104px; }
+  .concept .tekst { position: absolute; left: 80px; right: 80px; bottom: 440px; }   /* groeit omhoog vanaf de QR-kaart */
+  .concept h1 { font-size: 88px; font-weight: 800; line-height: 1.04; letter-spacing: -.03em; max-width: 920px; text-wrap: balance; }
+  .concept .intro { margin-top: 36px; font-size: 35px; font-weight: 500; line-height: 1.45; color: rgba(255,255,255,.8); max-width: 900px; }
+  .concept h2 { margin-top: 52px; font-size: 32px; font-weight: 700; color: var(--accent-licht); }
+  .concept ol { list-style: none; margin-top: 20px; }
+  .concept li { display: flex; gap: 32px; padding: 26px 0; border-top: 2px solid rgba(255,255,255,.12); font-size: 38px; font-weight: 600; line-height: 1.28; }
+  .concept li:last-child { border-bottom: 2px solid rgba(255,255,255,.12); }
+  .concept li em { flex: none; width: 18px; height: 18px; margin-top: 15px; border-radius: 50%; background: var(--accent); }
+  .concept .feit { margin-top: 36px; font-size: 36px; font-weight: 600; color: rgba(255,255,255,.78); }
+  .concept .feit b { font-size: 64px; font-weight: 800; letter-spacing: -.02em; color: #fff; margin-right: 20px; }
+  .concept.tight .intro { font-size: 30px; margin-top: 28px; }
+  .concept.tight h2 { margin-top: 36px; }
   .concept.tighter .intro { display: none; }
-  .concept.tighter h2 { margin-top: 0; }
-  .qr b { display: block; font-size: 40px; line-height: 1.15; font-weight: 800; }
-  .qr span { display: block; margin-top: 14px; font-size: 30px; line-height: 1.35; color: var(--blauw); }
-  .qr u { display: block; margin-top: 14px; font-size: 26px; text-decoration: none; color: rgba(255,255,255,.7); }
-  .qr .code { position: absolute; right: 36px; top: 48px; width: 208px; height: 208px; background: #fff; border-radius: 16px; padding: 10px; }
+
+  .qr { position: absolute; left: 80px; right: 80px; bottom: 136px; height: 248px; border-radius: 28px; background: #fff; color: var(--diep); padding: 44px 280px 0 48px; }
+  .qr b { display: block; font-size: 40px; line-height: 1.15; font-weight: 800; letter-spacing: -.01em; }
+  .qr span { display: block; margin-top: 12px; font-size: 29px; line-height: 1.35; color: color-mix(in srgb, var(--diep) 72%, #fff); }
+  .qr u { display: block; margin-top: 12px; font-size: 26px; font-weight: 700; text-decoration: none; color: var(--accent-donker); }
+  .qr .code { position: absolute; right: 28px; top: 24px; width: 200px; height: 200px; }
   .qr .code svg { width: 100%; height: 100%; display: block; }
 
-  /* ---------- Voet: welke concepten er komen, met de tijd van dit scherm ---------- */
+  /* ---------- Voet: welke concepten er zijn, en hoe lang dit scherm nog staat ---------- */
   .voet { position: absolute; left: 80px; right: 80px; bottom: 56px; display: flex; gap: 16px; }
   .voet div { flex: 1; }
-  .voet small { display: block; font-size: 26px; font-weight: 600; color: rgba(6,39,46,.4); margin-bottom: 12px; }
-  .voet div.nu small { color: var(--tekst); }
-  .voet s { display: block; height: 8px; border-radius: 4px; background: rgba(6,39,46,.1); overflow: hidden; text-decoration: none; }
-  .voet s::after { content: ""; display: block; height: 100%; width: 100%; background: var(--blauw); transform-origin: 0 50%; transform: scaleX(0); }
-  .voet div.klaar s::after { transform: scaleX(1); }
+  .voet small { display: block; font-size: 25px; font-weight: 600; color: rgba(255,255,255,.42); margin-bottom: 12px; }
+  .voet div.nu small { color: #fff; }
+  .voet s { display: block; height: 6px; border-radius: 3px; background: rgba(255,255,255,.16); overflow: hidden; text-decoration: none; }
+  .voet s::after { content: ""; display: block; height: 100%; width: 100%; background: var(--accent, var(--blauw)); transform-origin: 0 50%; transform: scaleX(0); }
+  .voet div.klaar s::after { transform: scaleX(1); background: rgba(255,255,255,.5); }
   .voet div.nu s::after { animation: vul var(--t, 10s) linear forwards; }
   @keyframes vul { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
-  @media (prefers-reduced-motion: reduce) { .scene .in { transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .scene .in, .masker > span, .band, .foto { transform: none !important; transition: opacity .6s ease !important; }
+    .fx-groei, .fx-schuif { clip-path: none; transform: none; opacity: 0; transition: opacity .6s ease; }
+    .fx-groei.on, .fx-schuif.on { opacity: 1; }
+    .doek { display: none; }
+    .fx-veeg, .fx-lamellen { visibility: visible; }
+  }
 
   #debug { position: absolute; left: 8px; bottom: 8px; z-index: 10; font: 12px/1.4 ui-monospace, Consolas, monospace; color: #fff; background: rgba(0,0,0,.6);
            padding: 4px 8px; border-radius: 4px; display: none; white-space: pre; }
@@ -169,14 +214,29 @@
   const media = () => (playlist && Array.isArray(playlist.items) ? playlist.items : []).filter(it => it && it.src && (it.type === 'video' || it.type === 'image'));
   const concepts = () => (content && Array.isArray(content.concepten) ? content.concepten : []).filter(c => c && c.naam && c.aan !== false);
   const secs = (v, d) => (+v > 0 ? +v : d) * 1000 * SPEED;
-  function preload() { ['logo-wit.png', 'logo-kleur.png'].concat(concepts().map(c => c.logo)).forEach(src => { if (src) { const i = new Image(); i.src = src; } }); }
+  function preload() { ['logo-wit.png', 'fotos/winkel-held.jpg'].concat(...concepts().map(c => [c.logo, c.foto, c.band])).forEach(src => { if (src) { const i = new Image(); i.src = src; } }); }
 
   // ---------- Kleine bouwstenen ----------
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
   const txt = (tag, cls, text, d) => { const e = el(tag, cls); e.textContent = text || ''; if (d != null) { e.classList.add('in'); e.style.setProperty('--d', d + 's'); } return e; };
   const img = (src, cls) => { const i = el('img', cls); i.src = src; i.alt = ''; return i; };
   const ARROW = '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-  const MARK = 'icoon-wit.png';
+
+  // Een kop met *sterretjes* krijgt de markeerstift: "Het *modernste* PIM"
+  function kop(tag, cls, text, d) {
+    const e = el(tag, cls);
+    String(text || '').split('*').forEach((part, k) => {
+      if (!part) return;
+      if (k % 2) { const m = el('mark', 'hl'); m.textContent = part; e.append(m); } else e.append(document.createTextNode(part));
+    });
+    if (d == null) return e;
+    const w = el('span', 'masker'), inner = el('span'); inner.append(...e.childNodes); e.append(w); w.append(inner);
+    w.style.setProperty('--d', d + 's'); e.style.setProperty('--hd', (d + .75) + 's');
+    return e;
+  }
+  const kleuren = c => ({ '--diep': c.kleur || '#06272E', '--accent': c.accent || '#00AEC7', '--accent-inkt': c.accentInkt || '#fff',
+                          '--accent-licht': c.accentLicht || c.accent || '#8FE3EF', '--accent-donker': c.accentDonker || c.accent || '#00788A', '--stip': c.stip || '#fff' });
+  const zet = (e, vars) => { for (const k in vars) e.style.setProperty(k, vars[k]); return e; };
 
   function voet(active, ms) {
     const v = el('div', 'voet');
@@ -189,18 +249,33 @@
     return v;
   }
 
-  // ---------- Scènes ----------
+  // ---------- Scènes en overgangen ----------
   let current = null, timer = null, watchdog = null, cycleId = 0;
-  function show(scene) {
-    const old = current; current = scene;
+  const DOEK = { veeg: 2, lamellen: 6 };   // overgangen met een doek ervoor: hoeveel banen of latten
+  function show(scene, fx) {
+    fx = fx || {};
+    const type = fx.type || 'vervaag', old = current; current = scene;
+    scene.classList.add('fx-' + type);
+    if (fx.vars) zet(scene, fx.vars);
     canvas.append(scene);
     if (scene._fit) scene._fit();
     void scene.offsetWidth;
+    let doek = null;
+    if (DOEK[type]) {
+      doek = zet(el('div', 'doek ' + type), { '--a': fx.a || '#06272E', '--b': fx.b || fx.a || '#06272E' });
+      for (let n = 0; n < DOEK[type]; n++) { const i = el('i'); i.style.setProperty('--n', n); doek.append(i); }
+      canvas.append(doek);
+    }
+    const goAt = DOEK[type] ? 560 : type === 'groei' || type === 'schuif' ? 380 : 150;
     // Gewone timers in plaats van requestAnimationFrame: die blijft niet hangen als het venster even verborgen is
     setTimeout(() => {
       scene.classList.add('on');
-      setTimeout(() => scene.classList.add('go'), 150);
-      if (old) setTimeout(() => { old.remove(); const v = old.querySelector('video'); if (v) { v.removeAttribute('src'); v.load(); } }, 1000);
+      setTimeout(() => scene.classList.add('go'), goAt);
+      if (old) {
+        if (type === 'schuif') old.classList.add('uit-schuif');
+        setTimeout(() => { old.remove(); const v = old.querySelector('video'); if (v) { v.removeAttribute('src'); v.load(); } }, 1100);
+      }
+      if (doek) setTimeout(() => doek.remove(), 1500);
     }, 30);
   }
   const wait = ms => new Promise(r => { timer = setTimeout(r, ms); });
@@ -213,73 +288,92 @@
   const splashOn = () => !(content && content.opening && content.opening.aan === false);
   const splashMs = () => Math.max(secs(content && content.opening && content.opening.seconden, 2.5), 1600);   // de animatie zelf duurt 0,9 s
 
-  function sceneRust() {
+  function foto(src, ms) {
+    const f = img(src, 'foto'); f.style.setProperty('--dur', (ms / 1000 + 2) + 's');
+    f.onerror = () => f.remove();
+    return f;
+  }
+
+  function sceneRust(ms) {
     const r = content && content.rust || {};
     const s = el('section', 'scene rust');
-    s.append(img('logo-wit.png', 'logo'));
-    const band = el('div', 'band');
-    const m = img(MARK, 'mark'); m.onerror = () => m.remove(); band.append(m);
-    band.append(txt('h1', '', r.titel || 'Even wachten?', .1), txt('p', '', r.tekst || 'Ontdek in de tussentijd wat wij voor je kunnen doen', .35));
-    s.append(band);
+    s.append(foto(r.foto || 'fotos/winkel-held.jpg', ms || 8000), img('logo-wit.png', 'logo in'));
+    const t = el('div', 'tekst');
+    t.append(kop('h1', '', r.titel || 'Even *wachten?*', .15));
+    const p = el('p', 'masker'); p.append(txt('span', '', r.tekst || 'Ontdek in de tussentijd wat wij voor je kunnen doen')); p.style.setProperty('--d', '.45s');
+    t.append(p);
+    const straks = el('div', 'straks in'); straks.style.setProperty('--d', '.8s');
+    concepts().forEach(c => { const l = img(c.logo, ''); l.onerror = () => l.remove(); straks.append(l); });
+    s.append(t, straks);
     return s;
   }
 
-  function sceneOverzicht(hl, ms) {
+  // Waar de banden staan, zodat het concept daarna uit precies die band kan groeien
+  const BAND = { top: 624, h: 400, gap: 16 };
+  function sceneOverzicht() {
     const o = content.overzicht || {};
     const s = el('section', 'scene overzicht');
-    s.append(img('logo-kleur.png', 'logo'), txt('h1', '', o.titel || 'Waar kunnen wij je mee helpen?', 0), txt('p', 'sub', o.subtitel || '', .15));
-    const cards = el('div', 'cards');
-    concepts().forEach((c, i) => {
-      const k = el('div', 'card in' + (i === hl ? ' hl' : ''));
-      k.style.setProperty('--d', (.25 + i * .12) + 's');
-      k.style.background = c.kleur || 'var(--petrol)'; k.style.color = c.inkt || '#fff';
-      k.append(txt('b', '', c.naam), txt('span', '', c.kort), el('i', '', ARROW));
-      cards.append(k);
+    s.append(img('logo-wit.png', 'logo in'));
+    const k = el('div', 'kop');
+    k.append(kop('h1', '', o.titel || 'Waar kunnen wij je mee *helpen?*', .1));
+    if (o.subtitel) { const p = el('p', 'sub masker'); p.append(txt('span', '', o.subtitel)); p.style.setProperty('--d', '.35s'); k.append(p); }
+    s.append(k);
+    const banden = el('div', 'banden');
+    concepts().slice(0, 3).forEach((c, i) => {
+      const b = zet(el('div', 'band'), kleuren(c));
+      b.style.setProperty('--d', (.3 + i * .14) + 's'); b.style.setProperty('--van', (i % 2 ? '' : '-') + '100%');
+      if (c.band) { const bg = img(c.band, 'bg'); bg.onerror = () => bg.remove(); b.append(bg); }
+      const l = img(c.logo, 'bl'); l.onerror = () => l.replaceWith(txt('b', 'bl', c.naam));
+      b.append(l, txt('span', '', c.kort));
+      banden.append(b);
     });
-    s.append(cards, voet(hl, ms));
-    // Na een paar tellen: de rest dimt, het concept dat zo komt licht op (alleen als er een is aangewezen)
-    if (hl >= 0) setTimeout(() => s.classList.add('pick'), Math.min(ms * .45, 2600));
+    s.append(banden);
     return s;
   }
 
   function sceneConcept(c, i, ms) {
     const g = content.concept || {};
-    const s = el('section', 'scene concept');
-    s.style.setProperty('--kleur', c.kleur || '#06272E'); s.style.setProperty('--inkt', c.inkt || '#fff');
-    const head = el('div', 'head');
-    const m = img(MARK, 'mark'); m.onerror = () => m.remove(); head.append(m);
-    const logo = img(c.logo || '', 'bl in'); logo.style.setProperty('--d', '.1s');
-    logo.onerror = () => logo.replaceWith(Object.assign(txt('h1', '', c.naam), { style: 'margin:0;font-size:120px' }));
-    head.append(logo, txt('h1', '', c.kop, .25));
-    const body = el('div', 'body');
-    if (c.intro) body.append(txt('p', 'intro', c.intro, .45));
+    const s = zet(el('section', 'scene concept'), kleuren(c));
+    if (c.foto) s.append(foto(c.foto, ms));
+    const logo = img(c.logo || '', 'bl in'); logo.style.setProperty('--d', '.05s');
+    logo.onerror = () => logo.replaceWith(Object.assign(txt('h1', 'bl', c.naam), { style: 'font-size:100px' }));
+    s.append(logo);
+    const t = el('div', 'tekst');
+    t.append(kop('h1', '', c.kop, .15));
+    if (c.intro) t.append(txt('p', 'intro', c.intro, .45));
     const pts = (c.punten || []).filter(Boolean);
     if (pts.length) {
-      body.append(txt('h2', '', c.vraag || 'Wat doet ' + c.naam + '?', .8));
+      t.append(txt('h2', '', c.vraag || 'Wat doet ' + c.naam + '?', .7));
       const ol = el('ol');
-      const step = Math.min(1.2, (ms / 1000 * .45) / pts.length);   // punten komen één voor één binnen
-      pts.forEach((p, k) => { const li = el('li', 'in'); li.style.setProperty('--d', (1.2 + k * step).toFixed(2) + 's'); li.append(txt('em', '', String(k + 1)), document.createTextNode(p)); ol.append(li); });
-      body.append(ol);
+      const step = Math.min(1.1, (ms / 1000 * .4) / pts.length);   // punten komen één voor één binnen
+      pts.forEach((p, k) => { const li = el('li', 'in'); li.style.setProperty('--d', (1.1 + k * step).toFixed(2) + 's'); li.append(el('em'), txt('span', '', p)); ol.append(li); });
+      t.append(ol);
     }
     if (c.feit && c.feit.getal) {
-      const f = el('div', 'feit in'); f.style.setProperty('--d', (1.4 + pts.length * 1.0) + 's');
-      f.append(txt('b', '', c.feit.getal), txt('span', '', c.feit.tekst)); body.append(f);
+      const f = el('p', 'feit in'); f.style.setProperty('--d', (1.3 + pts.length * 1.0) + 's');
+      f.append(txt('b', '', c.feit.getal), document.createTextNode(c.feit.tekst || '')); t.append(f);
     }
-    s.append(head, body);
+    s.append(t);
     if (c.link && window.ZuilQR) {
-      const q = el('div', 'qr in'); q.style.setProperty('--d', '1s');
+      const q = el('div', 'qr in'); q.style.setProperty('--d', '1.2s');
       q.append(txt('b', '', g.qrTitel || 'Nieuwsgierig geworden?'), txt('span', '', g.qrTekst || 'Scan de QR-code en lees verder op je telefoon'),
                txt('u', '', c.link.replace(/^https?:\/\/(www\.)?/, '')), el('div', 'code', window.ZuilQR.svg(c.link) || ''));
       s.append(q);
     }
     s.append(voet(i, ms));
     s._fit = () => {   // te veel tekst? Eerst de intro kleiner, dan weg, zodat niets onder de QR-kaart verdwijnt
-      const room = () => { const last = body.lastElementChild, q = s.querySelector('.qr'), limit = q ? q.offsetTop - 40 : 1720;
-                           return !last || last.offsetTop + last.offsetHeight <= limit; };
+      const room = () => t.offsetTop >= 300;   // het logo staat bovenin tot 200 px
       if (!room()) s.classList.add('tight');
       if (!room()) s.classList.add('tighter');
     };
     return s;
+  }
+
+  // Hoe concept i binnenkomt. Na het overzicht groeit het uit zijn eigen band; anders met de overgang uit zuil.json.
+  function fxConcept(c, i, naOverzicht) {
+    if (naOverzicht && i < 3) { const top = BAND.top + i * (BAND.h + BAND.gap); return { type: 'groei', vars: { '--t': top + 'px', '--b': (1920 - top - BAND.h) + 'px' } }; }
+    const type = ['groei', 'veeg', 'lamellen', 'schuif', 'vervaag'].includes(c.overgang) ? c.overgang : 'schuif';
+    return { type, a: c.accent || '#00AEC7', b: c.kleur || '#06272E' };
   }
 
   // ---------- Video en beeld uit de playlist ----------
@@ -325,16 +419,18 @@
     if (!content) { await refresh(); }
     if (!content) { log('geen inhoud, opnieuw over 30 s'); await wait(30000); return cycle(); }
     if (splashOn()) { show(sceneSplash()); await wait(splashMs()); if (id !== cycleId) return; }
-    if (!(content.rust && content.rust.aan === false)) { show(sceneRust()); await wait(secs(content.rust && content.rust.seconden, 6)); if (id !== cycleId) return; }
+    if (!(content.rust && content.rust.aan === false)) { const rm = secs(content.rust && content.rust.seconden, 6); show(sceneRust(rm)); await wait(rm); if (id !== cycleId) return; }
     const cs = concepts();
     if (cs.length) {
+      let naOverzicht = false;
       if (!(content.overzicht && content.overzicht.aan === false)) {
         const ov = secs(content.overzicht && content.overzicht.seconden, 6);
-        show(sceneOverzicht(-1, ov)); await wait(ov); if (id !== cycleId) return;
+        show(sceneOverzicht()); await wait(ov); if (id !== cycleId) return;
+        naOverzicht = true;
       }
       for (let i = 0; i < cs.length; i++) {
         const cm = secs(cs[i].seconden || (content.concept && content.concept.seconden), 20);
-        show(sceneConcept(cs[i], i, cm)); await wait(cm); if (id !== cycleId) return;
+        show(sceneConcept(cs[i], i, cm), fxConcept(cs[i], i, naOverzicht && i === 0)); await wait(cm); if (id !== cycleId) return;
       }
     }
     for (const it of media()) { await playMedia(it); if (id !== cycleId) return; }
@@ -351,13 +447,23 @@
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(e => log('service worker: ' + e.message));
 
-  // Testen: ?scene=rust | overzicht | 0 | 1 | 2 laat één scène stilstaan; ?scene=opening speelt de opening steeds opnieuw
+  // Testen: ?scene=rust | overzicht | 0 | 1 | 2 laat één scène stilstaan; ?scene=opening speelt de opening steeds opnieuw;
+  // ?scene=overgang:1 laat concept 1 steeds opnieuw binnenkomen met zijn eigen overgang (overgang:0 = uit het overzicht)
   const only = params.get('scene');
   (document.fonts ? document.fonts.load('800 40px Zuil').catch(() => {}) : Promise.resolve()).then(refresh).then(() => {
     if (only === 'opening') { const again = () => { show(sceneSplash()); setTimeout(again, 2500); }; again(); return; }
+    if (only && only.startsWith('overgang:') && content) {
+      const n = +only.split(':')[1] || 0, cs = concepts(), c = cs[n] || cs[0];
+      const again = () => {
+        if (n === 0) show(sceneOverzicht()); else show(sceneConcept(cs[(n + cs.length - 1) % cs.length], n - 1, 4000));
+        setTimeout(() => show(sceneConcept(c, n, 4000), fxConcept(c, n, n === 0)), 2200 * SPEED + 1200);
+        setTimeout(again, 4400 * SPEED + 3600);
+      };
+      again(); return;
+    }
     if (only != null && content) {
       const n = +only;
-      show(only === 'rust' ? sceneRust() : only === 'overzicht' ? sceneOverzicht(-1, 60000) : sceneConcept(concepts()[n] || concepts()[0], n || 0, 60000));
+      show(only === 'rust' ? sceneRust(60000) : only === 'overzicht' ? sceneOverzicht() : sceneConcept(concepts()[n] || concepts()[0], n || 0, 60000));
       return;
     }
     cycle();

@@ -4,15 +4,16 @@
     "seconden": 2.5
   },
   "rust": {
-    "titel": "Even wachten?",
+    "titel": "Even *wachten?*",
     "tekst": "Ontdek in de tussentijd wat wij voor je kunnen doen",
-    "seconden": 6
+    "seconden": 6,
+    "foto": "fotos/winkel-held.jpg"
   },
   "video": {
     "maxSeconden": 120
   },
   "overzicht": {
-    "titel": "Waar kunnen wij je mee helpen?",
+    "titel": "Waar kunnen wij je mee *helpen?*",
     "subtitel": "Drie oplossingen die elkaar versterken",
     "seconden": 6
   },
@@ -25,10 +26,17 @@
     {
       "naam": "Pimmix",
       "logo": "logo-pimmix-wit.png",
-      "kleur": "#00AEC7",
-      "inkt": "#06272E",
+      "kleur": "#160C3B",
+      "accent": "#EF3E7B",
+      "accentInkt": "#FFFFFF",
+      "accentLicht": "#34D2DB",
+      "accentDonker": "#C21F58",
+      "stip": "#34D2DB",
+      "foto": "fotos/pimmix-held.jpg",
+      "band": "fotos/pimmix-band.jpg",
+      "overgang": "groei",
+      "kop": "Het *modernste* PIM",
       "kort": "Het PIM dat alle productdata up-to-date houdt",
-      "kop": "Het modernste PIM",
       "intro": "Een van de snelst groeiende PIM-systemen in de branche. ERP-systemen, datapools en andere bronnen sluiten naadloos op elkaar aan.",
       "vraag": "Wat doet Pimmix?",
       "punten": [
@@ -41,10 +49,17 @@
     {
       "naam": "EZ-Mix",
       "logo": "logo-ezmix-wit.png",
-      "kleur": "#265566",
-      "inkt": "#FFFFFF",
+      "kleur": "#0B0F16",
+      "accent": "#D43A1E",
+      "accentInkt": "#FFFFFF",
+      "accentLicht": "#00A9C6",
+      "accentDonker": "#B8311A",
+      "stip": "#00A9C6",
+      "foto": "fotos/ezmix-held.jpg",
+      "band": "fotos/ezmix-band.jpg",
+      "overgang": "veeg",
+      "kop": "Een webshop die *past bij de branche*",
       "kort": "E-commerce voor organisaties van elke omvang",
-      "kop": "Een webshop die past bij de branche",
       "intro": "Een krachtige e-commerce-applicatie, helemaal ingericht op de branche. Voor organisaties van klein tot zeer groot.",
       "vraag": "Wat doet EZ-Mix?",
       "punten": [
@@ -60,11 +75,18 @@
     },
     {
       "naam": "IJzersterk",
-      "logo": "logo-ijzersterk-wit.png",
-      "kleur": "#06272E",
-      "inkt": "#FFFFFF",
+      "logo": "logo-ijzersterk-oranje.png",
+      "kleur": "#282961",
+      "accent": "#ED722C",
+      "accentInkt": "#282961",
+      "accentLicht": "#F7A26E",
+      "accentDonker": "#C4561A",
+      "stip": "#FFFFFF",
+      "foto": "fotos/ijzersterk-held.jpg",
+      "band": "fotos/ijzersterk-band.jpg",
+      "overgang": "lamellen",
+      "kop": "Leverancier en vakhandel, *samen sterker*",
       "kort": "Leverancier en vakhandel samen in marketing",
-      "kop": "Leverancier en vakhandel, samen sterker",
       "intro": "Een communicatieplatform waarin leverancier en vakhandel strategisch samenwerken en elkaars expertise benutten.",
       "vraag": "Hoe werkt IJzersterk?",
       "punten": [
