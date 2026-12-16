@@ -33,6 +33,19 @@
   .scene.video { background: #000; }
   .scene.video video, .scene.video img.media { width: 100%; height: 100%; object-fit: var(--fit, cover); display: block; }
 
+  /* ---------- Opening: het beeldmerk komt groot in beeld, schuift opzij en het woord INTERMIX schuift erachter vandaan ----------
+     Het logo is 840 px breed; het beeldmerk is de eerste 190 px. Tot het opengaat is alleen dat stuk zichtbaar (clip-path),
+     groot en midden in beeld. Daarna gaat het naar zijn plek en loopt het knipvlak open tot het hele logo. */
+  .splash { background: var(--petrol); }
+  .splash .logo { position: absolute; left: 120px; top: 890px; width: 840px; transform-origin: 95px 50%; opacity: 0;
+                  transform: translateX(325px) scale(.5); clip-path: inset(0 650px 0 0); }
+  .splash.go .logo { animation: sp-mark .9s cubic-bezier(.34, 1.56, .64, 1) forwards, sp-open 1.2s cubic-bezier(.65, 0, .35, 1) 1.4s forwards; }
+  @keyframes sp-mark { from { opacity: 0; transform: translateX(325px) scale(.5); }
+                       to   { opacity: 1; transform: translateX(325px) scale(1.6); } }
+  @keyframes sp-open { from { opacity: 1; transform: translateX(325px) scale(1.6); clip-path: inset(0 650px 0 0); }
+                       to   { opacity: 1; transform: none; clip-path: inset(0 0 0 0); } }
+  @media (prefers-reduced-motion: reduce) { .splash.go .logo { animation: none; opacity: 1; transform: none; clip-path: none; } }
+
   /* ---------- Rust (als er geen video is) ---------- */
   .rust { background: var(--navy); color: #fff; }
   .rust .logo { position: absolute; left: 80px; top: 96px; height: 66px; }
@@ -185,6 +198,14 @@
   }
   const wait = ms => new Promise(r => { timer = setTimeout(r, ms); });
 
+  function sceneSplash() {
+    const s = el('section', 'scene splash');
+    s.append(img('logo-wit.png', 'logo'));
+    return s;
+  }
+  const splashOn = () => !(content && content.opening && content.opening.aan === false);
+  const splashMs = () => Math.max(secs(content && content.opening && content.opening.seconden, 4.5), 3200);   // de animatie zelf duurt 2,6 s
+
   function sceneRust() {
     const r = content && content.rust || {};
     const s = el('section', 'scene rust');
@@ -293,6 +314,7 @@
     const id = ++cycleId;
     clearTimeout(timer);
     if (!content) { await refresh(); }
+    if (content && splashOn()) { show(sceneSplash()); await wait(splashMs()); if (id !== cycleId) return; }
     const list = media();
     if (list.length) { for (const it of list) { await playMedia(it); if (id !== cycleId) return; } }
     else if (content) { show(sceneRust()); await wait(secs(content.rust && content.rust.seconden, 8)); }
@@ -316,9 +338,10 @@
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(e => log('service worker: ' + e.message));
 
-  // Testen: ?scene=rust | overzicht | 0 | 1 | 2 laat één scène stilstaan
+  // Testen: ?scene=rust | overzicht | 0 | 1 | 2 laat één scène stilstaan; ?scene=opening speelt de opening steeds opnieuw
   const only = params.get('scene');
   (document.fonts ? document.fonts.load('800 40px Zuil').catch(() => {}) : Promise.resolve()).then(refresh).then(() => {
+    if (only === 'opening') { const again = () => { show(sceneSplash()); setTimeout(again, 5000); }; again(); return; }
     if (only != null && content) {
       const n = +only;
       show(only === 'rust' ? sceneRust() : only === 'overzicht' ? sceneOverzicht(0, 60000) : sceneConcept(concepts()[n] || concepts()[0], n || 0, 60000));
