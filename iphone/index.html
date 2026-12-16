@@ -41,9 +41,9 @@
                   transform: translateX(325px) scale(.5); clip-path: inset(0 650px 0 0); }
   /* Drie bewegingen, elk met een eigen curve: het merk springt erin (snel, klein doorschieten),
      schuift met een vloeiende in-uit naar zijn plek, en het woord rolt net erachteraan uit met een zachte landing. */
-  .splash.go .logo { animation: sp-pop .5s cubic-bezier(.22, 1.4, .36, 1) forwards,
-                                sp-move .7s cubic-bezier(.76, 0, .24, 1) .62s forwards,
-                                sp-wipe .72s cubic-bezier(.6, 0, .3, 1) .7s forwards; }
+  .splash.go .logo { animation: sp-pop .36s cubic-bezier(.22, 1.4, .36, 1) forwards,
+                                sp-move .5s cubic-bezier(.76, 0, .24, 1) .34s forwards,
+                                sp-wipe .52s cubic-bezier(.6, 0, .3, 1) .4s forwards; }
   @keyframes sp-pop  { from { opacity: 0; transform: translateX(325px) scale(.7); }
                        60%  { opacity: 1; }
                        to   { opacity: 1; transform: translateX(325px) scale(1.6); } }
@@ -211,7 +211,7 @@
     return s;
   }
   const splashOn = () => !(content && content.opening && content.opening.aan === false);
-  const splashMs = () => Math.max(secs(content && content.opening && content.opening.seconden, 3), 2200);   // de animatie zelf duurt 1,5 s
+  const splashMs = () => Math.max(secs(content && content.opening && content.opening.seconden, 2.5), 1600);   // de animatie zelf duurt 0,9 s
 
   function sceneRust() {
     const r = content && content.rust || {};
@@ -348,7 +348,7 @@
   // Testen: ?scene=rust | overzicht | 0 | 1 | 2 laat één scène stilstaan; ?scene=opening speelt de opening steeds opnieuw
   const only = params.get('scene');
   (document.fonts ? document.fonts.load('800 40px Zuil').catch(() => {}) : Promise.resolve()).then(refresh).then(() => {
-    if (only === 'opening') { const again = () => { show(sceneSplash()); setTimeout(again, 3500); }; again(); return; }
+    if (only === 'opening') { const again = () => { show(sceneSplash()); setTimeout(again, 2500); }; again(); return; }
     if (only != null && content) {
       const n = +only;
       show(only === 'rust' ? sceneRust() : only === 'overzicht' ? sceneOverzicht(0, 60000) : sceneConcept(concepts()[n] || concepts()[0], n || 0, 60000));
