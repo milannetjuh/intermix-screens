@@ -237,8 +237,8 @@
       cards.append(k);
     });
     s.append(cards, voet(hl, ms));
-    // Na een paar tellen: de rest dimt, het concept dat zo komt licht op
-    setTimeout(() => s.classList.add('pick'), Math.min(ms * .45, 2600));
+    // Na een paar tellen: de rest dimt, het concept dat zo komt licht op (alleen als er een is aangewezen)
+    if (hl >= 0) setTimeout(() => s.classList.add('pick'), Math.min(ms * .45, 2600));
     return s;
   }
 
@@ -316,23 +316,29 @@
     });
   }
 
-  // ---------- De ronde: video (of rust), dan elk concept: overzicht → uitleg ----------
+  // ---------- De ronde ----------
+  // Opening → wachtscherm (de haak) → overzicht (één keer) → elk concept → video's uit de playlist → opnieuw.
+  // Mensen kijken vaak maar even: de concepten komen dus vóór een (mogelijk lange) video.
   async function cycle() {
     const id = ++cycleId;
     clearTimeout(timer);
     if (!content) { await refresh(); }
-    if (content && splashOn()) { show(sceneSplash()); await wait(splashMs()); if (id !== cycleId) return; }
-    const list = media();
-    if (list.length) { for (const it of list) { await playMedia(it); if (id !== cycleId) return; } }
-    else if (content) { show(sceneRust()); await wait(secs(content.rust && content.rust.seconden, 8)); }
-    if (!content || !concepts().length) { log('geen inhoud, opnieuw over 30 s'); await wait(30000); return cycle(); }
+    if (!content) { log('geen inhoud, opnieuw over 30 s'); await wait(30000); return cycle(); }
+    if (splashOn()) { show(sceneSplash()); await wait(splashMs()); if (id !== cycleId) return; }
+    if (!(content.rust && content.rust.aan === false)) { show(sceneRust()); await wait(secs(content.rust && content.rust.seconden, 6)); if (id !== cycleId) return; }
     const cs = concepts();
-    for (let i = 0; i < cs.length; i++) {
-      const ov = secs(content.overzicht && content.overzicht.seconden, 6);
-      show(sceneOverzicht(i, ov)); await wait(ov); if (id !== cycleId) return;
-      const cm = secs(cs[i].seconden || (content.concept && content.concept.seconden), 20);
-      show(sceneConcept(cs[i], i, cm)); await wait(cm); if (id !== cycleId) return;
+    if (cs.length) {
+      if (!(content.overzicht && content.overzicht.aan === false)) {
+        const ov = secs(content.overzicht && content.overzicht.seconden, 6);
+        show(sceneOverzicht(-1, ov)); await wait(ov); if (id !== cycleId) return;
+      }
+      for (let i = 0; i < cs.length; i++) {
+        const cm = secs(cs[i].seconden || (content.concept && content.concept.seconden), 20);
+        show(sceneConcept(cs[i], i, cm)); await wait(cm); if (id !== cycleId) return;
+      }
     }
+    for (const it of media()) { await playMedia(it); if (id !== cycleId) return; }
+    if (!cs.length && !media().length) { log('geen concepten of video, opnieuw over 30 s'); await wait(30000); }
     cycle();
   }
 
@@ -351,7 +357,7 @@
     if (only === 'opening') { const again = () => { show(sceneSplash()); setTimeout(again, 2500); }; again(); return; }
     if (only != null && content) {
       const n = +only;
-      show(only === 'rust' ? sceneRust() : only === 'overzicht' ? sceneOverzicht(0, 60000) : sceneConcept(concepts()[n] || concepts()[0], n || 0, 60000));
+      show(only === 'rust' ? sceneRust() : only === 'overzicht' ? sceneOverzicht(-1, 60000) : sceneConcept(concepts()[n] || concepts()[0], n || 0, 60000));
       return;
     }
     cycle();
