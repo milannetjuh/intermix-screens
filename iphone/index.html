@@ -742,6 +742,10 @@
     k.append(kop('h1', '', o.titel || 'Waar kunnen wij je mee *helpen?*', .1), el('div', 'streep'));
     if (o.subtitel) { const p = el('p', 'sub masker'); p.append(txt('span', '', o.subtitel)); p.style.setProperty('--d', '.4s'); k.append(p); }
     s.append(k);
+    // Past de kop niet boven de tegels (bijv. als de zuil een breder lettertype gebruikt)? Dan de kop kleiner tot hij past.
+    const pas = () => { const h1 = k.querySelector('h1'); let px = 112; h1.style.fontSize = '';
+      while (k.offsetTop + k.offsetHeight > TEGELS[0].y - 28 && px > 64) { px -= 6; h1.style.fontSize = px + 'px'; } };
+    s._fit = () => { pas(); if (document.fonts) document.fonts.ready.then(pas); setTimeout(pas, 1500); };
     concepts().slice(0, 4).forEach((c, i) => {
       const r = TEGELS[i], t = metD(el('div', 'tg tg-' + (c.stijl || 'kvs') + (c.lettertype ? ' f-' + c.lettertype : '')), (.45 + i * .12).toFixed(2));
       Object.assign(t.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
