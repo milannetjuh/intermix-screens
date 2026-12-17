@@ -9,6 +9,16 @@
   /* Merkfonts per concept (alleen vrije fonts, OFL): Noto Sans voor Pimmix en Kracht van Synergie (opvolger van Droid Sans op krachtvansynergie.nl) */
   @font-face { font-family: "Noto"; font-weight: 100 900; src: url("fonts/NotoSans.ttf") format("truetype"); font-display: block; }
   .f-noto, .f-noto * { font-family: "Noto", "Segoe UI", system-ui, sans-serif; }
+  /* Gelicenseerde merkfonts staan NIET in deze (openbare) map maar zijn als systeemfont op de zuil geinstalleerd.
+     De pagina zoekt ze op naam; ontbreken ze (andere pc, of nog niet geinstalleerd), dan valt hij terug op Montserrat. */
+  @font-face { font-family: "Intermix"; font-weight: 100 549; src: local("Code Pro LC"), local("Code-Pro-LC"); font-display: block; }
+  @font-face { font-family: "Intermix"; font-weight: 550 849; src: local("Code Pro Bold LC"), local("Code-Pro-Bold-LC"); font-display: block; }
+  @font-face { font-family: "Intermix"; font-weight: 850 1000; src: local("Code Pro Black LC"), local("Code-Pro-Black-LC"); font-display: block; }
+  @font-face { font-family: "IJzersterk"; font-weight: 100 499; src: local("Museo 300"), local("Museo-300"); font-display: block; }
+  @font-face { font-family: "IJzersterk"; font-weight: 500 799; src: local("Museo 700"), local("Museo-700"); font-display: block; }
+  @font-face { font-family: "IJzersterk"; font-weight: 800 1000; src: local("Museo 900 Regular"), local("Museo900-Regular"), local("Museo 900"); font-display: block; }
+  .f-museo, .f-museo * { font-family: "IJzersterk", "Zuil", "Segoe UI", system-ui, sans-serif; }
+  .f-montserrat, .f-montserrat * { font-family: "Zuil", "Segoe UI", system-ui, sans-serif; }
   :root {
     --blauw: #00AEC7; --blauw-inkt: #00788A; --petrol: #06272E; --navy: #265566; --oranje: #FE931F;
     --licht: #F3F5F5; --tekst: #06272E; --tekst-2: #3D575C;
@@ -16,7 +26,7 @@
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 100%; height: 100%; background: #000; overflow: hidden; cursor: none; }
-  body { font-family: "Zuil", "Segoe UI", system-ui, sans-serif; color: var(--tekst); }
+  body { font-family: "Intermix", "Zuil", "Segoe UI", system-ui, sans-serif; color: var(--tekst); }
 
   /* De stage vult het scherm; ?rotate=90 / 270 draait hem voor een scherm dat de Pi liggend aanstuurt. */
   #stage { position: fixed; left: 50%; top: 50%; width: 100vw; height: 100vh; transform: translate(-50%, -50%); overflow: hidden; background: var(--petrol); }
@@ -318,7 +328,7 @@
   const media = () => (playlist && Array.isArray(playlist.items) ? playlist.items : []).filter(it => it && it.src && (it.type === 'video' || it.type === 'image'));
   const concepts = () => (content && Array.isArray(content.concepten) ? content.concepten : []).filter(c => c && c.naam && c.aan !== false);
   const secs = (v, d) => (+v > 0 ? +v : d) * 1000 * SPEED;
-  function preload() { if (document.fonts) ['400 20px Noto', '600 20px Noto', '800 20px Noto'].forEach(f => document.fonts.load(f).catch(() => {}));
+  function preload() { if (document.fonts) ['400 20px Noto', '600 20px Noto', '800 20px Noto', '400 20px Intermix', '700 20px Intermix', '900 20px Intermix', '300 20px IJzersterk', '700 20px IJzersterk', '900 20px IJzersterk'].forEach(f => document.fonts.load(f).catch(() => {}));
     ['logo-wit.png', 'fotos/winkel-held.jpg'].concat(...concepts().map(c => [c.logo, c.foto, c.band])).forEach(src => { if (src) { const i = new Image(); i.src = src; } }); }
 
   // ---------- Kleine bouwstenen ----------

@@ -86,6 +86,7 @@
     },
     {
       "naam": "EZ-Mix",
+      "lettertype": "montserrat",
       "logo": "logo-ezmix-wit.png",
       "kleur": "#0B0F16",
       "accent": "#D43A1E",
@@ -113,6 +114,7 @@
     },
     {
       "naam": "IJzersterk",
+      "lettertype": "museo",
       "logo": "logo-ijzersterk-oranje.png",
       "kleur": "#282961",
       "accent": "#ED722C",
