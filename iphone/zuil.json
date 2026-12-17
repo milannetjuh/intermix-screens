@@ -14,7 +14,8 @@
     "titel": "Even *wachten?*",
     "tekst": "Ontdek in de tussentijd wat wij voor je kunnen doen",
     "seconden": 6,
-    "foto": "fotos/winkel-held.jpg"
+    "foto": "fotos/winkel-held.jpg",
+    "lagen": "wachtscherm/"
   },
   "video": {
     "maxSeconden": 120

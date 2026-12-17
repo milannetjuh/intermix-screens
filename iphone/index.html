@@ -186,6 +186,23 @@
   #debug { position: absolute; left: 8px; bottom: 8px; z-index: 10; font: 12px/1.4 ui-monospace, Consolas, monospace; color: #fff; background: rgba(0,0,0,.6);
            padding: 4px 8px; border-radius: 4px; display: none; white-space: pre; }
   body.debug #debug { display: block; }
+  /* ---------- Wachtscherm uit een Photoshop-ontwerp (wachtscherm/lagen.json): elke laag komt apart binnen ---------- */
+  .wacht { background: var(--ws-bg, #F6F6F6); }
+  .wacht .ws-foto { position: absolute; overflow: hidden; clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
+                    transition: clip-path 1.1s cubic-bezier(.76, 0, .24, 1) .1s; }
+  .wacht.go .ws-foto { clip-path: polygon(0 0, 100% 0, 100% var(--r), 0 var(--l)); }
+  .wacht .ws-foto img { width: 100%; height: 100%; display: block; transform: scale(1.1); transform-origin: 50% 30%;
+                        transition: transform var(--dur, 8s) cubic-bezier(.2, .7, .2, 1); }
+  .wacht.go .ws-foto img { transform: none; }
+  .wacht .ws { position: absolute; display: block; }
+  .wacht .ws-masker { position: absolute; overflow: hidden; padding-bottom: 24px; margin-bottom: -24px; }
+  .wacht .ws-masker img { display: block; transform: translateY(110%); transition: transform 1s var(--uit) var(--d); }
+  .wacht.go .ws-masker img { transform: none; }
+  .wacht .ws-lijn { transform: scaleX(0); transform-origin: 0 50%; transition: transform .8s cubic-bezier(.65, 0, .35, 1) var(--d); }
+  .wacht.go .ws-lijn { transform: none; }
+  .wacht .ws-tegel { opacity: 0; transform: translateY(40px) scale(.9);
+                     transition: opacity .5s var(--uit) var(--d), transform .7s cubic-bezier(.34, 1.56, .64, 1) var(--d); }
+  .wacht.go .ws-tegel { opacity: 1; transform: none; }
 </style>
 <script src="qr.js"></script>
 </head>
@@ -234,7 +251,7 @@
   async function refresh() {
     try { const t = await getText(PLAYLIST_URL); if (t !== playlistText) { playlist = JSON.parse(t); playlistText = t; log('nieuwe playlist'); } }
     catch (e) { log('playlist niet bereikbaar: ' + e.message); }
-    try { const t = await getText(CONTENT_URL); if (t !== contentText) { content = JSON.parse(t); contentText = t; preload(); log('nieuwe inhoud'); applySettings(content.zuil || {}); } }
+    try { const t = await getText(CONTENT_URL); if (t !== contentText) { content = JSON.parse(t); contentText = t; preload(); await laadWacht(); log('nieuwe inhoud'); applySettings(content.zuil || {}); } }
     catch (e) { log('inhoud niet bereikbaar: ' + e.message); }
   }
 
@@ -379,6 +396,31 @@
     return f;
   }
 
+  // Wachtscherm uit een Photoshop-ontwerp: posities en bewegingen staan in <map>/lagen.json
+  let wachtLagen = null;
+  async function laadWacht() {
+    const map = content && content.rust && content.rust.lagen; if (!map) { wachtLagen = null; return; }
+    try { const r = await fetch(map + 'lagen.json', { cache: 'no-cache' }); const j = await r.json(); j.map = map; wachtLagen = j;
+          [j.foto && j.foto.src].concat(j.lagen.map(l => l.src)).forEach(src => { if (src) { const i = new Image(); i.src = map + src; } }); }
+    catch (e) { wachtLagen = null; log('wachtscherm-lagen niet geladen: ' + e); }
+  }
+  function sceneWacht(ms) {
+    const j = wachtLagen, s = el('section', 'scene wacht'), px = v => v + 'px';
+    s.style.setProperty('--ws-bg', j.achtergrond || '#F6F6F6');
+    const pos = (e, l) => { Object.assign(e.style, { left: px(l.x), top: px(l.y), width: px(l.w), height: px(l.h) }); return e; };
+    if (j.foto) {
+      const f = pos(el('div', 'ws-foto'), j.foto), sch = j.foto.schuin || [j.foto.h, j.foto.h];
+      zet(f, { '--l': px(sch[0]), '--r': px(sch[1]), '--dur': (ms / 1000 + 2) + 's' }); f.append(img(j.map + j.foto.src, '')); s.append(f);
+    }
+    j.lagen.forEach(l => {
+      const i = img(j.map + l.src, ''); i.style.setProperty('--d', (l.d || 0) + 's');
+      if (l.fx === 'masker') { const m = pos(el('div', 'ws-masker'), l); i.style.width = '100%'; m.append(i); s.append(m); return; }
+      pos(i, l); i.classList.add('ws', l.fx === 'lijn' ? 'ws-lijn' : l.fx === 'tegel' ? 'ws-tegel' : 'in'); s.append(i);
+    });
+    return s;
+  }
+  const rustScene = ms => (wachtLagen ? sceneWacht(ms) : sceneRust(ms));
+
   function sceneRust(ms) {
     const r = content && content.rust || {};
     const s = el('section', 'scene rust');
@@ -504,7 +546,7 @@
     if (!content) { await refresh(); }
     if (!content) { log('geen inhoud, opnieuw over 30 s'); await wait(30000); return cycle(); }
     if (splashOn()) { show(sceneSplash()); await wait(splashMs()); if (id !== cycleId) return; }
-    if (!(content.rust && content.rust.aan === false)) { const rm = secs(content.rust && content.rust.seconden, 6); show(sceneRust(rm)); await wait(rm); if (id !== cycleId) return; }
+    if (!(content.rust && content.rust.aan === false)) { const rm = secs(content.rust && content.rust.seconden, 6); show(rustScene(rm)); await wait(rm); if (id !== cycleId) return; }
     const cs = concepts();
     if (cs.length) {
       let naOverzicht = false;
@@ -548,7 +590,7 @@
     }
     if (only != null && content) {
       const n = +only;
-      show(only === 'rust' ? sceneRust(60000) : only === 'overzicht' ? sceneOverzicht() : sceneConcept(concepts()[n] || concepts()[0], n || 0, 60000));
+      show(only === 'rust' ? rustScene(60000) : only === 'overzicht' ? sceneOverzicht() : sceneConcept(concepts()[n] || concepts()[0], n || 0, 60000));
       return;
     }
     cycle();
