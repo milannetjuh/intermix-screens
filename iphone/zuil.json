@@ -22,7 +22,7 @@
   },
   "overzicht": {
     "titel": "Waar kunnen wij je mee *helpen?*",
-    "subtitel": "Drie oplossingen die elkaar versterken",
+    "subtitel": "Vier oplossingen die elkaar versterken",
     "seconden": 6
   },
   "concept": {
@@ -31,6 +31,34 @@
     "qrTekst": "Scan de QR-code en lees verder op je telefoon"
   },
   "concepten": [
+    {
+      "naam": "Kracht van Synergie",
+      "kortNaam": "Synergie",
+      "logo": "logo-kvs-wit.png",
+      "kleur": "#06343D",
+      "accent": "#00AEC7",
+      "accentInkt": "#06272E",
+      "accentLicht": "#7FDCEA",
+      "accentDonker": "#00879B",
+      "stip": "#FE931F",
+      "foto": "fotos/kvs-held.jpg",
+      "band": "fotos/kvs-band.jpg",
+      "overgang": "schuif",
+      "kop": "Internet *strategisch* inzetten",
+      "kort": "Website of webshop als drijfkracht achter nieuwe klanten",
+      "intro": "Een totaalpakket voor ondernemers: in plaats van een losse website beheer je alle onderdelen, die onderling met elkaar verbonden zijn.",
+      "vraag": "Wat zit erin?",
+      "punten": [
+        "Een resultaatgerichte website of webshop",
+        "Gevonden worden met de Google-module",
+        "Klanten werven en contact houden met de Communicatiemodule"
+      ],
+      "feit": {
+        "getal": "5",
+        "tekst": "modules die met elkaar verbonden zijn"
+      },
+      "link": "https://intermix.nl/kracht-van-synergie"
+    },
     {
       "naam": "Pimmix",
       "logo": "logo-pimmix-wit.png",

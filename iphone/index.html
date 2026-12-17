@@ -114,6 +114,10 @@
   .band::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--diep) 0%, var(--diep) 30%, transparent 92%); opacity: .88; }
   .band .bl { position: absolute; left: 80px; top: 112px; height: 88px; }
   .band span { position: absolute; left: 80px; top: 232px; max-width: 700px; font-size: 36px; font-weight: 600; line-height: 1.3; color: rgba(255,255,255,.88); }
+  /* Vier concepten: lagere banden zodat ze alle vier passen */
+  .banden.vier .band { height: 300px; }
+  .banden.vier .band .bl { top: 64px; height: 76px; }
+  .banden.vier .band span { top: 172px; font-size: 32px; }
 
   /* ---------- Concept: foto en kleuren van het concept zelf ---------- */
   .concept { background: var(--diep); color: #fff; --hl: var(--accent); --hl-inkt: var(--accent-inkt); }
@@ -142,7 +146,7 @@
   /* ---------- Voet: welke concepten er zijn, en hoe lang dit scherm nog staat ---------- */
   .voet { position: absolute; left: 80px; right: 80px; bottom: 56px; display: flex; gap: 16px; }
   .voet div { flex: 1; }
-  .voet small { display: block; font-size: 25px; font-weight: 600; color: rgba(255,255,255,.42); margin-bottom: 12px; }
+  .voet small { display: block; font-size: 25px; font-weight: 600; color: rgba(255,255,255,.42); margin-bottom: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .voet div.nu small { color: #fff; }
   .voet s { display: block; height: 6px; border-radius: 3px; background: rgba(255,255,255,.16); overflow: hidden; text-decoration: none; }
   .voet s::after { content: ""; display: block; height: 100%; width: 100%; background: var(--accent, var(--blauw)); transform-origin: 0 50%; transform: scaleX(0); }
@@ -339,7 +343,7 @@
     const v = el('div', 'voet');
     concepts().forEach((c, i) => {
       const d = el('div', i < active ? 'klaar' : i === active ? 'nu' : '');
-      d.append(txt('small', '', c.naam), el('s'));
+      d.append(txt('small', '', c.kortNaam || c.naam), el('s'));
       if (i === active) d.style.setProperty('--t', ms + 'ms');
       v.append(d);
     });
@@ -432,6 +436,7 @@
 
   // Waar de banden staan, zodat het concept daarna uit precies die band kan groeien
   const BAND = { top: 624, h: 400, gap: 16 };
+  const bandH = () => (concepts().length > 3 ? 300 : BAND.h);   // bij vier concepten zijn de banden lager
   function sceneOverzicht() {
     const o = content.overzicht || {};
     const s = el('section', 'scene overzicht');
@@ -441,7 +446,8 @@
     if (o.subtitel) { const p = el('p', 'sub masker'); p.append(txt('span', '', o.subtitel)); p.style.setProperty('--d', '.35s'); k.append(p); }
     s.append(k);
     const banden = el('div', 'banden');
-    concepts().slice(0, 3).forEach((c, i) => {
+    if (concepts().length > 3) banden.classList.add('vier');
+    concepts().slice(0, 4).forEach((c, i) => {
       const b = zet(el('div', 'band'), kleuren(c));
       b.style.setProperty('--d', (.3 + i * .14) + 's'); b.style.setProperty('--van', (i % 2 ? '' : '-') + '100%');
       if (c.band) { const bg = img(c.band, 'bg'); bg.onerror = () => bg.remove(); b.append(bg); }
@@ -493,7 +499,7 @@
 
   // Hoe concept i binnenkomt. Na het overzicht groeit het uit zijn eigen band; anders met de overgang uit zuil.json.
   function fxConcept(c, i, naOverzicht) {
-    if (naOverzicht && i < 3) { const top = BAND.top + i * (BAND.h + BAND.gap); return { type: 'groei', vars: { '--t': top + 'px', '--b': (1920 - top - BAND.h) + 'px' } }; }
+    if (naOverzicht && i < 4) { const h = bandH(), top = BAND.top + i * (h + BAND.gap); return { type: 'groei', vars: { '--t': top + 'px', '--b': (1920 - top - h) + 'px' } }; }
     const type = ['groei', 'veeg', 'lamellen', 'schuif', 'vervaag'].includes(c.overgang) ? c.overgang : 'schuif';
     return { type, a: c.accent || '#00AEC7', b: c.kleur || '#06272E' };
   }
