@@ -1,7 +1,7 @@
 // Keeps the player running when the internet drops.
 // - The page itself, playlist.json and zuil.json: network first, cached copy as fallback.
 // - Media (video/images): cached the first time, then served from the cache.
-const CACHE = 'intermix-iphone-v3';
+const CACHE = 'intermix-iphone-v4';
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', 'index.html', 'qr.js', 'zuil.json', 'fonts/Montserrat.ttf', 'logo-wit.png', 'logo-kleur.png', 'icoon-wit.png', 'logo-pimmix-wit.png', 'logo-ezmix-wit.png', 'logo-ijzersterk-wit.png', 'logo-ijzersterk-oranje.png', 'fotos/winkel-held.jpg', 'fotos/pimmix-held.jpg', 'fotos/ezmix-held.jpg', 'fotos/ijzersterk-held.jpg', 'fotos/pimmix-band.jpg', 'fotos/ezmix-band.jpg', 'fotos/ijzersterk-band.jpg'])).then(() => self.skipWaiting()));
@@ -31,7 +31,8 @@ self.addEventListener('fetch', (e) => {
   // Page + JSON: try the network, fall back to the last good copy (JSON keyed without the ?t= query).
   const key = url.pathname.endsWith('.json') ? url.pathname : req;
   e.respondWith(
-    fetch(req).then(res => {
+    // cache: 'no-cache' = altijd bij GitHub navragen of er een nieuwere versie is (anders tot 10 minuten de oude)
+    fetch(req, { cache: 'no-cache' }).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(key, copy)); }
       return res;
     }).catch(() => caches.match(key).then(r => r || Response.error()))
