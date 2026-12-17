@@ -17,7 +17,7 @@
   @font-face { font-family: "IJzersterk"; font-weight: 100 499; src: local("Museo 300"), local("Museo-300"); font-display: block; }
   @font-face { font-family: "IJzersterk"; font-weight: 500 799; src: local("Museo 700"), local("Museo-700"); font-display: block; }
   @font-face { font-family: "IJzersterk"; font-weight: 800 1000; src: local("Museo 900 Regular"), local("Museo900-Regular"), local("Museo 900"); font-display: block; }
-  .f-museo, .f-museo * { font-family: "IJzersterk", "Zuil", "Segoe UI", system-ui, sans-serif; }
+  .f-museo, .f-museo * { font-family: "IJzersterk", "Museo", "Zuil", "Segoe UI", system-ui, sans-serif; }
   .f-montserrat, .f-montserrat * { font-family: "Zuil", "Segoe UI", system-ui, sans-serif; }
   :root {
     --blauw: #00AEC7; --blauw-inkt: #00788A; --petrol: #06272E; --navy: #265566; --oranje: #FE931F;
@@ -26,7 +26,9 @@
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 100%; height: 100%; background: #000; overflow: hidden; cursor: none; }
-  body { font-family: "Intermix", "Zuil", "Segoe UI", system-ui, sans-serif; color: var(--tekst); }
+  body { font-family: "Intermix", "Code Pro LC", "Zuil", "Segoe UI", system-ui, sans-serif; color: var(--tekst); }
+  /* Op de zuil (Linux) vindt Chromium de merkfonts soms niet via local(); dan op familienaam. Code Pro heeft per gewicht een eigen familie. */
+  h1, h2, b, strong, .voet small { font-family: "Intermix", "Code Pro Bold LC", "Zuil", "Segoe UI", system-ui, sans-serif; font-synthesis: none; }
 
   /* De stage vult het scherm; ?rotate=90 / 270 draait hem voor een scherm dat de Pi liggend aanstuurt. */
   #stage { position: fixed; left: 50%; top: 50%; width: 100vw; height: 100vh; transform: translate(-50%, -50%); overflow: hidden; background: var(--petrol); }
