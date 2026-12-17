@@ -59,14 +59,10 @@
   .doek.lamellen i:nth-child(even) { background: var(--b); }
   @keyframes lat { 0% { transform: translateY(-101%); } 44%, 56% { transform: none; } 100% { transform: translateY(101%); } }
 
-  /* ---------- Handtekening uit de socials: een markeerstift-balk achter de kern van de kop, met een stip erachter ---------- */
-  mark.hl { color: inherit; background: linear-gradient(var(--hl), var(--hl)) no-repeat 0 52% / 0% .9em; padding: 0 .1em; margin: 0 -.04em;
-            -webkit-box-decoration-break: clone; box-decoration-break: clone;
-            transition: background-size .75s cubic-bezier(.65, 0, .35, 1) var(--hd, 1s), color .3s ease calc(var(--hd, 1s) + .35s); }
-  .scene.go mark.hl { background-size: 100% .9em; color: var(--hl-inkt); }
-  mark.hl::after { content: ""; display: inline-block; width: .2em; height: .2em; margin-left: .08em; border-radius: 50%; background: var(--stip);
-                   transform: scale(0); transition: transform .45s cubic-bezier(.34, 1.56, .64, 1) calc(var(--hd, 1s) + .6s); }
-  .scene.go mark.hl::after { transform: scale(1); }
+  /* ---------- Het kernwoord van de kop (tussen *sterretjes*) kleurt na het binnenkomen in de accentkleur ---------- */
+  mark.hl { color: inherit; background: none; padding: 0; transition: color .6s ease var(--hd, 1s); }
+  .scene.go mark.hl { color: var(--hl); }
+  mark.hl::after { display: none; }
 
   /* ---------- Video ---------- */
   .scene.video { background: #000; }
@@ -169,8 +165,7 @@
      hele scherm, en daartussen staat het beeld helemaal stil (ook de voortgangsbalk onderin beweegt niet). */
   body.licht .scene .in, body.licht .masker > span, body.licht .band { transform: none !important; opacity: 1 !important; transition: none !important; }
   body.licht .foto { transform: none !important; transition: none !important; will-change: auto; }
-  body.licht mark.hl { transition: none !important; background-size: 100% .9em; color: var(--hl-inkt); }
-  body.licht mark.hl::after { transition: none !important; transform: scale(1); }
+  body.licht mark.hl { transition: none !important; color: var(--hl); }
   body.licht .splash .logo { animation: none !important; transform: none; clip-path: none; opacity: 1; }
   body.licht .doek { display: none; }
   body.licht .fx-vervaag { transition-duration: .5s; }
