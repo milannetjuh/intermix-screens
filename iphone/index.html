@@ -6,6 +6,9 @@
 <title>Intermix Screens · Digitale zuil</title>
 <style>
   @font-face { font-family: "Zuil"; font-weight: 100 900; src: url("fonts/Montserrat.ttf") format("truetype"); font-display: block; }
+  /* Merkfonts per concept (alleen vrije fonts, OFL): Noto Sans voor Pimmix en Kracht van Synergie (opvolger van Droid Sans op krachtvansynergie.nl) */
+  @font-face { font-family: "Noto"; font-weight: 100 900; src: url("fonts/NotoSans.ttf") format("truetype"); font-display: block; }
+  .f-noto, .f-noto * { font-family: "Noto", "Segoe UI", system-ui, sans-serif; }
   :root {
     --blauw: #00AEC7; --blauw-inkt: #00788A; --petrol: #06272E; --navy: #265566; --oranje: #FE931F;
     --licht: #F3F5F5; --tekst: #06272E; --tekst-2: #3D575C;
@@ -315,7 +318,8 @@
   const media = () => (playlist && Array.isArray(playlist.items) ? playlist.items : []).filter(it => it && it.src && (it.type === 'video' || it.type === 'image'));
   const concepts = () => (content && Array.isArray(content.concepten) ? content.concepten : []).filter(c => c && c.naam && c.aan !== false);
   const secs = (v, d) => (+v > 0 ? +v : d) * 1000 * SPEED;
-  function preload() { ['logo-wit.png', 'fotos/winkel-held.jpg'].concat(...concepts().map(c => [c.logo, c.foto, c.band])).forEach(src => { if (src) { const i = new Image(); i.src = src; } }); }
+  function preload() { if (document.fonts) ['400 20px Noto', '600 20px Noto', '800 20px Noto'].forEach(f => document.fonts.load(f).catch(() => {}));
+    ['logo-wit.png', 'fotos/winkel-held.jpg'].concat(...concepts().map(c => [c.logo, c.foto, c.band])).forEach(src => { if (src) { const i = new Image(); i.src = src; } }); }
 
   // ---------- Kleine bouwstenen ----------
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -448,7 +452,7 @@
     const banden = el('div', 'banden');
     if (concepts().length > 3) banden.classList.add('vier');
     concepts().slice(0, 4).forEach((c, i) => {
-      const b = zet(el('div', 'band'), kleuren(c));
+      const b = zet(el('div', 'band' + (c.lettertype ? ' f-' + c.lettertype : '')), kleuren(c));
       b.style.setProperty('--d', (.3 + i * .14) + 's'); b.style.setProperty('--van', (i % 2 ? '' : '-') + '100%');
       if (c.band) { const bg = img(c.band, 'bg'); bg.onerror = () => bg.remove(); b.append(bg); }
       const l = img(c.logo, 'bl'); l.onerror = () => l.replaceWith(txt('b', 'bl', c.naam));
@@ -461,7 +465,7 @@
 
   function sceneConcept(c, i, ms) {
     const g = content.concept || {};
-    const s = zet(el('section', 'scene concept'), kleuren(c));
+    const s = zet(el('section', 'scene concept' + (c.lettertype ? ' f-' + c.lettertype : '')), kleuren(c));
     if (c.foto) s.append(foto(c.foto, ms));
     const logo = img(c.logo || '', 'bl in'); logo.style.setProperty('--d', '.05s');
     logo.onerror = () => logo.replaceWith(Object.assign(txt('h1', 'bl', c.naam), { style: 'font-size:100px' }));
