@@ -215,6 +215,138 @@
   .wacht .ws-tegel { opacity: 0; transform: translateY(40px) scale(.9);
                      transition: opacity .5s var(--uit) var(--d), transform .7s cubic-bezier(.34, 1.56, .64, 1) var(--d); }
   .wacht.go .ws-tegel { opacity: 1; transform: none; }
+
+  /* =====================================================================================================
+     Eigen opbouw per concept, naar de huisstijlhandboeken en de eigen websites (zuil.json: "stijl" per concept,
+     "overzicht": { "stijl": "tegels" }). Alles komt binnen met dezelfde .in / .masker-bewegingen als de rest.
+     ===================================================================================================== */
+  .st .lg { position: absolute; z-index: 2; }
+  .st .blok { position: absolute; left: 72px; right: 72px; z-index: 2; }
+  .st h1 mark.hl { color: inherit; }
+  .scene.go.st h1 mark.hl { color: var(--hl); }
+  .st .qr2 { position: absolute; left: 72px; right: 72px; bottom: 150px; height: 190px; display: flex; align-items: center; gap: 30px; padding: 0 36px; z-index: 2; }
+  .st .qr2 > div:first-child { flex: 1; }
+  .st .qr2 b { display: block; font-size: 38px; line-height: 1.15; }
+  .st .qr2 span { display: block; font-size: 26px; margin-top: 8px; opacity: .75; }
+  .st .qr2 u { display: block; text-decoration: none; font-size: 26px; margin-top: 10px; font-weight: 700; }
+  .st .qr2 .code { width: 140px; height: 140px; padding: 8px; background: #fff; flex: none; }
+  .st .qr2 .code svg { width: 100%; height: 100%; display: block; }
+  .st .voet { left: 72px; right: 72px; }
+  .st .voet small { font-size: 24px; color: var(--vt-uit); }
+  .st .voet div.nu small { color: var(--vt-nu); }
+  .st .voet s { background: var(--vt-baan); }
+  .st .voet s::after { background: var(--vt-vul); }
+  .st .voet div.klaar s::after { background: var(--vt-klaar); }
+
+  /* ---- Kracht van Synergie (krachtvansynergie.nl): wit, teal koppen, grijze tekst, het modulewiel, oranje knoppen ---- */
+  .st-kvs { background: #fff; color: #777; --hl: #00AEC7; --vt-uit: #B5B5B5; --vt-nu: #555; --vt-baan: #E6E6E6; --vt-vul: #00AEC7; --vt-klaar: #9ADCE6; }
+  .st-kvs .lg { left: 72px; top: 76px; height: 124px; }
+  .st-kvs h1 { font-size: 92px; font-weight: 700; line-height: 1.08; color: #00AEC7; letter-spacing: -.01em; }
+  .st-kvs .intro { margin-top: 30px; font-size: 33px; line-height: 1.5; color: #7A7A7A; }
+  .st-kvs .wiel { position: absolute; left: 270px; top: 680px; width: 540px; height: 540px; }
+  .st-kvs .wiel svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .st-kvs .wd { transform-box: fill-box; transform-origin: center; opacity: 0; transform: scale(.6); transition: opacity .5s var(--uit), transform .8s cubic-bezier(.34, 1.4, .64, 1); transition-delay: var(--d); }
+  .scene.go.st-kvs .wd { opacity: 1; transform: none; }
+  .st-kvs .legenda { position: absolute; left: 72px; right: 72px; top: 1272px; display: grid; grid-template-columns: 1fr 1fr; row-gap: 26px; column-gap: 24px; }
+  .st-kvs .legenda div { display: flex; align-items: center; gap: 20px; font-size: 28px; font-weight: 700; text-transform: uppercase; letter-spacing: .01em; color: var(--k); }
+  .st-kvs .legenda i { flex: none; width: 60px; height: 60px; border-radius: 12px; background: var(--k); display: flex; align-items: center; justify-content: center; }
+  .st-kvs .legenda i svg { width: 32px; height: 32px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .st-kvs .qr2 { background: #F4F4F4; border-radius: 15px; color: #555; }
+  .st-kvs .qr2 b { color: #00AEC7; font-weight: 700; }
+  .st-kvs .qr2 u { display: inline-block; margin-top: 14px; background: #E28E27; color: #fff; border-radius: 15px; padding: 6px 18px; font-size: 22px; text-transform: uppercase; }
+
+  /* ---- Pimmix (Pimmix Brand Stuff): donker paars, roze/paars verloop, cyaan en geel als accent, lijn-iconen ---- */
+  .st-pimmix { background: linear-gradient(180deg, #160C3B 0%, #0F0829 100%); color: #fff; --hl: #EF3E7B; --vt-uit: rgba(255,255,255,.45); --vt-nu: #fff; --vt-baan: rgba(255,255,255,.16); --vt-vul: #EF3E7B; --vt-klaar: rgba(255,255,255,.5); }
+  .st-pimmix .lg { left: 72px; top: 76px; height: 70px; }
+  .st-pimmix .paneel { position: absolute; left: 72px; top: 196px; width: 936px; height: 520px; border-radius: 36px; background: #E6EBEF; overflow: hidden; }
+  .st-pimmix .paneel img { position: absolute; left: 90px; top: 40px; width: 756px; }
+  .st-pimmix .paneel::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: linear-gradient(90deg, #EF3E7B, #522AC1); }
+  .st-pimmix h1 { font-size: 104px; font-weight: 900; line-height: 1; letter-spacing: -.015em; }
+  .st-pimmix .intro { margin-top: 34px; font-size: 32px; font-weight: 300; line-height: 1.45; opacity: .85; }
+  .st-pimmix .vraag { margin-top: 34px; margin-bottom: 8px; font-size: 28px; font-weight: 700; color: #34D2DB; }
+  .st-pimmix .pt { display: flex; align-items: center; gap: 28px; height: 92px; font-size: 32px; font-weight: 600; line-height: 1.2; }
+  .st-pimmix .pt i { flex: none; width: 68px; height: 68px; border-radius: 18px; border: 2px solid var(--k); display: flex; align-items: center; justify-content: center; }
+  .st-pimmix .pt i svg { width: 34px; height: 34px; fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .st-pimmix .qr2 { background: #2B1356; border-radius: 28px; }
+  .st-pimmix .qr2 b { font-weight: 800; }
+  .st-pimmix .qr2 u { color: #34D2DB; }
+  .st-pimmix .qr2 .code { border-radius: 14px; }
+
+  /* ---- EZ-Mix (ez-mix.nl): rood vlak met lichtere diagonaal, wit Montserrat ExtraBold, foto over de rand, rechte hoeken ---- */
+  .st-ezmix { background: #F4F4F4; color: #000; --hl: #fff; --vt-uit: #9A9A9A; --vt-nu: #000; --vt-baan: #DDD; --vt-vul: #D43A1E; --vt-klaar: #999; }
+  .st-ezmix .rood { position: absolute; left: 0; top: 0; width: 1080px; height: 880px; background: #D43A1E; overflow: hidden; }
+  .st-ezmix .rood::after { content: ""; position: absolute; inset: 0; background: #E04B2E; clip-path: polygon(58% 0, 100% 0, 100% 100%, 30% 100%); }
+  .st-ezmix .lg { left: 72px; top: 80px; height: 62px; }
+  .st-ezmix h1 { font-size: 86px; font-weight: 800; line-height: 1.15; color: #fff; letter-spacing: -.01em; }
+  .st-ezmix .kort { margin-top: 26px; font-size: 40px; font-weight: 400; color: #fff; }
+  .st-ezmix .beeld { position: absolute; left: 72px; top: 600px; width: 936px; height: 480px; z-index: 1; overflow: hidden; box-shadow: 0 30px 60px rgba(0,0,0,.25); }
+  .st-ezmix .beeld img { width: 100%; height: 100%; object-fit: cover; object-position: center 40%; display: block; }
+  .st-ezmix .feit2 b { display: block; font-size: 110px; font-weight: 800; color: #D43A1E; letter-spacing: -.02em; line-height: 1; }
+  .st-ezmix .feit2 span { display: block; margin-top: 10px; font-size: 36px; font-weight: 700; }
+  .st-ezmix .lijst { list-style: none; }
+  .st-ezmix .lijst li { display: flex; align-items: baseline; gap: 26px; font-size: 32px; font-weight: 400; line-height: 1.3; margin-bottom: 18px; }
+  .st-ezmix .lijst li::before { content: ""; flex: none; width: 16px; height: 16px; background: #D43A1E; transform: translateY(-4px); }
+  .st-ezmix .qr2 { background: #fff; color: #000; }
+  .st-ezmix .qr2 b { font-weight: 800; }
+  .st-ezmix .qr2 u { display: inline-block; margin-top: 14px; background: #D43A1E; color: #fff; padding: 8px 26px; font-size: 22px; font-weight: 600; }
+
+  /* ---- IJzersterk (handboek): paars-blauw en oranje, Museo, het ij-icoon groot en afgesneden, de stappen als keten ---- */
+  .st-ijzersterk { background: #F6F6F6; color: #1D1D1B; --hl: #ED722C; --vt-uit: #9A9AB5; --vt-nu: #282961; --vt-baan: #DDDDE8; --vt-vul: #ED722C; --vt-klaar: #9A9AB5; }
+  .st-ijzersterk .boven { position: absolute; left: 0; top: 0; width: 1080px; height: 1000px; background: #282961; overflow: hidden; }
+  .st-ijzersterk .boven img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .55; transform: scale(1.08); transition: transform var(--dur, 10s) linear; }
+  .scene.on.st-ijzersterk .boven img { transform: none; }
+  .st-ijzersterk .boven::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(40,41,97,0) 30%, #282961 88%); }
+  .st-ijzersterk .ij { position: absolute; right: -60px; top: -120px; height: 760px; z-index: 1; }
+  .st-ijzersterk .ij.in { transform: translateY(-80px); }
+  .scene.go.st-ijzersterk .ij.in { transform: none; }
+  .st-ijzersterk .lg { left: 72px; top: 80px; height: 72px; }
+  .st-ijzersterk h1 { font-size: 98px; font-weight: 900; line-height: 1; color: #fff; }
+  .st-ijzersterk .intro { font-size: 32px; font-weight: 300; line-height: 1.42; color: #1D1D1B; }
+  .st-ijzersterk .vraag { margin-top: 26px; margin-bottom: 6px; font-size: 30px; font-weight: 700; color: #ED722C; }
+  .st-ijzersterk .keten { position: relative; }
+  .st-ijzersterk .keten::before { content: ""; position: absolute; left: 31px; top: 40px; bottom: 40px; width: 4px; background: #ED722C; transform-origin: 50% 0; transform: scaleY(0); transition: transform 1.6s cubic-bezier(.65, 0, .35, 1) 1.1s; }
+  .scene.go.st-ijzersterk .keten::before { transform: none; }
+  .st-ijzersterk .stap { position: relative; display: flex; align-items: center; gap: 30px; height: 88px; font-size: 33px; font-weight: 700; line-height: 1.2; }
+  .st-ijzersterk .stap b { flex: none; width: 66px; height: 66px; border-radius: 50%; background: #ED722C; color: #fff; font-size: 32px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+  .st-ijzersterk .qr2 { background: #ED722C; border-radius: 20px; color: #fff; }
+  .st-ijzersterk .qr2 b { font-weight: 900; }
+  .st-ijzersterk .qr2 u { color: #282961; }
+
+  /* ---- Overzicht met tegels: elk concept een tegel in zijn eigen huisstijl ---- */
+  .overzicht.tegels { background: #F6F6F6; color: #06272E; --hl: #00AEC7; }
+  .tegels .logo { position: absolute; left: 72px; top: 76px; height: 58px; }
+  .tegels .kop { position: absolute; left: 72px; right: 72px; top: 216px; }
+  .tegels h1 { font-size: 112px; font-weight: 700; line-height: 1; letter-spacing: -.01em; }
+  .tegels .streep { width: 136px; height: 9px; margin-top: 40px; background: #FE931F; transform-origin: 0 50%; transform: scaleX(0); transition: transform .8s cubic-bezier(.65, 0, .35, 1) .5s; }
+  .scene.go.tegels .streep { transform: none; }
+  .tegels .sub { margin-top: 28px; font-size: 42px; line-height: 1.25; color: #333; opacity: .78; }
+  .tg { position: absolute; overflow: hidden; border-radius: 28px; }
+  .tg.in { transform: translateY(40px) scale(.97); }
+  .tg > * { position: absolute; }
+  .tg-kvs { background: #fff; color: #00AEC7; border-radius: 15px; }
+  .tg-kvs .tl { left: 36px; top: 36px; height: 86px; }
+  .tg-kvs .wiel { right: 30px; top: 30px; width: 150px; height: 150px; }
+  .tg-kvs .wiel svg { width: 100%; height: 100%; display: block; }
+  .tg-kvs p { left: 36px; right: 36px; bottom: 40px; font-size: 30px; font-weight: 600; line-height: 1.3; }
+  .tg-pimmix { background: linear-gradient(165deg, #2B1356 0%, #160C3B 55%, #0F0829 100%); color: #fff; }
+  .tg-pimmix .tl { left: 40px; top: 48px; height: 66px; }
+  .tg-pimmix .ill { left: 16px; top: 200px; width: 426px; height: 300px; border-radius: 22px; background: #E6EBEF; padding: 26px 18px; object-fit: contain; }
+  .tg-pimmix .verloop { left: 40px; bottom: 214px; width: 120px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #EF3E7B, #522AC1); }
+  .tg-pimmix p { left: 40px; right: 40px; bottom: 48px; font-size: 38px; font-weight: 800; line-height: 1.2; }
+  .tg-ezmix { background: #D43A1E; color: #fff; border-radius: 0; }
+  .tg-ezmix::before { content: ""; position: absolute; inset: 0; background: #E04B2E; clip-path: polygon(62% 0, 100% 0, 100% 100%, 34% 100%); }
+  .tg-ezmix .tl { left: 40px; top: 44px; height: 54px; }
+  .tg-ezmix .getal { left: 38px; top: 148px; font-size: 76px; font-weight: 800; letter-spacing: -.02em; line-height: 1; }
+  .tg-ezmix .bij { left: 40px; top: 238px; font-size: 26px; font-weight: 600; }
+  .tg-ezmix p { left: 40px; right: 40px; bottom: 40px; font-size: 24px; font-weight: 400; line-height: 1.35; }
+  .tg-ijzersterk { background: #282961; color: #fff; }
+  .tg-ijzersterk .ijg { right: 40px; top: -70px; height: 470px; }
+  .tg-ijzersterk .tl { left: 44px; top: 52px; height: 62px; }
+  .tg-ijzersterk p { left: 44px; bottom: 52px; width: 520px; font-size: 36px; font-weight: 700; line-height: 1.25; }
+  /* Een concept groeit na het overzicht uit zijn eigen tegel (afgeronde hoeken lopen mee uit) */
+  .fx-groei.tegel-groei { clip-path: inset(var(--t) var(--r) var(--b) var(--l) round 28px); }
+  .fx-groei.tegel-groei.on { clip-path: inset(0 0 0 0 round 0); }
+  body.licht .st-kvs .wd, body.licht .st-ijzersterk .keten::before, body.licht .tegels .streep { transition: none !important; opacity: 1; transform: none; }
 </style>
 <script src="qr.js"></script>
 </head>
@@ -371,6 +503,7 @@
     fx = fx || {};
     const type = LICHT ? 'vervaag' : fx.type || 'vervaag', old = current; current = scene;
     scene.classList.add('fx-' + type);
+    if (fx.cls && type === 'groei') scene.classList.add(fx.cls);
     if (fx.vars) zet(scene, fx.vars);
     canvas.append(scene);
     if (scene._fit) scene._fit();
@@ -453,6 +586,7 @@
   const bandH = () => (concepts().length > 3 ? 300 : BAND.h);   // bij vier concepten zijn de banden lager
   function sceneOverzicht() {
     const o = content.overzicht || {};
+    if (o.stijl === 'tegels') return sceneTegels(o);
     const s = el('section', 'scene overzicht');
     s.append(img('logo-wit.png', 'logo in'));
     const k = el('div', 'kop');
@@ -473,7 +607,143 @@
     return s;
   }
 
+
+  // =====================================================================================================
+  // Eigen opbouw per concept (zuil.json: "stijl"). De teksten komen nog steeds uit zuil.json.
+  // =====================================================================================================
+  const ICO = {
+    web: '<path d="M18 8V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8"/><path d="M10 19v-3.96 3.15"/><path d="M7 19h5"/><rect width="6" height="10" x="16" y="12" rx="2"/>',
+    google: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+    comm: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/>',
+    klant: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    conv: '<path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z"/>',
+    sync: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+    chip: '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/>',
+    wissel: '<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>' };
+  const svgIco = (k, extra) => `<svg viewBox="0 0 24 24" ${extra || ''}>${ICO[k]}</svg>`;
+  const metD = (e, d) => { e.classList.add('in'); e.style.setProperty('--d', d + 's'); return e; };
+
+  // Het modulewiel van krachtvansynergie.nl, nagetekend: vier ringdelen om een teal hart
+  const WIEL = [['web', '#EDCC51', -135, -45], ['google', '#E28E27', -45, 45], ['comm', '#C25454', 45, 135], ['klant', '#82294E', 135, 225]];
+  function wiel(groot) {
+    const p = (rad, a) => [300 + rad * Math.cos(a * Math.PI / 180), 300 + rad * Math.sin(a * Math.PI / 180)].map(v => v.toFixed(1)).join(' ');
+    const R = 292, r = 150;
+    let s = '<svg viewBox="0 0 600 600">';
+    WIEL.forEach(([ic, k, a0, a1], n) => {
+      s += `<g class="wd" style="--d:${(.55 + n * .13).toFixed(2)}s"><path d="M${p(R, a0)} A${R} ${R} 0 0 1 ${p(R, a1)} L${p(r, a1)} A${r} ${r} 0 0 0 ${p(r, a0)} Z" fill="${k}" stroke="#fff" stroke-width="${groot ? 10 : 16}" stroke-linejoin="round"/>`;
+      if (groot) { const m = (a0 + a1) / 2 * Math.PI / 180, x = 300 + 221 * Math.cos(m), y = 300 + 221 * Math.sin(m);
+        s += `<svg x="${(x - 42).toFixed(1)}" y="${(y - 42).toFixed(1)}" width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICO[ic]}</svg>`; }
+      s += '</g>';
+    });
+    s += `<g class="wd" style="--d:.4s"><circle cx="300" cy="300" r="132" fill="#00B3CC"/>`;
+    if (groot) s += `<svg x="252" y="252" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICO.conv}</svg>`;
+    return s + '</g></svg>';
+  }
+
+  function qrKaart(c, tekst) {
+    const g = content.concept || {}, q = metD(el('div', 'qr2'), 1.2), d = el('div');
+    d.append(txt('b', '', g.qrTitel || 'Nieuwsgierig geworden?'), txt('span', '', tekst || g.qrTekst || 'Scan de QR-code en lees verder op je telefoon'),
+             txt('u', '', c.link.replace(/^https?:\/\/(www\.)?/, '')));
+    q.append(d, el('div', 'code', window.ZuilQR ? window.ZuilQR.svg(c.link) || '' : ''));
+    return q;
+  }
+  const punten = c => (c.punten || []).filter(Boolean);
+  const stapD = (ms, n) => Math.min(1.1, (ms / 1000 * .4) / Math.max(n, 1));   // punten komen één voor één binnen
+  const uw = 'Scan de QR-code en lees verder op uw telefoon';   // EZ-Mix en Pimmix spreken de klant aan met u (handboek)
+
+  const STIJLEN = {
+    kvs(c, i, ms, s) {
+      s.append(metD(img(c.logoKleur || 'merk/kvs-teal.png', 'lg'), .05));
+      const b = el('div', 'blok'); b.style.top = '262px';
+      b.append(kop('h1', '', c.kop, .15));
+      if (c.intro) b.append(txt('p', 'intro', c.intro, .45));
+      s.append(b, el('div', 'wiel', wiel(true)));
+      const leg = el('div', 'legenda');
+      [['web', '#D9B232', 'Website en webshop'], ['google', '#E28E27', 'Google-module'], ['comm', '#C25454', 'Communicatiemodule'], ['klant', '#82294E', 'Klantbeheermodule'], ['conv', '#00B3CC', 'Conversiemodule']]
+        .forEach(([k, kl, t], n) => { const d = metD(el('div', '', `<i>${svgIco(k)}</i>`), 1.1 + n * .12); d.style.setProperty('--k', kl); d.append(document.createTextNode(t)); leg.append(d); });
+      s.append(leg);
+      if (c.link) s.append(qrKaart(c));
+    },
+    pimmix(c, i, ms, s) {
+      s.append(metD(img(c.logo, 'lg'), .05));
+      const pan = metD(el('div', 'paneel'), .12); pan.append(img(c.illustratie || 'merk/pimmix-illustratie.jpg', '')); s.append(pan);
+      const b = el('div', 'blok'); b.style.top = '770px';
+      b.append(kop('h1', '', c.kop, .3));
+      if (c.intro) b.append(txt('p', 'intro', c.intro, .55));
+      const pts = punten(c);
+      if (pts.length) {
+        b.append(txt('p', 'vraag', c.vraag || 'Wat doet ' + c.naam + '?', .75));
+        const st = stapD(ms, pts.length), ik = ['sync', 'chip', 'wissel'], kl = ['#EF3E7B', '#34D2DB', '#ECC858'];
+        pts.forEach((p, k) => { const r = metD(el('div', 'pt', `<i style="--k:${kl[k % 3]}">${svgIco(ik[k % 3])}</i>`), (1.1 + k * st).toFixed(2)); r.append(txt('span', '', p)); b.append(r); });
+      }
+      s.append(b);
+      if (c.link) s.append(qrKaart(c, uw));
+    },
+    ezmix(c, i, ms, s) {
+      s.append(el('div', 'rood'), metD(img(c.logoWit || 'merk/ezmix-wit.png', 'lg'), .05));
+      const b = el('div', 'blok'); b.style.top = '220px';
+      b.append(kop('h1', '', c.kop, .15));
+      if (c.kort) b.append(txt('p', 'kort', c.kort, .4));
+      s.append(b);
+      const bd = metD(el('div', 'beeld'), .35); if (c.foto) bd.append(img(c.foto, '')); s.append(bd);
+      const o = el('div', 'blok'); o.style.top = '1130px';
+      if (c.feit && c.feit.getal) { const f = metD(el('div', 'feit2'), .8); f.append(txt('b', '', c.feit.getal), txt('span', '', c.feit.tekst || '')); o.append(f); }
+      const pts = punten(c);
+      if (pts.length) { const ul = el('ul', 'lijst'); ul.style.marginTop = '44px'; const st = stapD(ms, pts.length);
+        pts.forEach((p, k) => ul.append(metD(txt('li', '', p), (1.1 + k * st).toFixed(2)))); o.append(ul); }
+      s.append(o);
+      if (c.link) s.append(qrKaart(c, uw));
+    },
+    ijzersterk(c, i, ms, s) {
+      const bv = el('div', 'boven'); if (c.foto) { const f = img(c.foto, ''); f.style.setProperty('--dur', (ms / 1000 + 2) + 's'); bv.append(f); } s.append(bv);
+      s.append(metD(img(c.icoon || 'merk/ij-oranje.png', 'ij'), .2), metD(img(c.logo, 'lg'), .05));
+      const h = el('div', 'blok'); h.style.top = '640px'; h.append(kop('h1', '', c.kop, .3)); s.append(h);
+      const b = el('div', 'blok'); b.style.top = '1036px';
+      if (c.intro) b.append(txt('p', 'intro', c.intro, .55));
+      const pts = punten(c);
+      if (pts.length) {
+        b.append(txt('p', 'vraag', c.vraag || 'Hoe werkt ' + c.naam + '?', .75));
+        const k = el('div', 'keten'), st = stapD(ms, pts.length);
+        pts.forEach((p, n) => { const r = metD(el('div', 'stap', `<b>${n + 1}</b>`), (1.1 + n * st).toFixed(2)); r.append(txt('span', '', p)); k.append(r); });
+        b.append(k);
+      }
+      s.append(b);
+      if (c.link) s.append(qrKaart(c));
+    } };
+
+  function sceneStijl(c, i, ms) {
+    const s = el('section', 'scene concept st st-' + c.stijl + (c.lettertype ? ' f-' + c.lettertype : ''));
+    STIJLEN[c.stijl](c, i, ms, s);
+    s.append(voet(i, ms));
+    return s;
+  }
+
+  // Overzicht met tegels: waar elke tegel staat, zodat het concept er straks uit kan groeien
+  const TEGELS = [{ x: 72, y: 640, w: 458, h: 420 }, { x: 550, y: 640, w: 458, h: 860 }, { x: 72, y: 1080, w: 458, h: 420 }, { x: 72, y: 1520, w: 936, h: 320 }];
+  const TEGEL = {
+    kvs: (c, t) => { t.append(img(c.logoKleur || 'merk/kvs-teal.png', 'tl'), el('div', 'wiel', wiel(false)), txt('p', '', c.kort)); },
+    pimmix: (c, t) => { t.append(img(c.logo, 'tl'), img(c.illustratie || 'merk/pimmix-illustratie.jpg', 'ill'), el('div', 'verloop'), txt('p', '', c.kort)); },
+    ezmix: (c, t) => { t.append(img(c.logoWit || 'merk/ezmix-wit.png', 'tl')); if (c.feit) t.append(txt('div', 'getal', c.feit.getal), txt('div', 'bij', c.feit.tekst)); t.append(txt('p', '', c.kort)); },
+    ijzersterk: (c, t) => { t.append(img(c.icoon || 'merk/ij-oranje.png', 'ijg'), img(c.logo, 'tl'), txt('p', '', c.kort)); } };
+  function sceneTegels(o) {
+    const s = el('section', 'scene overzicht tegels');
+    s.append(metD(img('logo-kleur.png', 'logo'), 0));
+    const k = el('div', 'kop');
+    k.append(kop('h1', '', o.titel || 'Waar kunnen wij je mee *helpen?*', .1), el('div', 'streep'));
+    if (o.subtitel) { const p = el('p', 'sub masker'); p.append(txt('span', '', o.subtitel)); p.style.setProperty('--d', '.4s'); k.append(p); }
+    s.append(k);
+    concepts().slice(0, 4).forEach((c, i) => {
+      const r = TEGELS[i], t = metD(el('div', 'tg tg-' + (c.stijl || 'kvs') + (c.lettertype ? ' f-' + c.lettertype : '')), (.45 + i * .12).toFixed(2));
+      Object.assign(t.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
+      (TEGEL[c.stijl] || TEGEL.kvs)(c, t);
+      s.append(t);
+    });
+    return s;
+  }
+  const tegelsAan = () => !!(content && content.overzicht && content.overzicht.stijl === 'tegels');
+
   function sceneConcept(c, i, ms) {
+    if (c.stijl && STIJLEN[c.stijl]) return sceneStijl(c, i, ms);
     const g = content.concept || {};
     const s = zet(el('section', 'scene concept' + (c.lettertype ? ' f-' + c.lettertype : '')), kleuren(c));
     if (c.foto) s.append(foto(c.foto, ms));
@@ -513,6 +783,8 @@
 
   // Hoe concept i binnenkomt. Na het overzicht groeit het uit zijn eigen band; anders met de overgang uit zuil.json.
   function fxConcept(c, i, naOverzicht) {
+    if (naOverzicht && i < 4 && tegelsAan()) { const r = TEGELS[i];
+      return { type: 'groei', cls: 'tegel-groei', vars: { '--t': r.y + 'px', '--r': (1080 - r.x - r.w) + 'px', '--b': (1920 - r.y - r.h) + 'px', '--l': r.x + 'px' } }; }
     if (naOverzicht && i < 4) { const h = bandH(), top = BAND.top + i * (h + BAND.gap); return { type: 'groei', vars: { '--t': top + 'px', '--b': (1920 - top - h) + 'px' } }; }
     const type = ['groei', 'veeg', 'lamellen', 'schuif', 'vervaag'].includes(c.overgang) ? c.overgang : 'schuif';
     return { type, a: c.accent || '#00AEC7', b: c.kleur || '#06272E' };

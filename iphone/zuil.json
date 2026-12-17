@@ -2,7 +2,7 @@
   "zuil": {
     "licht": "uit",
     "draaien": 0,
-    "herstart": 3,
+    "herstart": 4,
     "adres": "",
     "info": false
   },
@@ -21,6 +21,7 @@
     "maxSeconden": 120
   },
   "overzicht": {
+    "stijl": "tegels",
     "titel": "Waar kunnen wij je mee *helpen?*",
     "subtitel": "Vier oplossingen die elkaar versterken",
     "seconden": 6
@@ -33,6 +34,7 @@
   "concepten": [
     {
       "naam": "Kracht van Synergie",
+      "stijl": "kvs",
       "lettertype": "noto",
       "kortNaam": "Synergie",
       "logo": "logo-kvs-wit.png",
@@ -62,6 +64,7 @@
     },
     {
       "naam": "Pimmix",
+      "stijl": "pimmix",
       "lettertype": "noto",
       "logo": "logo-pimmix-wit.png",
       "kleur": "#160C3B",
@@ -86,6 +89,7 @@
     },
     {
       "naam": "EZ-Mix",
+      "stijl": "ezmix",
       "lettertype": "montserrat",
       "logo": "logo-ezmix-wit.png",
       "kleur": "#0B0F16",
@@ -114,6 +118,7 @@
     },
     {
       "naam": "IJzersterk",
+      "stijl": "ijzersterk",
       "lettertype": "museo",
       "logo": "logo-ijzersterk-oranje.png",
       "kleur": "#282961",
